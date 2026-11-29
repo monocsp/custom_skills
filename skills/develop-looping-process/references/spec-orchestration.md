@@ -1,7 +1,7 @@
 # P1b 스펙-작성 오케스트레이션 (figma-sync 부터 · 4단계 서브에이전트)
 
 > 상태: **프로토타입 검증됨(notice, 2026-07-07)**. feature-plan Phase 1 의 §1.1~1.4 를 이 오케스트레이션으로 교체하는 게 목표. 지금은 이 문서가 설계 정본이고, 실제 스킬 배선(§배선 잔여)은 리드 승인 후.
-> 관련: [development-process.md](development-process.md) §3 · [feature-plan SKILL](../../../../.claude/skills/feature-plan/SKILL.md) · [understanding-doc-format.md](../understanding-doc-format.md) · 스펙 스켈레톤 [`<specs>/_template.md`](../../../../ai_specs/_template.md)
+> 관련: [development-process.md](development-process.md) §3 · [feature-plan SKILL](../../feature-plan/SKILL.md) · [understanding-doc-format.md](understanding-doc-format.md)(`ref.understanding_format` 의 번들 사본) · 스펙 스켈레톤 `<specs>/_template.md`(프로젝트에 있을 때) · 경로 자리표시자는 `python3 "$DLP" paths` 의 키(`$DLP` = 이 스킬의 `scripts/dlp.py`)
 
 ## 왜
 
@@ -10,7 +10,7 @@
 ## 아키텍처 결정 (codex 협의 + notice 프로토타입 실증)
 
 - **포트는 백엔드 피처 전부 기본.** 추상 remote-source 포트(public=Entity) + mock provider, repository 는 `ApiResult<Entity>`. 비용 ~10줄(push `DeviceMetadataSource` 템플릿). 일관성은 포트에서 산다.
-- **DTO 를 Entity 와 별도 타입/파일로 쪼개는 건 신호 있을 때만** — 읽기≠쓰기 실사용 · 도메인 불변식 · 멀티소스 · 장기오프라인 · 비항등 변환. `model==entity` 면 안 쪼갬(항등 mapper 낭비). 현 AGENTS.md "단일 모델 기본"과 정합. **전면 Entity+DTO 강제 아님.**
+- **DTO 를 Entity 와 별도 타입/파일로 쪼개는 건 신호 있을 때만** — 읽기≠쓰기 실사용 · 도메인 불변식 · 멀티소스 · 장기오프라인 · 비항등 변환. `model==entity` 면 안 쪼갬(항등 mapper 낭비). 현 `ref.app_rules`(기본 `AGENTS.md`) "단일 모델 기본"과 정합. **전면 Entity+DTO 강제 아님.**
 - **`server_readiness` 가 분기점.** `unknown` → Entity fixture(가짜 JSON 금지)·DTO 는 실계약 오면 T1. `built/draft` → 실 JSON 알아 그때 결정. (설정 9기능 = built, `_api/*.json` 역추출 계약 존재. "서버 지연 새 피처" = unknown.)
 - mock 은 DTO flag 가 아니라 **provider 레벨** 물건(포트 뒤 `mock_remote_provider` vs `api_remote_provider`).
 
@@ -18,7 +18,7 @@
 
 ```
 develop-looping-process (라우터) ── P1 미완 진입
-  → P1a  figma-sync extract_doc → docs/designs/settings/<f>/*.tree.json (캐시, 있으면 재사용)   ◀ 시작점
+  → P1a  figma-sync extract_doc → <private>/<area>/<f>/*.tree.json (캐시, 있으면 재사용)   ◀ 시작점
   → P1b  스펙 오케스트레이션 4단계 (아래)  [+ _api/<f>.json 서버계약]
   → ⛔ 사람 승인 → Entity·State·Cubit API·readiness·경계 동결 (approved=yes)
   → feature-implement (P2) …
@@ -35,16 +35,16 @@ figma 를 맨 앞에서 한 번 뽑아 tree.json 으로 캐시하면, 아래 `fi
 | ① 이해(병렬, 읽기) | `figma-measurer` | tree.json → 화면·상태·ROI 후보 |
 | | `server-scout` ⭐ | `_api/<f>.json`+원본앱 → readiness 판정 + endpoints + wire shape |
 | | `entity-modeler` ⭐ | 화면이 쓰는 **앱 facing Entity**(wire 아님) — 동결 대상 |
-| | `flow-behavior` | GWT 인수조건 + mermaid + State 변형 + DoloErrorKind |
+| | `flow-behavior` | GWT 인수조건 + mermaid + State 변형 + AppErrorKind |
 | | `existing-pattern-scout` ⭐QA | 주변 피처/모듈/테스트 관례(레이어·DS·module 배선) — 구조 정합 |
 | ② 결정(병렬) | `boundary-decider` ⭐ | port-only vs port+DTO(신호 규칙) + 캐시 계획 |
-| | `mock-designer` ⭐ | Entity fixture(정상/빈/엣지) + 주입 DoloError → 표면 |
+| | `mock-designer` ⭐ | Entity fixture(정상/빈/엣지) + 주입 AppError → 표면 |
 | | `ds-test-planner` | DS 매핑 + qa_key ROI + RED bloc_test + 계약테스트 계획 |
 | | `qa-scenario-designer` ⭐QA | flow/spec → **spec-time** GWT QA 시나리오(개발 후 아님) |
 | | `edge-boundary-hunter` ⭐QA | 경계값·무효상태·재시도·오프라인·빈데이터·stale·중복탭·재진입 |
 | | `test-contract-planner` ⭐QA | 시나리오마다 검증타겟 매핑(bloc_test\|widget\|runtime\|visual\|audit) |
 | | `qa-traceability-librarian` ⭐QA | `<f>.scenario_matrix.json` 유지 — 드리프트 방지 |
-| ③ 합성(배리어) | `spec-synthesizer` | 전부를 `ai_specs/<f>.md`+개발계획서+scenario_matrix 로 조립(동결 규율) |
+| ③ 합성(배리어) | `spec-synthesizer` | 전부를 `<specs>/<f>.md`+개발계획서+scenario_matrix 로 조립(동결 규율) |
 | ④ 검증 | `spec-critic` ×3 | 격리 적대(재사용 `isolated-adversarial-verifier`) — gap 표면화 |
 | | `codex` repo-aware | 아키텍처·테스트가능성·DS레지스트리·레이어경계·시나리오↔테스트 정합(격리 스킵틱과 **다른 렌즈**) |
 
@@ -56,7 +56,7 @@ figma 를 맨 앞에서 한 번 뽑아 tree.json 으로 캐시하면, 아래 `fi
 
 **② scenario_matrix 로 추적** — `<docs>/<f>.scenario_matrix.json`: `scenario_id · source(spec|edge|p5_gap|regression) · qa_keys · state_variants · cubit_methods · error_kinds · verification(bloc_test|widget_test|runtime_qa|visual_verify|audit_only) · test_refs · status`. 라이트 검증기(후속): 동결 시나리오는 검증타겟 ≥1, `rois.json` 의 모든 qa_key 는 시각/런타임/의도적-노트 중 하나로 참조. **시나리오·ROI·테스트가 3개로 따로 놀며 드리프트하는 걸 막는다.**
 
-**③ visual-verify 재료**(Figma 화면 이미지)는 이미 P1a `extract_doc`(PNG+tree.json, `docs/designs/` gitignore)가 뽑고 `clean_qa_artifacts.sh` 가 정리한다 — 새로 만들 것 없음. P3 편의로 비교용 md 만 추가.
+**③ visual-verify 재료**(Figma 화면 이미지)는 이미 P1a `extract_doc`(PNG+tree.json, `<private>/` gitignore)가 뽑고 `tool.clean_qa_artifacts` 가 정리한다(없으면 사람이 정리) — 새로 만들 것 없음. P3 편의로 비교용 md 만 추가.
 
 ## P2 개발 오케스트레이션 — 로직=레이어 슬라이스, UI=ROI/위젯 슬라이스
 
@@ -69,7 +69,7 @@ figma 를 맨 앞에서 한 번 뽑아 tree.json 으로 캐시하면, 아래 `fi
 | 3 | `layer-implementer` | model→provider→repository→cubit (**행위 슬라이스**, 시나리오 테스트 초록까지) |
 | 4 | `ui-slice-planner` | rois.json → 화면 ROI 클러스터(페이지셸→주요섹션→반복행/카드→빈/에러/로딩→인터랙션; leaf 원자화 금지) |
 | 5 | `widget-slice-implementer` (+**클러스터마다 codex**: DS·qa키·상태렌더·에러표면·screenutil·raw자산) | UI ROI 클러스터 (**위젯 슬라이스**) |
-| 6 | `gate-runner` | format·analyze·custom_lint·test |
+| 6 | `gate-runner` | `dlp gates` 전부(예: format·analyze·custom_lint·test) |
 
 **로직은 레이어별, UI 는 ROI/위젯별** — 한 단위를 전 레이어에 강제하지 않는다. 사용자가 원한 "위젯단위 진행 체감"은 4~5단계가 준다.
 
@@ -114,6 +114,6 @@ synthesizer 가 "분석한 것의 합집합"을 동결하면 안 된다. **동�
 
 ## 배선 잔여 (리드 승인 후)
 
-1. **feature-plan P1 실제 배선** — §1.1~1.4 를 이 워크플로 호출로 교체(오케스트레이터가 P1a/P1b 를 부르게). 지금은 additive: 템플릿·이 문서·critic 재사용까지만 반영, 기존 순차 절차는 유지.
+1. **feature-plan P1 실제 배선** — §1.1~1.4 를 이 워크플로 호출로 교체(오케스트레이터가 P1a/P1b 를 부르게). 2026-11-23: «① 이해» 의 ROI 후보만 `roi-screen-author` 로 부분 배선했다(feature-plan 1.1 «화면이 셋 이상이면 나눠 맡긴다»). 지금은 additive: 템플릿·이 문서·critic 재사용까지만 반영, 기존 순차 절차는 유지.
 2. **import-ban custom_lint 2~3개** — `no_dto_import_outside_provider` · `entity_no_json_serializable` · repository→port 의존. 나머지(항등 mapper·계약 흔들림 판정)는 타입해석 필요 → 코드리뷰. 드리프트 관찰 전 8개 선제 제작은 과투자.
 3. **critic 버킷 자동분류** — (a) synth-fixable 는 자동 재run, (b) 는 사람 승인으로. 지금은 수동.

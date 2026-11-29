@@ -1,16 +1,16 @@
 # 킥오프 — develop-looping-process 스킬 개선 작업
 
-> 이 워크트리(`dolomood-app-renew-dlp-skill`, 브랜치 `feat/home-dlp-skill`)는 **develop-looping-process 스킬(및 관련 하네스 문서) 개선 전용**으로 분리했다. feat/home 본류에 엮인 다른 브랜치들과 격리하려는 목적. 앱 코드는 건드리지 않는다.
+> 이 워크트리(`<repo>-dlp-skill`, 브랜치 `feat/home-dlp-skill`)는 **develop-looping-process 스킬(및 관련 하네스 문서) 개선 전용**으로 분리했다. feat/home 본류에 엮인 다른 브랜치들과 격리하려는 목적. 앱 코드는 건드리지 않는다.
 
 ## 먼저 읽어라
 
 1. **`<docs>/develop-looping-process-review.md`** — 이 작업의 입력. 스킬 현 구조(Part 1) + 개선 진단·우선순위·to-be 데이터모델(Part 2)이 도식과 함께 정리돼 있다. **codex 적대 논의를 이미 거친 산출물**이다.
 2. 대상 파일들:
-   - `.claude/skills/develop-looping-process/SKILL.md` (라우터 본체)
-   - `ref.process` (프로세스 원문 SSOT)
+   - `../develop-looping-process/SKILL.md` (라우터 본체)
+   - `<docs>/development-process.md` (프로세스 원문 SSOT)
    - `<docs>/spec-orchestration.md` (P1b 설계, 미배선)
-   - `<status>` (진행판 — 표 파손·`?` 값 있음)
-   - 로스터 드리프트 동기화 대상: `AGENTS.md`, `development-process.md §11`(둘 다 "스킬 열하나"인데 실제 18개)
+   - `<docs>/develop-looping-process-status.md` (진행판 — 표 파손·`?` 값 있음)
+   - 로스터 드리프트 동기화 대상: `ref.app_rules`(기본 `AGENTS.md`), `development-process.md §11`(둘 다 "스킬 열하나"인데 실제 18개)
 
 ## 목표 (codex 재프레이밍)
 
@@ -22,7 +22,7 @@
 
 1. **범위**: 상태 머신 승격(스키마+validator+순수 route, 도구화)까지 갈지 vs 응급처치(표 파손 복구 + 데드락 규칙 정정 + 로스터 동기화)만 먼저 할지.
 2. **구현 형태**: 상태를 YAML/JSON front-matter로 두고 `status.md`를 **생성물**로 뽑을지 vs 사람이 손유지하되 규율만 조일지.
-3. **트랙 모델**: emotion/mypage 같은 별도 트랙을 진행판이 정식 모델링하게 스키마 확장할지.
+3. **트랙 모델**: 채팅/마이페이지 같은 별도 트랙을 진행판이 정식 모델링하게 스키마 확장할지.
 
 ## 우선순위 로드맵 (codex 합의 — "notes 분리만 먼저"는 반대)
 
@@ -46,9 +46,9 @@
 
 - **이 워크트리에서만**. git checkout/switch로 브랜치 바꾸지 말 것. 다른 워크트리 건드리지 말 것.
 - 커밋/푸시는 사용자 요청 시에만.
-- 스킬 md만 바꾸면 dart 게이트는 무관하지만, 혹시 dart/lint를 건드리면 `dart format . && flutter analyze && dart run custom_lint && flutter test` 초록 확인.
+- 스킬 md만 바꾸면 dart 게이트는 무관하지만, 혹시 dart/lint를 건드리면 `dlp gates` 의 게이트 전부 초록 확인.
 - 큰 설계 결정은 codex와 상의(`codex exec --sandbox read-only ...`).
-- 한국어 산출물은 `humanize-korean`으로 AI 티 자가검열.
+- 한국어 산출물은 `korean-writing` 규칙으로 쓴다(긴 산출물은 `korean-writer` 에이전트).
 
 ## 이 작업 자체는 7-Phase 루프 대상이 아님
 
