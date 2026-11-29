@@ -16,8 +16,11 @@
 #   --figma-png <png>       Figma frame 렌더(375 프레임 @Nx)
 #   --figma-tree <tree.json> extract_doc 산출(노드 bbox·색·폰트). (--map 에 figma bbox 직접 주면 생략 가능)
 #   --sim-png <png>         iPhone 16 Pro 캡처(402 논리 @3x)
+#   --design-width <pt>     Figma 디자인 폭(기본 375 — 설정 device.design_width 와 맞춘다)
 #   --sim-describe <json>   ios-simulator ui_describe_all 저장본(위젯 label/id/frame=논리좌표)
-#   --map <rois.json>       impl/settings/<feature>.rois.json (P1 산출 기계 계약) — entry =
+#   --step <step>           단계 축 필터(화면 1개 + cubit 스텝 구조 전용, 예 가입 온보딩).
+#                           같은 qa_key 가 단계마다 다른 bbox 를 갖는 경우에 쓴다.
+#   --map <rois.json>       <docs>/<feature>.rois.json (P1 산출 기계 계약 — dlp paths 의 rois=) — entry =
 #                           {screen, state, roi_id, label, qa_key?, importance, figma_bbox[x,y,w,h 375pt]|figma_node}.
 #                           {"_doc": ...} 헤더 entry 는 자동 무시. §3 md 표는 이 파일의 뷰(표 파싱 입력 금지).
 #   --out <dir>
@@ -246,8 +249,10 @@ def crop_pair(fig_im, sim_im, fig_pt, sim_frame, fscale, sscale, out_path, pad_p
 
 
 def main():
-    global SIM_LOGICAL_PT
+    global SIM_LOGICAL_PT, FIGMA_FRAME_PT
     SIM_LOGICAL_PT = float(arg("--sim-width", str(SIM_LOGICAL_PT)))  # 부팅 sim 논리폭(SE 375·16 Pro 402 등); 기본 16 Pro
+    # Figma 디자인 폭 — 프로젝트 설정 device.design_width(dlp paths). 기본 375.
+    FIGMA_FRAME_PT = float(arg("--design-width", str(FIGMA_FRAME_PT)))
     figma_png, sim_png = arg("--figma-png"), arg("--sim-png")
     out = arg("--out", "vv_roi")
     os.makedirs(out, exist_ok=True)
@@ -256,10 +261,15 @@ def main():
     # 필드 없는 entry 는 전 화면 공통으로 간주(하위호환 — 상태별 단일 파일도 그대로 동작).
     mp = [m for m in mp if m.get("roi_id")]  # {"_doc": ...} 헤더/주석 entry 제거(없으면 KeyError crash)
     want_screen, want_state = arg("--screen"), arg("--state")
+    # `--step` — 화면이 하나이고 단계 전환이 라우팅이 아니라 cubit 상태인 기능(가입 온보딩 등)용.
+    #   같은 qa_key 가 단계마다 다른 좌표를 갖는다. 필드가 없는 entry 는 전 단계 공통(와일드카드).
+    want_step = arg("--step")
     if want_screen:
         mp = [m for m in mp if m.get("screen") in (None, want_screen)]
     if want_state:
         mp = [m for m in mp if m.get("state") in (None, want_state)]
+    if want_step:
+        mp = [m for m in mp if m.get("step") in (None, want_step)]
 
     fig_im = Image.open(figma_png).convert("RGB")
     sim_im = Image.open(sim_png).convert("RGB")
@@ -349,7 +359,7 @@ def main():
 if __name__ == "__main__":
     if not (arg("--figma-png") and arg("--sim-png") and arg("--map")):
         print("사용: python3 widget_roi_compare.py --figma-png F --sim-png S --map <feature>.rois.json "
-              "[--screen <screen>] [--state <state>] [--figma-tree tree.json] "
-              "[--sim-describe describe.json] --out DIR")
+              "[--screen <screen>] [--state <state>] [--step <step>] [--figma-tree tree.json] "
+              "[--sim-describe describe.json] [--sim-width 402] [--design-width 375] --out DIR")
         sys.exit(1)
     main()

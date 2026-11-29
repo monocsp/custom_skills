@@ -2,3 +2,7 @@
 # 이 패턴은 figma-sync/ 와 그 하위(tool/ 포함) 어디에 둔 .env 든 추적에서 제외한다.
 .env
 .env.*
+
+# dart run 이 tool/ 에 남기는 로컬 산출물(스킬을 전역으로 심볼릭 링크해 쓰면 이 저장소 안에 생긴다)
+tool/.dart_tool/
+tool/pubspec.lock
