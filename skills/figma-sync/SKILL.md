@@ -28,7 +28,7 @@ Figma 가 디자인 SSOT. 이 skill 은 Figma API 에서 실측값을 기계 판
 
 **0. 먼저 메인 워크트리 `.env` 를 복사한다(손 근사 금지).** 이 워크트리(orca 세션 등)에 `.env`/토큰이 없으면, 메인 레포의 스킬 `.env` 를 그대로 가져온다 — git 이 아니라 **파일 복사**라 `cross-workspace-git-eperm` 갓챠와 무관하다:
    ```bash
-   MAIN=/Users/pcs/Documents/GitHub/FmMentalCare/dolomood-app-renew   # 메인 워크트리(레포) 경로 — 다르면 조정
+   MAIN="$(git worktree list --porcelain | head -1 | cut -d' ' -f2)"   # 메인 워크트리
    cp "$MAIN/.claude/skills/figma-sync/.env" .claude/skills/figma-sync/.env
    ```
    (스킬 `.gitignore` 로 보호되니 복사해도 커밋 안 됨.)

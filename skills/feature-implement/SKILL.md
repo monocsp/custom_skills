@@ -5,21 +5,33 @@ description: "Phase 2 — 승인된 계획서·스펙을 TDD(RED→GREEN)로 실
 
 # /feature-implement — 승인된 계획을 TDD 로 채워 게이트 초록까지
 
-> 정책: 이 스킬이 도는 동안 git 상태 변경 금지 — checkout/switch/branch/commit/stash/push 안 한다. 작업 브랜치 feat/settings 유지.
+> 정책: 이 스킬이 도는 동안 git 상태 변경 금지 — checkout/switch/branch/commit/stash/push 안 한다. 현재 작업 브랜치를 그대로 유지한다.
 > 정책: 범위는 부탁받은 기능·이 Phase 만. 새 디바이스·도구·능동 확장 전 보고 후 멈춘다.
 > 정책: 자기 작업을 자기가 "됐다" 판정 금지 — 검증은 격리 에이전트 2~3 + codex 다수결(자평 금지).
+
+> **경로 규약.** 아래 `<docs>`·`<state>`·`<status>`·`<specs>`·`<bundle_id>`·`ref.*` 는 하드코딩된
+> 경로가 아니라 **조회 결과**다. 프로젝트마다 다르므로 시작할 때 한 번 묻는다.
+>
+> ```bash
+> DLP=<스킬 루트>/develop-looping-process/scripts/dlp.py
+> python3 "$DLP" paths --feature <feature>   # docs= state= status= specs= rois= ref.*=
+> python3 "$DLP" gates                       # 이 프로젝트의 P2 게이트 명령
+> ```
+>
+> 설정은 프로젝트 루트 `.dlp/config.json` — 없으면 기본값으로 돈다.
+> 스키마는 develop-looping-process 의 `references/project-config.md`.
 
 이 스킬은 구현 스킬이다. 산출물의 옳고 그름은 다음 Phase(3·4·5)의 적대 검증이 가른다 — 여기서는 게이트 초록만 자기 판정한다.
 
 ## 언제
 
 - 한 기능의 **Phase 1(이해·계획)이 사람 승인**을 받아 State·Cubit 공개 API 가 동결된 뒤.
-- 입력: `ai_specs/<feature>.md`(승인 스펙) + `docs/renew-guide/impl/settings/<feature>.md`(§1.3 개발계획·연동·DS 매핑 / §1.4 QA 수용조건) + `docs/renew-guide/impl/settings/<feature>.rois.json`(위젯 ROI 계약 — qa_key·importance·figma_bbox, P1 승인으로 동결).
-- 마스터 프로세스 = [`development-process.md §4 Phase 2`](../../../docs/renew-guide/impl/settings/development-process.md). 앱 규칙 = [`AGENTS.md`](../../../AGENTS.md) (Feature generation · Architecture invariants · Error contract). 구조 참고 = `tool/harness_reference/example_auth/`.
+- 입력: `<specs>/<feature>.md`(승인 스펙) + `<docs>/<feature>.md`(§1.3 개발계획·연동·DS 매핑 / §1.4 QA 수용조건) + `<docs>/<feature>.rois.json`(위젯 ROI 계약 — qa_key·importance·figma_bbox, P1 승인으로 동결).
+- 마스터 프로세스 = `ref.process` §4 Phase 2. 앱 규칙 = `ref.app_rules` (Feature generation · Architecture invariants · Error contract). 구조 참고 = `ref.harness_example`.
 
 ## 선행 조건 (들어오기 전)
 
-진행판 `docs/renew-guide/impl/settings/develop-looping-process-status.md` 에서 이 기능 행을 읽는다.
+진행판 `<status>` 에서 이 기능 행을 읽는다.
 
 - **P1 셀이 ✅ 이고 `approved=yes` 여야** 들어온다. 아니면 멈추고 "Phase 1 미완/미승인 — /feature-plan 먼저" 로 알린다.
 - **직렬 preflight.** 다른 기능이 in-flight(✅ 셀 있고 미완)면 멈추고 그 기능을 먼저 끝내라고 보고한다 — 한 번에 한 기능만.
@@ -28,7 +40,7 @@ description: "Phase 2 — 승인된 계획서·스펙을 TDD(RED→GREEN)로 실
 
 ## 절차 (순서 고정)
 
-`development-process.md §4` · `AGENTS.md Feature generation` 그대로.
+`ref.process` §4 · `ref.app_rules` Feature generation 그대로.
 
 1. **스캐폴드.** `scripts/new_feature.sh <feature>` — example_auth 를 `lib/feature/<feature>/`(+`test/feature/<feature>/`)로 결정적 복사·리네임. 그다음 채운다.
 2. **테스트부터 (RED).** §1.4 수용조건을 `blocTest` act/expect 로 옮긴다. **성공 · 실패 · 재진입 가드(`if (state.isLoading) return;`)를 반드시 포함.** 구현 전에 돌려서 빨간지 확인 — GREEN 부터 짜지 않는다. **RED 증거를 남긴다** — 실행한 테스트 명령과 실패 출력 요약(`red_test_command`/`red_result`)을 feature 문서(`impl/settings/<feature>.md` §구현)나 진행판 `notes` 에 적는다. RED 증거 없이는 P2 를 완료(✅)로 표시하지 않는다(TDD 를 건너뛴 흔적이 남게).
@@ -40,7 +52,7 @@ description: "Phase 2 — 승인된 계획서·스펙을 TDD(RED→GREEN)로 실
    - `cubit/<f>_cubit.dart`(+`<f>_state.dart`) — `ApiResult` 소비 → sealed `Equatable` state union(`<Feature><Variant>`, 기본 4 + 기능별) emit. **재진입 가드 · 실패 시 이전 데이터 보존.**
    - **로직은 순수 Dart** — cubit/repository/provider/apimanager 는 `package:flutter/...` import 금지(`package:bloc`/`dio` 만). cubit→repository 만(provider/apimanager 직접 호출 금지). 무상태 디바이스 부수효과 port(Haptic/Bgm 등)만 cubit 직접 주입 예외.
 4. **UI 는 DS 우선.** §1.3 DS 매핑대로 구현.
-   - raw 등가물 재발명 금지: `SnackBar`→`DoloToast`/`GlobalToastCubit.show`, `Switch`→`DoloToggle`, `ElevatedButton`→`DoloBottomButton`, `AlertDialog`→`DoloAlertDialog`, 아이콘 `Image.asset`→`DoloAssetIcon`. 매칭은 `docs/design_system/component_registry.json` 에서 찾는다.
+   - raw 등가물 재발명 금지: `SnackBar`→`DoloToast`/`GlobalToastCubit.show`, `Switch`→`DoloToggle`, `ElevatedButton`→`DoloBottomButton`, `AlertDialog`→`DoloAlertDialog`, 아이콘 `Image.asset`→`DoloAssetIcon`. 매칭은 `ref.design_system` 에서 찾는다.
    - 색·타이포는 `context.appColors`/`context.typography` 토큰만. 자산은 `Assets.*`/`AppIcons.*`(raw `'assets/...'` 문자열 금지).
    - 치수는 screenutil `.w/.h/.sp/.r`(Figma 375×812 기준) — `ui/` 에 raw px 금지.
    - **상태는 cubit 우선, `setState` 지양.** 위젯 로컬 상태 불가피하면 `ValueNotifier`+`ValueListenableBuilder`. `setState` 는 최후수단 — 리빌드되는 서브트리 자식이 전부 `StatelessWidget` 일 때만.
@@ -60,9 +72,10 @@ description: "Phase 2 — 승인된 계획서·스펙을 TDD(RED→GREEN)로 실
    P3 visual-verify 진입 금지. sim 불필요(순수 위젯테스트라 `flutter test` 에 포함).
 7. **배선 후 게이트.** `<f>_module.dart` 를 `lib/app/app.dart`(또는 route scope)에 꽂는다. 그다음:
    ```bash
-   dart format . && flutter analyze && dart run custom_lint && flutter test
+   # 명령은 프로젝트가 정한다 — `python3 "$DLP" gates` 가 출력한 줄을 순서대로 전부 돌린다.
+   python3 "$DLP" gates | while IFS= read -r g; do eval "$g" || exit 1; done
    ```
-   **`flutter analyze` 와 `dart run custom_lint` 는 별개 단계** — 둘 다 초록이어야 한다.
+   **`dlp gates` 의 각 줄은 별개 단계** — 하나라도 빨가면 게이트 RED 다.
 
 ## 산출물 / 핸드오프
 
@@ -70,10 +83,10 @@ description: "Phase 2 — 승인된 계획서·스펙을 TDD(RED→GREEN)로 실
 - 테스트: `test/feature/<feature>/cubit/<f>_cubit_test.dart`(성공·실패·재진입 가드; 버그 고치면 `@Tags(['regression'])`) + `test/feature/<feature>/ui/` 키 노출 preflight 위젯테스트(6단계).
 - codegen 결과: `<f>_model.g.dart`(json_serializable 변경 시).
 
-핸드오프 — 진행판 `docs/renew-guide/impl/settings/develop-looping-process-status.md` 의 이 기능 행을 갱신한다.
+핸드오프 — 진행판 `<status>` 의 이 기능 행을 갱신한다.
 
 - **P2 셀 → ✅** (게이트가 실제 초록이고 RED 증거가 기록됐고 **키 노출 preflight(6단계)까지 통과**했을 때만).
-- **`gate` 컬럼 → `GREEN`** (대문자 고정 — 라우터가 `gate=GREEN` 을 문자열로 매칭한다. format/analyze/custom_lint/test 4개 통과). 실패 상태면 `RED`.
+- **`gate` 컬럼 → `GREEN`** (대문자 고정 — 라우터가 `gate=GREEN` 을 문자열로 매칭한다. `dlp gates` 의 모든 명령 통과). 실패 상태면 `RED`.
 - **`next` 컬럼 → `visual-verify`** (Phase 3 — 기존 스킬 호출).
 
 develop-looping-process 는 이 표만 읽어 다음 스킬로 라우팅한다.
@@ -82,10 +95,10 @@ develop-looping-process 는 이 표만 읽어 다음 스킬로 라우팅한다.
 
 ## 강제 / 금지 (가드)
 
-- **게이트가 초록이 아니면 미완.** analyze/custom_lint/test 중 하나라도 빨가면 Phase 3 진입 금지 — 되돌아가 고친다. **에스컬레이션(§1b): 같은 게이트 실패를 3회 고쳐도 안 초록이면 자동 반복을 멈추고 사람에게 올린다** — lint 규칙·템플릿·스펙 충돌일 수 있다(코드만 붙잡지 않는다).
+- **게이트가 초록이 아니면 미완.** `dlp gates` 중 하나라도 빨가면 Phase 3 진입 금지 — 되돌아가 고친다. **에스컬레이션(§1b): 같은 게이트 실패를 3회 고쳐도 안 초록이면 자동 반복을 멈추고 사람에게 올린다** — lint 규칙·템플릿·스펙 충돌일 수 있다(코드만 붙잡지 않는다).
 - **한 단계 아래만 호출 · 순수 Dart · DS-first · screenutil** 를 어겼으면(custom_lint/코드리뷰가 잡든 안 잡든) 되돌아가 고친다. `// ignore:` 로 lint 우회하지 않는다(정당한 port 예외만 사유 주석과 함께).
 - **버그를 고치면 실패부터 하는 회귀 테스트(`@Tags(['regression'])`)** 를 붙여 초록 확인 — "고쳤다"만으로 넘어가지 않는다.
-- **새 의존성은 채택셋 밖 추가 금지**(freezed 금지 포함). 필요하면 `docs/renew-guide/dependencies.md` 갱신 제안부터.
+- **새 의존성은 채택셋 밖 추가 금지**(freezed 금지 포함). 필요하면 `ref.dependencies` 갱신 제안부터.
 - **승인된 State·Cubit 공개 API 를 임의 변경 금지** — 바꿔야 하면 멈추고 Phase 1 재승인.
-- **커밋·push·브랜치 전환 안 한다**(feat/settings 유지). Figma·QA 캡처 산물 커밋 금지.
+- **커밋·push·브랜치 전환 안 한다**(현재 브랜치 유지). Figma·QA 캡처 산물 커밋 금지.
 - **메타 루프(§12).** 구현 중 결함을 잡으면 "코드만 고치고 끝"이 아니라 *하네스(lint·템플릿·게이트)가 막을 수 있었나?* 를 묻고, 가능하면 추가해 다음 기능엔 자동 차단되게 한다.

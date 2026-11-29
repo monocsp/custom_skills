@@ -4,7 +4,7 @@
 
 ## 재료 위치
 - Figma 실측: `docs/designs/settings/<area>/*.{png,tree.json,texts.json}`(375 프레임, 2x export). `tree.json`=bbox(프레임상대=node-root), `texts.json`=색(#hex)/폰트크기.
-- **위젯 ROI 계약**: `docs/renew-guide/impl/settings/<feature>.rois.json`(P1 산출, 커밋 대상) — 위젯-ROI 대조(`widget_roi_compare.py`)의 기계 입력. QaRegion 심은 qa_key 는 `ui_describe_all` 의 `AXUniqueId` 로 정확일치 매칭, blocker 키 미노출=preflight FAIL(P2 반려). 상세는 `.claude/skills/visual-verify/SKILL.md` §3.
+- **위젯 ROI 계약**: `<docs>/<feature>.rois.json`(P1 산출, 커밋 대상) — 위젯-ROI 대조(`widget_roi_compare.py`)의 기계 입력. QaRegion 심은 qa_key 는 `ui_describe_all` 의 `AXUniqueId` 로 정확일치 매칭, blocker 키 미노출=preflight FAIL(P2 반려). 상세는 `.claude/skills/visual-verify/SKILL.md` §3.
 - sim: iPhone 16 Pro `0AE0A335-DA12-4BF3-B341-49686714651F` + QA 토큰(config/dev.secrets.json, relaunch 유지).
 - 산출물: gitignore 영역 `docs/designs/settings/<area>/_vv-<screen>/`(stitch·주석·diff MD 사본), 작업본은 scratchpad.
 

@@ -9,6 +9,18 @@ description: "develop-looping-process 7단계 루프가 전 기능 완료(+PR)�
 > 정책: 이 스킬은 **읽기·캡처·문서 조립만** 한다. 앱 코드를 고치지 않는다(불일치를 발견해도 수정은 이 스킬의 일이 아니다 — 관찰만 적는다).
 > 정책: 캡처 이미지·리포트는 **커밋하지 않는다**(레포 bloat 정책 — [[no-commit-figma-qa-artifacts]]). 전용 gitignored 핸드오프 폴더에만 쓴다.
 
+> **경로 규약.** 아래 `<docs>`·`<state>`·`<status>`·`<specs>`·`<bundle_id>`·`ref.*` 는 하드코딩된
+> 경로가 아니라 **조회 결과**다. 프로젝트마다 다르므로 시작할 때 한 번 묻는다.
+>
+> ```bash
+> DLP=<스킬 루트>/develop-looping-process/scripts/dlp.py
+> python3 "$DLP" paths --feature <feature>   # docs= state= status= specs= rois= ref.*=
+> python3 "$DLP" gates                       # 이 프로젝트의 P2 게이트 명령
+> ```
+>
+> 설정은 프로젝트 루트 `.dlp/config.json` — 없으면 기본값으로 돈다.
+> 스키마는 develop-looping-process 의 `references/project-config.md`.
+
 ## 무엇 — 역할 한정 (이걸 먼저 이해한다)
 
 이 스킬은 **디자이너에게 보여줄 최종 산출물**을 만든다. **검증 스킬이 아니다.**
@@ -20,12 +32,12 @@ description: "develop-looping-process 7단계 루프가 전 기능 완료(+PR)�
 
 ## 언제
 
-- develop-looping-process 가 **전 9기능 완료 + PR(P7 ✅)** 뒤 종단으로 라우팅했을 때. 또는 사람이 직접 "완성 화면 디자이너 보고서 만들어줘" 라고 했을 때.
+- develop-looping-process 가 **대상 기능 전부 완료 + PR(P7 ✅)** 뒤 종단으로 라우팅했을 때. 또는 사람이 직접 "완성 화면 디자이너 보고서 만들어줘" 라고 했을 때.
 - 인자(선택): 대상 기능 목록. 없으면 **완료된 전 기능**. 하나만 주면 그 기능만.
 
 ## 선행 조건 (들어오기 전)
 
-1. 진행판 `docs/renew-guide/impl/settings/develop-looping-process-status.md` 를 읽어 **어떤 기능이 완료(P5 ✅·open_gaps=0·needs_sim=0, 또는 P7 ✅)** 인지 확인한다. 미완 기능은 "완성물"이 아니므로 리포트에서 제외하거나 "미완" 배지로 분리한다.
+1. 진행판 `<status>` 를 읽어 **어떤 기능이 완료(P5 ✅·open_gaps=0·needs_sim=0, 또는 P7 ✅)** 인지 확인한다. 미완 기능은 "완성물"이 아니므로 리포트에서 제외하거나 "미완" 배지로 분리한다.
 2. **QA 빌드/토큰 준비 여부** 확인 — visual-verify 와 동일한 QA 토큰 시드로 sim 을 띄운다(빈/로딩/성공 상태를 재현 가능하게). 준비가 안 됐으면 멈추고 알린다.
 3. 시뮬레이터 2대(작은·큰)가 부팅 가능한지 확인(아래 "디바이스 타깃").
 4. 조건 미충족이면 자동 진행하지 말고 무엇이 빠졌는지 보고한다.
@@ -34,8 +46,8 @@ description: "develop-looping-process 7단계 루프가 전 기능 완료(+PR)�
 
 | 열 | 소스 | 기본값 | 비고 |
 |---|---|---|---|
-| **작은 화면** | 시뮬레이터 빌드 캡처 | **iPhone SE (3rd generation)** | 최소 폭(375pt)에서 레이아웃 깨짐·넘침 확인용 |
-| **큰 화면** | 시뮬레이터 빌드 캡처 | **iPhone 16 Pro** | visual-verify 기준 기기와 동일(일관성) |
+| **작은 화면** | 시뮬레이터 빌드 캡처 | `device.small` (기본 iPhone SE 3rd — 최소 폭 375pt) | 최소 폭(375pt)에서 레이아웃 깨짐·넘침 확인용 |
+| **큰 화면** | 시뮬레이터 빌드 캡처 | `device.name` (기본 iPhone 16 Pro) | visual-verify 기준 기기와 동일(일관성) |
 | **Figma** | figma-sync `extract_doc` PNG | 해당 프레임 시안 | 실측 추출물(`docs/designs/**`)이 이미 있으면 재사용 |
 
 정확한 시뮬레이터 이름이 로컬에 없으면 가장 가까운 것으로 대체하고, 리포트에 **실제 사용한 기기명**을 적는다(SE 계열이 없으면 iPhone 13 mini 등 소형으로 대체 명시). 스케일 기준 = Figma 375×812.
@@ -70,7 +82,7 @@ flutter run --flavor dev \
 
 캡처·Figma 추출의 **세부 기법은 재발명하지 말고** visual-verify 를 그대로 따른다 — READ: `.claude/skills/visual-verify/SKILL.md`(QA 토큰 sim 부팅·`qa_*` 키 구동·상태 전수 캡처·Figma extract_doc 레시피). 이 스킬은 거기에 **① 두 번째 디바이스(SE) 축 ② 판정 대신 3열 리포트 조립** 만 더한다.
 
-1. **화면 목록 컴파일.** 완료된 각 기능의 화면(과 의미 있는 상태 — 빈/성공/에러/시트/입력단계)을 나열한다. 근거 = 기능별 `impl/settings/<feature>.md`·`ai_specs/<feature>.md`·`_vv-<feature>` 캡처 흔적(visual-verify 산출)·`qa_<feature>_*` 키. **webview 화면**(외부 링크)은 진입 화면만, 내부는 대상 아님.
+1. **화면 목록 컴파일.** 완료된 각 기능의 화면(과 의미 있는 상태 — 빈/성공/에러/시트/입력단계)을 나열한다. 근거 = 기능별 `impl/settings/<feature>.md`·`<specs>/<feature>.md`·`_vv-<feature>` 캡처 흔적(visual-verify 산출)·`qa_<feature>_*` 키. **webview 화면**(외부 링크)은 진입 화면만, 내부는 대상 아님.
 
 2. **Figma 시안 확보 + 내용 매칭.** 각 화면의 매칭 프레임을 `figma-sync` extract_doc 로 PNG 추출하거나 `docs/designs/**` 기존 추출물을 재사용한다. **여기서 파일명을 믿지 말고 위 "Figma 매칭 — 파일명을 믿지 마라" 규칙대로 각 프레임을 열어 내용으로 확인**해 화면에 붙인다. 대응 프레임을 못 찾거나 내용이 다르면 그 화면 Figma 열은 "⚠️ N/A — 실제 프레임 미확보(재추출 필요)"로 두고 리포트에 남긴다(엉뚱한 프레임으로 채우지 않는다).
 

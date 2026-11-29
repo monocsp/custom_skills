@@ -16,6 +16,18 @@ description: "특정 기능의 특정 지점에 GA4 분석을 마찰0·실수0�
 > 정책: 이 스킬이 도는 동안 **git 상태 변경 금지** — `checkout`/`switch`/`branch`/`commit`/`stash` 안 한다.
 > 분석 스테이지(①②③)는 **Read 전용**. 구현은 ③ 승인 후 메인 에이전트가 하고, ④ 가 검증한다.
 
+> **경로 규약.** 아래 `<docs>`·`<state>`·`<status>`·`<specs>`·`<bundle_id>`·`ref.*` 는 하드코딩된
+> 경로가 아니라 **조회 결과**다. 프로젝트마다 다르므로 시작할 때 한 번 묻는다.
+>
+> ```bash
+> DLP=<스킬 루트>/develop-looping-process/scripts/dlp.py
+> python3 "$DLP" paths --feature <feature>   # docs= state= status= specs= rois= ref.*=
+> python3 "$DLP" gates                       # 이 프로젝트의 P2 게이트 명령
+> ```
+>
+> 설정은 프로젝트 루트 `.dlp/config.json` — 없으면 기본값으로 돈다.
+> 스키마는 develop-looping-process 의 `references/project-config.md`.
+
 ## 언제 도나 — 두 입력 모드
 
 - **모드 A (자유형식):** "X 기능의 Y 지점에 GA4 달아줘" · "이 화면/버튼 계측" · "분석 이벤트 심어줘". → 스테이지 ①(flow-analyzer)부터.
@@ -25,7 +37,7 @@ description: "특정 기능의 특정 지점에 GA4 분석을 마찰0·실수0�
 
 ## 입력 모드 B — CSV 트래킹플랜 (기획자 표 → 등록)
 
-배경·포맷은 [`docs/renew-guide/analytics-ga4/planner-pipeline-plan.md`](../../../docs/renew-guide/analytics-ga4/planner-pipeline-plan.md)
+배경·포맷은 `ref.ga4_planner-pipeline-plan.md`
 (§2.2 포맷 · §2.4 lint · §2.5 흐름 · §2.10 교차검증). 기획자 칸(`무엇을`·`언제`·`왜 알고 싶나`·`같이 알고 싶은 것`)은
 평문이고, 기술 칸(`기능`·`종류`·`이벤트명`·`파라미터`)은 개발자/AI가 채운다.
 
@@ -58,7 +70,7 @@ CSV 각 행을 결정트리로 분류(행동/화면/탭)하고, 스테이지 ②
 
 | 상황 | 처리 |
 |---|---|
-| **CSV 없음** | "기획자 표(CSV) 주세요 — 양식은 `ai_specs/analytics/dolomood_app_events_reference.csv` 참고". 단발 1개면 모드 A(자유형식) 전환 제안. |
+| **CSV 없음** | "기획자 표(CSV) 주세요 — 양식은 `<specs>/analytics/<events-reference>.csv` 참고". 단발 1개면 모드 A(자유형식) 전환 제안. |
 | 필수 헤더 칸(`기능`·`종류`·`이벤트명`·`파라미터`) 빠짐 | 도구가 알려줌 → 칸 보완 요청. |
 | 검증 위반(PII·자유텍스트·예약어·형식·한도) | **멈춤.** 행+위반+안전대안 보고 → 고친 CSV 재요청(B1). 절대 위반 채로 구현 안 함. |
 | 개발자 칸 비어 있음(기획자만 채움) | AI가 B2로 채움. 발화위치 애매하면 1줄 되물음. |
@@ -73,7 +85,7 @@ CSV 각 행을 결정트리로 분류(행동/화면/탭)하고, 스테이지 ②
 
 | 재료 | 경로 | 무엇을 |
 |---|---|---|
-| 결정 트리 · 5중 가드 · recipe | `docs/renew-guide/analytics-ga4/implementation-plan.md` **§3**(§3.0 결정트리, §3.4 5중 가드) | 어디에 무엇을 심나 / 어떤 가드가 어떤 실수를 잡나 |
+| 결정 트리 · 5중 가드 · recipe | `<guide>/analytics-ga4/implementation-plan.md` **§3**(§3.0 결정트리, §3.4 5중 가드) | 어디에 무엇을 심나 / 어떤 가드가 어떤 실수를 잡나 |
 | Q1~Q7 확정 결정 | `implementation-plan.md` **§1 표** + `decisions.md` | 카탈로그 위치·ui_tap 주체·동의·login_method·dwell 정책 |
 | 새 이벤트 추가 워크플로(6스텝) + validator | `architecture.md` **§9** | 클래스 1개 추가 절차 + `_validate` 규칙 |
 | 아키텍처(레이어·카탈로그·DI·observer·user property) | `architecture.md` **§5·§6·§7·§8·§12** | 발화 주체·screen_view 경계·체류시간 |
@@ -91,7 +103,7 @@ CSV 각 행을 결정트리로 분류(행동/화면/탭)하고, 스테이지 ②
 - `lib/app/app.dart` — `RepositoryProvider<AnalyticsService>.value(value: analytics)` 노출(cubit 이 `context.read` 로 받음).
 - `lib/app/router/app_router.dart` — **`observers: [analytics.navigatorObserver()]` 배선 완료, GoRoute `name:` 8개 전부 부여됨** → screen_view 작동 중. 새 라우트는 `name:` 만 채우면 됨(`require_goroute_name` lint 강제).
 - 가드: `harness_lints` 의 `no_firebase_analytics_outside_telemetry`·`require_goroute_name`(custom_lint), `scripts/local_ci.sh`(firebase 격리 grep), `scripts/verify_lints.sh`(fixture), `test/core/telemetry/analytics_event_contract_test.dart`(계약테스트 `allEvents` + **완전성 검사**: 미등록 이벤트는 게이트가 막음).
-- 카탈로그 문서(사람용 거울): `docs/renew-guide/analytics-ga4/event-catalog.md`.
+- 카탈로그 문서(사람용 거울): `<guide>/analytics-ga4/event-catalog.md`.
 
 아직 없는 것(필요할 때 신설):
 - `lib/core/telemetry/analytics_user_property.dart`(user property key enum — 인터페이스엔 `setUserId`/`setUserProperty` 있으나 typed wrapper 미생성).
@@ -150,7 +162,7 @@ PASS 가 나야 구현 → ④.
 > 6. 현 seam 실측: 이 feature 의 cubit 이 이미 AnalyticsService 를 주입받는지, 라우트에 name:/observers 가 있는지,
 >    lib/feature/<FEATURE>/analytics/ 가 있는지 grep 으로 확인해 "이미 있음/신설" 을 표로.
 >
-> 참조(읽고 따르라): docs/renew-guide/analytics-ga4/implementation-plan.md §3.0(결정트리),
+> 참조(읽고 따르라): <guide>/analytics-ga4/implementation-plan.md §3.0(결정트리),
 >   architecture.md §5(레이어)·§7(발화 주체), event-naming.md §6(PII).
 >
 > 출력: 위 1~6 을 간결한 구조로. 추측 금지 — 실측한 파일:라인 근거를 붙여라. 코드는 안 바꾼다.
@@ -270,7 +282,8 @@ PASS 가 나야 구현 → ④.
 >
 > 할 일 — 실제로 잘 됐는지 검증하고 PASS/FAIL 을 내라:
 > 1. 게이트 green: 다음을 실행해 결과를 보고. (codegen 모델 변경 있었으면 build_runner 먼저.)
->      dart format . && flutter analyze && dart run custom_lint && flutter test
+>      # 명령은 프로젝트가 정한다 — `python3 "$DLP" gates` 가 출력한 줄을 순서대로 전부 돌린다.
+   python3 "$DLP" gates | while IFS= read -r g; do eval "$g" || exit 1; done
 >    실패 줄을 그대로 인용. (전체가 무거우면 최소 flutter analyze + 해당 feature/telemetry 테스트.)
 > 2. 계약테스트: test/core/telemetry/analytics_event_contract_test.dart 가 새 이벤트를 포함해 green 인지.
 >    이벤트명 ≤40·정규식·예약접두사·allowlist·String|num·REPLACE_ME-reject 가 실제로 통과/차단되는지.

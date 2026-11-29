@@ -5,25 +5,37 @@ description: "설정 기능 하나를 코딩 전에 Figma 실측→플로우(mer
 
 # /feature-plan — Figma 실측→플로우→개발계획서→QA 시나리오, 끝에 사람 승인(State·Cubit API 동결)
 
-> 정책: 이 스킬이 도는 동안 git 상태 변경 금지 — checkout/switch/branch/commit/stash/push 안 한다. 작업 브랜치 feat/settings 유지.
+> 정책: 이 스킬이 도는 동안 git 상태 변경 금지 — checkout/switch/branch/commit/stash/push 안 한다. 현재 작업 브랜치를 그대로 유지한다.
 > 정책: 범위는 부탁받은 기능·이 Phase 만. 새 디바이스·도구·능동 확장 전 보고 후 멈춘다.
 > 정책: 자기 작업을 자기가 "됐다" 판정 금지 — 검증은 격리 에이전트 2~3 + codex 다수결(자평 금지).
 
-이건 재발명이 아니다. 마스터 프로세스는 [`development-process.md §3`](../../../docs/renew-guide/impl/settings/development-process.md) 이 단일 출처. 이해도 문서 형식은 [`understanding-doc-format.md`](../../../docs/renew-guide/impl/understanding-doc-format.md), 스펙 스켈레톤은 [`ai_specs/_template.md`](../../../ai_specs/_template.md), 황금 예시는 [`settings-understanding/account-main.md`](../../../docs/renew-guide/impl/settings-understanding/account-main.md). 이 스킬은 그 §3 을 순서대로 강제·적용할 뿐이다. Phase 1 은 라인 코딩이 아니라 **글로 못 박고 승인받는** 단계다.
+> **경로 규약.** 아래 `<docs>`·`<state>`·`<status>`·`<specs>`·`<bundle_id>`·`ref.*` 는 하드코딩된
+> 경로가 아니라 **조회 결과**다. 프로젝트마다 다르므로 시작할 때 한 번 묻는다.
+>
+> ```bash
+> DLP=<스킬 루트>/develop-looping-process/scripts/dlp.py
+> python3 "$DLP" paths --feature <feature>   # docs= state= status= specs= rois= ref.*=
+> python3 "$DLP" gates                       # 이 프로젝트의 P2 게이트 명령
+> ```
+>
+> 설정은 프로젝트 루트 `.dlp/config.json` — 없으면 기본값으로 돈다.
+> 스키마는 develop-looping-process 의 `references/project-config.md`.
 
-> **P1b 스펙-작성 오케스트레이션(신규, 프로토타입 검증됨 2026-07-07)** — figma-sync(extract_doc) 를 맨 앞 P1a 로 두고, 아래 1.1~1.4 를 4단계 서브에이전트 팬아웃(이해→결정→합성→적대검증)으로 도는 설계가 [`spec-orchestration.md`](../../../docs/renew-guide/impl/settings/spec-orchestration.md) 에 있다. 서버 준비도(`server_readiness`)·Entity 동결·경계(port-only vs port+DTO)·목 계획·**동결 규율**(미결은 동결 금지)를 스펙에 담는다(`_template.md` 에 반영됨). critic=gap-surfacer(검증 역할)·QA/개발 로스터 상세는 `spec-orchestration.md`(스펙 콘텐츠 아니라 프로세스). 실제 워크플로 배선은 리드 승인 후 — 그 전엔 이 스킬이 아래 순차 절차로, 스펙엔 그 새 섹션들을 채운다.
+이건 재발명이 아니다. 마스터 프로세스는 `ref.process` §3 이 단일 출처. 이해도 문서 형식은 `ref.understanding_format`, 스펙 스켈레톤은 `<specs>/_template.md`, 황금 예시는 프로젝트의 이해도 문서 황금 예시. 이 스킬은 그 §3 을 순서대로 강제·적용할 뿐이다. Phase 1 은 라인 코딩이 아니라 **글로 못 박고 승인받는** 단계다.
+
+> **P1b 스펙-작성 오케스트레이션(신규, 프로토타입 검증됨 2026-07-07)** — figma-sync(extract_doc) 를 맨 앞 P1a 로 두고, 아래 1.1~1.4 를 4단계 서브에이전트 팬아웃(이해→결정→합성→적대검증)으로 도는 설계가 `<docs>/spec-orchestration.md` 에 있다. 서버 준비도(`server_readiness`)·Entity 동결·경계(port-only vs port+DTO)·목 계획·**동결 규율**(미결은 동결 금지)를 스펙에 담는다(`_template.md` 에 반영됨). critic=gap-surfacer(검증 역할)·QA/개발 로스터 상세는 `spec-orchestration.md`(스펙 콘텐츠 아니라 프로세스). 실제 워크플로 배선은 리드 승인 후 — 그 전엔 이 스킬이 아래 순차 절차로, 스펙엔 그 새 섹션들을 채운다.
 
 ## 언제
 
 - "<기능> 계획/이해도/개발계획서 써줘" · "Phase 1 시작" · "스펙 승인받게 정리해줘". 또는 develop-looping-process 오케스트레이터가 진행판을 읽고 이 기능 P1 로 라우팅.
-- 입력 = 대상 기능 하나(설정 9기능 중: 계정·로그인정보·알림·공지·앱정보·의견·문의·앱잠금·회원탈퇴) **또는 Figma 기획서 링크/node-id**. Figma 링크로 "이거 개발" 킥오프면 1.1(=P1a)이 그 프레임을 `extract_doc` 로 실측해 시작한다. 대상이 모호하면 1줄만 되묻는다.
+- 입력 = 대상 기능 하나(`dlp route` 가 P1 로 라우팅한 트랙의 feature) **또는 Figma 기획서 링크/node-id**. Figma 링크로 "이거 개발" 킥오프면 1.1(=P1a)이 그 프레임을 `extract_doc` 로 실측해 시작한다. 대상이 모호하면 1줄만 되묻는다.
 - 한 번에 한 기능만. 병렬로 여러 기능 계획을 펼치지 않는다(§0 기능 단위 직렬).
 
 ## 선행 조건 (들어오기 전)
 
-진행판 = [`develop-looping-process-status.md`](../../../docs/renew-guide/impl/settings/develop-looping-process-status.md)(기능 × Phase P1~P7 표, 셀 ⬜/🔄/✅ + 컬럼 `approved`·`gate`·`open_gaps`·`needs_sim`·`next`·`notes`). 이게 상태 머신의 메모리다(에이전트 기억 아님).
+진행판 = `<status>`(기능 × Phase P1~P7 표, 셀 ⬜/🔄/✅ + 컬럼 `approved`·`gate`·`open_gaps`·`needs_sim`·`next`·`notes`). 이게 상태 머신의 메모리다(에이전트 기억 아님).
 
-1. 진행판을 읽는다. **파일이 없으면 develop-looping-process 초기 템플릿(9기능 전 행)을 만든다** — 이 기능 한 줄만 만들지 않는다(부분 표는 라우터를 헷갈리게 한다). 그다음 이 기능 행에서 시작.
+1. 진행판을 읽는다. **파일이 없으면 `dlp add-track` 으로 이 브랜치의 트랙을 먼저 등록한다**. 그다음 이 기능 행에서 시작.
 2. **직렬 preflight.** 다른 기능이 in-flight(✅ 셀 있고 미완)면 멈추고 "먼저 <그 기능> 을 끝내라"고 보고한다 — 한 번에 한 기능만.
 3. **재진입 상태 판정** (이 기능 행 P1/`approved`):
    - P1 ⬜/🔄 → 정상 진입. 아래 절차 1.1~1.4 를 (이어)쓴다. 시작 시 P1=🔄.
@@ -31,34 +43,34 @@ description: "설정 기능 하나를 코딩 전에 Figma 실측→플로우(mer
    - P1 ✅ · `approved`=yes → 이미 동결됨. 멈추고 "→ feature-implement" 라고 알린다.
 4. 토대(Phase 0) 미완이나 잘못된 상태로 어긋나면 멈추고 사람에게 알린다. 억지로 진행하지 않는다.
 
-## 절차 (순서 고정) — development-process.md §3
+## 절차 (순서 고정) — `ref.process` §3
 
 ### 1.0 출처 대조 (조건부 — 다중 출처일 때만 발동, 기본 스킵)
-발동 조건: 이 기능이 **Figma 외 별도 출처**(PM PDF·기획서 등)로도 존재하고 어느 게 SSOT 인지 선언 안 됐을 때. 설정 9기능처럼 출처가 Figma 하나면 **건너뛴다**(순수 오버헤드 — 안 도는 게 기본값).
+발동 조건: 이 기능이 **Figma 외 별도 출처**(PM PDF·기획서 등)로도 존재하고 어느 게 SSOT 인지 선언 안 됐을 때. 출처가 Figma 하나뿐이면 **건너뛴다**(순수 오버헤드 — 안 도는 게 기본값).
 - 산출(작게): ① 출처 우선순위(PDF vs Figma vs 사용자 명시지시 — 보통 갱신 Figma > 구 계획, 명시지시 최우선) ② 출처↔Figma 프레임 크로스워크 ③ **충돌·미결만**(일치는 안 적는다).
 - 해소는 **기존 SSOT 에 흡수**(`ai_specs`·계획서·`<feature>.rois.json`) — 여기서 위젯→DS 매핑 표를 새로 만들지 않는다(1.3 과 중복·`understanding-doc-format.md` 의 "이중 기록 = 드리프트").
 - **델타 재대조**: Figma 가 갱신돼 프레임이 증감하면 이 대조를 **바뀐 프레임만** 다시 돌려, 그게 이미 승인·동결된 계획의 가정을 흔드는지 본다(흔들면 State·Cubit·rois 변경이라 ⛔ 재승인 대상 — 조용히 반영 금지).
-- 산출물이 다른 세션의 미커밋 SSOT 를 건드릴 상황이면 **patch 하지 말고 findings 문서로 넘긴다**(읽기 전용 핸드오프). 황금 예시: [`figma-92-delta-reconciliation.md`](../../../docs/renew-guide/impl/emotion-conversation/figma-92-delta-reconciliation.md)(감정대화 63→92 재추출이 계획의 deferred 9~15·가정 A2 재활성).
+- 산출물이 다른 세션의 미커밋 SSOT 를 건드릴 상황이면 **patch 하지 말고 findings 문서로 넘긴다**(읽기 전용 핸드오프). 황금 예시: 출처 대조 findings 문서(감정대화 63→92 재추출이 계획의 deferred 9~15·가정 A2 재활성).
 
 ### 1.1 Figma 기능 파악 (실측, 눈대중 금지) + 위젯 ROI 분해·키 부여 (key-first)
 figma-sync 스킬의 `extract_doc` 로 이 기능 화면을 실측한다 — 치수·색·간격·인터랙션을 `tree.json` ground truth 로 뽑는다(추측·눈대중 금지). 산출: 화면 목록 + 화면별 상태(빈/로딩/성공/실패/권한거부) + 탭→동작 매핑. webview 화면(의견·문의 외부 링크)은 Figma 정합 대상이 아니니 그 표시만.
 
 이어서 **화면을 위젯 단위로 분해하며 각 ROI 에 `qa_key`·`importance`·`figma_bbox`(tree.json 실측)를 먼저 부여**한다
 — 위젯 분해 = 키 부여 = ROI 정의 = 구현 단위가 한 번에 1:1 (구현 중 키 붙이기 아님). 기준은
-[`understanding-doc-format.md §3`](../../../docs/renew-guide/impl/understanding-doc-format.md) 의 3질문
+`ref.understanding_format` §3 의 3질문
 (누르나/시나리오 존재검증/독립 ROI 박스 → 키; group 기본, leaf 남발 금지; 중간지대는 importance 승격) —
-산출을 기능당 1개 `docs/renew-guide/impl/settings/<feature>.rois.json`(기계 계약, 커밋 대상) 초안으로 적는다.
-황금 예시 [`notification-setting.rois.json`](../../../docs/renew-guide/impl/settings/notification-setting.rois.json).
+산출을 기능당 1개 `<docs>/<feature>.rois.json`(기계 계약, 커밋 대상) 초안으로 적는다.
+황금 예시 `<docs>/<feature>.rois.json`.
 
 ### 1.2 플로우 파악 (mermaid)
 1.1 화면들을 mermaid `flowchart` 로 잇는다 — 화면 전이와 분기(성공→다음, 실패→토스트, 뒤로가기→폐기, 권한거부→재요청 등). 이게 1.4 QA 시나리오의 뼈대다. 사람이 한눈에 흐름을 검토할 수 있어야 한다.
 
 ### 1.3 상세 개발계획서 (Cubit·연동·DS 매핑)
-[`understanding-doc-format.md`](../../../docs/renew-guide/impl/understanding-doc-format.md) §1~§5 형식으로 `docs/renew-guide/impl/settings/<feature>.md` 에, 그리고 승인 스펙 `ai_specs/<feature>.md`(템플릿 복사)에 다음을 못 박는다. 형식은 황금 예시 `account-main.md` 를 그대로 따른다.
+`ref.understanding_format` §1~§5 형식으로 `<docs>/<feature>.md` 에, 그리고 승인 스펙 `<specs>/<feature>.md`(템플릿 복사)에 다음을 못 박는다. 형식은 황금 예시 `account-main.md` 를 그대로 따른다.
 - **Cubit / State**: 기본 4(Initial/Loading/Success/Failure) + 기능별 변형(`<Feature><Variant>`), Cubit **공개 메서드 시그니처**. ← 승인 후 동결 대상.
 - **연동 사슬**: `repository → provider(remote/local) → apimanager` 호출 사슬, 주입할 디바이스 port(Biometric/Haptic/Link 등), 외부 의존(OAuth·hive·permission), 호출 엔드포인트.
 - **발생 가능 `DoloErrorKind`** 와 UI 의 `actionKind` 분기(retry/contactSupport/openSettings/message/silent).
-- **DS 컴포넌트 매핑**: 화면에 필요한 UI 프리미티브마다 [`component_registry.json`](../../../docs/design_system/component_registry.json) 에서 매칭 entry(`replacement`)를 **미리** 적는다(SnackBar→DoloToast, Switch→DoloToggle 등). 매칭 없으면 새 DS 컴포넌트를 제안·명시. 여기가 raw 위젯 재발명을 **설계 단계에서** 차단하는 자리 — Phase 4 코드리뷰까지 미루지 않는다.
+- **DS 컴포넌트 매핑**: 화면에 필요한 UI 프리미티브마다 [`component_registry.json`](../../../ref.design_system) 에서 매칭 entry(`replacement`)를 **미리** 적는다(SnackBar→DoloToast, Switch→DoloToggle 등). 매칭 없으면 새 DS 컴포넌트를 제안·명시. 여기가 raw 위젯 재발명을 **설계 단계에서** 차단하는 자리 — Phase 4 코드리뷰까지 미루지 않는다.
 - **위젯 ROI·qa_key 매핑**: §3 표(| 번호 | 위젯 | Figma 실측 | qa_key | importance | 구현 |)와 번호박스 이미지로
   1.1 의 `<feature>.rois.json` 을 **뷰로 렌더**한다(표를 SSOT 로 쓰지 않는다 — 계약은 rois.json). 구현(P2)은 이
   qa_key 를 계약대로 심고(그룹 ROI=`QaRegion`, DS 인터랙 위젯=기존 `ValueKey` — 같은 키 겹쳐 감싸기 금지),
@@ -76,11 +88,11 @@ figma-sync 스킬의 `extract_doc` 로 이 기능 화면을 실측한다 — 치
 
 | 산출 | 경로 |
 |---|---|
-| 출처 대조 findings (조건부 1.0) | `docs/renew-guide/impl/<area>/<feature>-*-reconciliation.md` — **다중 출처일 때만**, 충돌·미결만(스펙 아님·핸드오프) |
-| 이해도 문서 §1~§5 | `docs/renew-guide/impl/settings/<feature>.md` |
-| 승인 스펙(동결 계약) | `ai_specs/<feature>.md` — qa_key **목록+목적만**(좌표 금지 — 이중 기록 = 드리프트) |
-| **위젯 ROI 계약(기계 SSOT)** | `docs/renew-guide/impl/settings/<feature>.rois.json` — 기능당 1개, **커밋 대상**(docs/designs 아님!) |
-| QA checklist + 시나리오 | 계획서 §QA · `docs/renew-guide/impl/settings/scenario-matrix.md` |
+| 출처 대조 findings (조건부 1.0) | `<docs>/../<area>/<feature>-*-reconciliation.md` — **다중 출처일 때만**, 충돌·미결만(스펙 아님·핸드오프) |
+| 이해도 문서 §1~§5 | `<docs>/<feature>.md` |
+| 승인 스펙(동결 계약) | `<specs>/<feature>.md` — qa_key **목록+목적만**(좌표 금지 — 이중 기록 = 드리프트) |
+| **위젯 ROI 계약(기계 SSOT)** | `<docs>/<feature>.rois.json` — 기능당 1개, **커밋 대상**(docs/designs 아님!) |
+| QA checklist + 시나리오 | 계획서 §QA · `<docs>/scenario-matrix.md` |
 | Figma 실측물 | `tree.json`/PNG — `docs/designs/**`(gitignore, 커밋 금지) |
 
 진행판 갱신(마지막 절차, 반드시) — 세 상태를 구분한다:

@@ -1,7 +1,7 @@
 # P1b 스펙-작성 오케스트레이션 (figma-sync 부터 · 4단계 서브에이전트)
 
 > 상태: **프로토타입 검증됨(notice, 2026-07-07)**. feature-plan Phase 1 의 §1.1~1.4 를 이 오케스트레이션으로 교체하는 게 목표. 지금은 이 문서가 설계 정본이고, 실제 스킬 배선(§배선 잔여)은 리드 승인 후.
-> 관련: [development-process.md](development-process.md) §3 · [feature-plan SKILL](../../../../.claude/skills/feature-plan/SKILL.md) · [understanding-doc-format.md](../understanding-doc-format.md) · 스펙 스켈레톤 [`ai_specs/_template.md`](../../../../ai_specs/_template.md)
+> 관련: [development-process.md](development-process.md) §3 · [feature-plan SKILL](../../../../.claude/skills/feature-plan/SKILL.md) · [understanding-doc-format.md](../understanding-doc-format.md) · 스펙 스켈레톤 [`<specs>/_template.md`](../../../../ai_specs/_template.md)
 
 ## 왜
 
@@ -54,7 +54,7 @@ figma 를 맨 앞에서 한 번 뽑아 tree.json 으로 캐시하면, 아래 `fi
 
 **① QA 시나리오는 spec-time(P1b)에 쓴다 — 개발 "후" 아님.** 인수조건=bloc_test 로 TDD 를 끄는 게 목적. 개발 후 발견은 별개로 분류: P5(scenario-audit)가 "구현을 봐야만 아는" 엣지(동시성·복귀 stale·라우트 상태)를 잡아 scenario-gaps → P6 회귀테스트. **감사가 정본 인수 suite 를 나중에 지어내게 두지 않는다**(그러면 TDD 약화).
 
-**② scenario_matrix 로 추적** — `docs/renew-guide/impl/settings/<f>.scenario_matrix.json`: `scenario_id · source(spec|edge|p5_gap|regression) · qa_keys · state_variants · cubit_methods · error_kinds · verification(bloc_test|widget_test|runtime_qa|visual_verify|audit_only) · test_refs · status`. 라이트 검증기(후속): 동결 시나리오는 검증타겟 ≥1, `rois.json` 의 모든 qa_key 는 시각/런타임/의도적-노트 중 하나로 참조. **시나리오·ROI·테스트가 3개로 따로 놀며 드리프트하는 걸 막는다.**
+**② scenario_matrix 로 추적** — `<docs>/<f>.scenario_matrix.json`: `scenario_id · source(spec|edge|p5_gap|regression) · qa_keys · state_variants · cubit_methods · error_kinds · verification(bloc_test|widget_test|runtime_qa|visual_verify|audit_only) · test_refs · status`. 라이트 검증기(후속): 동결 시나리오는 검증타겟 ≥1, `rois.json` 의 모든 qa_key 는 시각/런타임/의도적-노트 중 하나로 참조. **시나리오·ROI·테스트가 3개로 따로 놀며 드리프트하는 걸 막는다.**
 
 **③ visual-verify 재료**(Figma 화면 이미지)는 이미 P1a `extract_doc`(PNG+tree.json, `docs/designs/` gitignore)가 뽑고 `clean_qa_artifacts.sh` 가 정리한다 — 새로 만들 것 없음. P3 편의로 비교용 md 만 추가.
 

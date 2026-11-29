@@ -80,12 +80,12 @@ Figma 에서 이 기능의 화면·상태·인터랙션을 식별한다. 치수�
 1.1 의 화면들을 mermaid 로 잇는다. 화면 전이와 분기(성공→다음, 실패→토스트, 뒤로가기→폐기 등)를 그려, 사람이 한눈에 흐름을 검토할 수 있게 한다. 이게 이후 QA 시나리오의 뼈대가 된다.
 
 ### 1.3 상세 개발계획서 (Cubit · 연동 · DS 매핑)
-무엇으로 만들지 못 박는다. 이해도 문서(`../understanding-doc-format.md` §1~§5)와 스펙(`ai_specs/<feature>.md`)에 다음을 적는다.
+무엇으로 만들지 못 박는다. 이해도 문서(`../understanding-doc-format.md` §1~§5)와 스펙(`<specs>/<feature>.md`)에 다음을 적는다.
 - **어떤 Cubit / State**: 기본 4(Initial/Loading/Success/Failure) + 기능별 변형, Cubit 공개 메서드 시그니처.
 - **무엇과 연동하나**: repository → provider(remote/local) → apimanager 의 호출 사슬, 주입할 디바이스 port(Biometric/Haptic/Link 등), 외부 의존(OAuth·hive·permission), 호출할 엔드포인트.
 - **발생 가능한 `DoloErrorKind`** 와 UI 의 `actionKind` 분기.
 - **DS 컴포넌트 매핑**: 화면에 필요한 UI 프리미티브마다 `component_registry.json` 에서 매칭 entry(replacement)를 미리 적는다(없으면 새 DS 제안). 여기서 raw 위젯 재발명을 설계 단계에 차단한다.
-- **위젯 ROI 키맵 (plan-time key-first)**: 화면을 위젯 단위로 분해하며 각 ROI 에 `qa_key`·`importance`·`figma_bbox`(실측)를 **먼저** 부여하고, 기능당 1개 `docs/renew-guide/impl/settings/<feature>.rois.json`(기계 계약, **커밋 대상**)으로 적는다. 이해도 문서 §3 표·번호박스 이미지는 이것의 뷰. 부여 기준·granularity 는 `understanding-doc-format.md §3`(3질문·group 기본·importance 승격). 이 키를 P2 가 `QaRegion` 으로 심고 P3 visual-verify 가 위젯-ROI 대조에 쓴다 — 1.4 QA checklist 의 `qa_*` 키와 **같은 네임스페이스**(이중 정의 아님).
+- **위젯 ROI 키맵 (plan-time key-first)**: 화면을 위젯 단위로 분해하며 각 ROI 에 `qa_key`·`importance`·`figma_bbox`(실측)를 **먼저** 부여하고, 기능당 1개 `<docs>/<feature>.rois.json`(기계 계약, **커밋 대상**)으로 적는다. 이해도 문서 §3 표·번호박스 이미지는 이것의 뷰. 부여 기준·granularity 는 `understanding-doc-format.md §3`(3질문·group 기본·importance 승격). 이 키를 P2 가 `QaRegion` 으로 심고 P3 visual-verify 가 위젯-ROI 대조에 쓴다 — 1.4 QA checklist 의 `qa_*` 키와 **같은 네임스페이스**(이중 정의 아님).
 
 ### 1.4 QA checklist + QA 시나리오 작성
 1.2 플로우와 1.3 계획서로부터 **검증 기준을 미리 쓴다**(나중에 Phase 4·5 에서 그대로 실행).
@@ -204,7 +204,7 @@ flowchart TD
 
 ## 8. Phase 6 — 갭 수정 / 회귀
 
-`scenario-gaps-fix-plan.md` 를 따른다. GAP 을 루트 원인으로 묶고(여러 기능에 반복되면 공용 헬퍼·믹스인 한 번으로), 원본 `dolomood-app` parity 를 먼저 물어 회귀(이식)인지 신규 강화인지 가른 뒤, 우선순위대로 고친다. 데이터 손실·중복·오삭제·크래시가 위, 조용한 실패·정합이 아래. 버그를 고치면 실패부터 하는 회귀 테스트(`@Tags(['regression'])`)를 붙여 초록 확인. 닫혔는지는 적대 재검증으로(Phase 5 동형 재실행).
+`scenario-gaps-fix-plan.md` 를 따른다. GAP 을 루트 원인으로 묶고(여러 기능에 반복되면 공용 헬퍼·믹스인 한 번으로), 원본(`<parity_repo>`) parity 를 먼저 물어 회귀(이식)인지 신규 강화인지 가른 뒤, 우선순위대로 고친다. 데이터 손실·중복·오삭제·크래시가 위, 조용한 실패·정합이 아래. 버그를 고치면 실패부터 하는 회귀 테스트(`@Tags(['regression'])`)를 붙여 초록 확인. 닫혔는지는 적대 재검증으로(Phase 5 동형 재실행).
 
 ## 9. Phase 7 — PR / 릴리스
 
@@ -214,7 +214,7 @@ flowchart TD
 
 | Phase | 산출물 | 위치 |
 |---|---|---|
-| 1.1~1.3 | 이해도 문서 · 승인 스펙 · **위젯 ROI 계약** | `impl/settings/<feature>.md` · `ai_specs/<feature>.md` · `docs/renew-guide/impl/settings/<feature>.rois.json`(커밋 대상 — gitignored 캡처류와 구분) |
+| 1.1~1.3 | 이해도 문서 · 승인 스펙 · **위젯 ROI 계약** | `impl/settings/<feature>.md` · `<specs>/<feature>.md` · `<docs>/<feature>.rois.json`(커밋 대상 — gitignored 캡처류와 구분) |
 | 1.4 | QA checklist · QA 시나리오 | `impl/settings/<feature>.md` §QA · `scenario-matrix.md` |
 | 2 | 피처 코드 + bloc_test | `lib/feature/<feature>/` · `test/feature/<feature>/` |
 | 3 | 시각 검증 기록(캡처 주석) | `sim-verify-*.md`, 캡처 `docs/designs/**`(gitignore) |

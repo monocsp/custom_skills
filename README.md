@@ -17,9 +17,14 @@
 기능 하나를 **계획 → 구현 → 시각검증 → QA → 시나리오감사 → 갭수정 → PR** 7단계로 굴리는
 오케스트레이터와 그 구성 스킬. `dolomood-app-renew` 에서 가져왔다.
 
-> ⚠️ **아직 `install.sh` 로 링크하지 말 것.** 이 묶음은 특정 Flutter 프로젝트에 강하게
-> 결합돼 있어(경로·브랜치명·게이트 명령) 전역 설치하면 무관한 작업에서 발동한다.
-> 결합 해소 전까지는 분석 대상으로만 둔다 — [분석 결과](skills/develop-looping-process/references/findings-2026-07-30.md).
+경로·게이트 명령·기기는 프로젝트 루트 `.dlp/config.json` 에서 읽는다
+([스키마](skills/develop-looping-process/references/project-config.md)).
+설정이 없으면 기본값으로 도니 새 프로젝트든 기존 프로젝트든 그대로 붙는다.
+다만 **BLoC/Cubit 레이어드 아키텍처는 전제**라 Riverpod·GetX 프로젝트엔 맞지 않는다.
+
+> ⚠️ **아직 `install.sh` 로 링크하지 않는다.** 경로 결합은 풀렸지만 트리거가 넓어서
+> (Flutter 무관한 작업에서도 "구현해줘"·"QA 리뷰"에 반응) 전역 설치는 보류한다.
+> `.installignore` 가 제외를 강제한다 — [분석 결과](skills/develop-looping-process/references/findings-2026-07-30.md).
 
 **먼저 읽을 것** — 도식으로 정리한 3부작:
 
@@ -28,6 +33,7 @@
 | [전체 개관](skills/develop-looping-process/references/loop-overview.md) | 7단계 흐름, 상태 모델, STOP 조건, 루프백, 완료 판정 |
 | [개발·QA 모델](skills/develop-looping-process/references/dev-and-qa-model.md) | 레이어 규칙, TDD, key-first, 4중 QA 검증, 적대 다수결 |
 | [분석과 실측](skills/develop-looping-process/references/findings-2026-07-30.md) | 실제 상태 파일 계측 결과, 결함 11건, 개선 우선순위 |
+| [프로젝트 설정](skills/develop-looping-process/references/project-config.md) | `.dlp/config.json` 스키마, 루트 해석 순서, `dlp paths`·`dlp gates` |
 
 | Phase | 이름 | 하는 일 |
 | --- | --- | --- |

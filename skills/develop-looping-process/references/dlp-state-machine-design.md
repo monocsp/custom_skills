@@ -82,7 +82,7 @@ TRACK.parent_track ─> TRACK   (스코프확장 lineage: ai-direct.parent = emo
   },
   "branches": {
     "feat/settings": {
-      "worktree": "dolomood-app-renew (main)",
+      "worktree": "<repo> (main)",
       "sim": "iPhone 16 Pro",
       "release": {"status": "pending", "pr": null},     // pending|parked|pr_open|merged
       "needs_human": null                                // or "설명…"
@@ -118,7 +118,7 @@ TRACK.parent_track ─> TRACK   (스코프확장 lineage: ai-direct.parent = emo
           "cycles": [
             {"n":1,"phase":"P3","found":6,"resolved":0,"remaining":6,"note":"첫 대조"}
           ],
-          "notes_ref": "docs/renew-guide/impl/settings/dlp-notes/settings-account.md"
+          "notes_ref": "<docs>/dlp-notes/settings-account.md"
         }
       ]
     }
@@ -233,7 +233,7 @@ return DONE(rev)   # 완료 불변식 충족
 
 `dlp render` 가 state.json → `status.md`(사람 대면 표) 생성. 헤더에 "⚠ 생성물 — 손편집 금지, state.json 을 dlp 로 수정" 경고. validator 불변식 8 이 뷰 동기 강제(골든). 긴 서사 notes 는 `revision.notes_ref`(별도 md 링크)로 빼고, 표엔 reason code + 링크만.
 
-**notes_ref 파일들**: `docs/renew-guide/impl/settings/dlp-notes/<track-id>.md`. 커밋 대상(핸드오프 서사). state.json 은 짧게 유지.
+**notes_ref 파일들**: `<docs>/dlp-notes/<track-id>.md`. 커밋 대상(핸드오프 서사). state.json 은 짧게 유지.
 
 ---
 

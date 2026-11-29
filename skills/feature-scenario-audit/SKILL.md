@@ -5,17 +5,29 @@ description: "Phase 5 — 코드 정독으로 엣지 견고성을 판정한다(H
 
 # /feature-scenario-audit — 코드 정독으로 엣지 견고성 판정(Phase 5)
 
-> 정책: 이 스킬이 도는 동안 git 상태 변경 금지 — checkout/switch/branch/commit/stash/push 안 한다. 작업 브랜치 feat/settings 유지.
+> 정책: 이 스킬이 도는 동안 git 상태 변경 금지 — checkout/switch/branch/commit/stash/push 안 한다. 현재 작업 브랜치를 그대로 유지한다.
 > 정책: 범위는 부탁받은 기능·이 Phase 만. 새 디바이스·도구·능동 확장 전 보고 후 멈춘다.
 > 정책: 자기 작업을 자기가 "됐다" 판정 금지 — 검증은 독립 격리 에이전트 ≥3 다수결(codex 는 보너스, 자평 금지).
 
+> **경로 규약.** 아래 `<docs>`·`<state>`·`<status>`·`<specs>`·`<bundle_id>`·`ref.*` 는 하드코딩된
+> 경로가 아니라 **조회 결과**다. 프로젝트마다 다르므로 시작할 때 한 번 묻는다.
+>
+> ```bash
+> DLP=<스킬 루트>/develop-looping-process/scripts/dlp.py
+> python3 "$DLP" paths --feature <feature>   # docs= state= status= specs= rois= ref.*=
+> python3 "$DLP" gates                       # 이 프로젝트의 P2 게이트 명령
+> ```
+>
+> 설정은 프로젝트 루트 `.dlp/config.json` — 없으면 기본값으로 돈다.
+> 스키마는 develop-looping-process 의 `references/project-config.md`.
+
 ## 언제
 
-설정 9기능 개발 루프에서 한 기능이 **Phase 4(코드리뷰 + 런타임 QA)를 PASS 한 직후**. 인자 = 기능명 하나(`account`·`login-info`·`notification`·`notice`·`app-info`·`feedback`·`inquiry`·`app-lock`·`withdraw`). 런타임으로 전수하기 어려운 엣지 — 강제종료 타이밍·딥링크·동시성·재진입·백그라운드 복귀 — 를 **코드 정독으로** 판정한다. Phase 4 런타임 검증과 상보다(런타임=고신뢰·일부, 정독=광범위·전수). 프로세스 단일 출처 = `docs/renew-guide/impl/settings/development-process.md` §7.
+개발 루프에서 한 기능이 **Phase 4(코드리뷰 + 런타임 QA)를 PASS 한 직후**. 인자 = 기능명 하나(`dlp route` 가 P5 로 라우팅한 트랙의 feature). 런타임으로 전수하기 어려운 엣지 — 강제종료 타이밍·딥링크·동시성·재진입·백그라운드 복귀 — 를 **코드 정독으로** 판정한다. Phase 4 런타임 검증과 상보다(런타임=고신뢰·일부, 정독=광범위·전수). 프로세스 단일 출처 = `ref.process` §7.
 
 ## 선행 조건 (들어오기 전)
 
-진행판 `docs/renew-guide/impl/settings/develop-looping-process-status.md` 에서 이 기능 행을 읽는다.
+진행판 `<status>` 에서 이 기능 행을 읽는다.
 - **P4 셀이 ✅ 인지 확인.** 아니면 멈추고 "P4(코드리뷰+런타임 QA) 미완 — feature-runtime-qa 먼저" 라고 알린다.
 - P4 이전(P1~P3)이 ✅ 인지도 확인. 순서를 건너뛴 흔적이 있으면 멈추고 보고한다.
 - **직렬 preflight.** 다른 기능이 in-flight(✅ 셀 있고 미완)면 멈추고 그 기능을 먼저 끝내라고 보고한다.
@@ -25,7 +37,7 @@ description: "Phase 5 — 코드 정독으로 엣지 견고성을 판정한다(H
 
 ## 절차 (순서 고정)
 
-development-process.md §7 을 따른다.
+`ref.process` §7 을 따른다.
 
 1. **대상 엣지 컴파일.** `scenario-matrix.md` 에서 이 기능의 **HIGH-risk 시나리오 + 완전성 비평**(무엇이 빠졌나)을 추린다. 런타임으로 안정 재현 안 되는 것 위주 — 강제종료/콜드스타트·딥링크(`state.extra` null)·동시성·in-flight 이탈·백그라운드 복귀 stale·재인증 세션 정합. Phase 4 에서 이미 런타임으로 확인된 항목은 상보 표시만 남기고 중복 판정하지 않는다.
 
@@ -38,21 +50,21 @@ development-process.md §7 을 따른다.
 
 3. **다수결·수렴(§1b).** 독립 검증자 ≥3 다수결. **동수·불확실은 GAP 기본값**(놓치는 쪽보다 과검출이 안전). 자기 작업의 검증자에 자신을 넣지 않는다. codex 를 보조 한 표로 붙일 수 있다(있으면 좋고 없어도 합의 성립). **새 발견 없는 라운드가 연속 2회**면 수렴 종료 — **단발 1회로 "깨끗" 판정 금지**(꼬리를 놓친다). 같은 루프를 3회 돌아도 안 닫히면 자동 반복을 멈추고 사람에게 에스컬레이션(스펙·하네스 문제일 수 있음).
 
-4. **집계(scenario-gaps.md).** confirmed 판정을 `docs/renew-guide/impl/settings/scenario-gaps.md` 형식대로 적는다 — §1 기능별 GAP/HANDLED/INTENDED/NEEDS_SIM 카운트, 그리고 GAP 은 기능·시나리오·verdict·file:line·근거로. HIGH 는 상세(§3)로 승격. 여러 기능에 반복되는 GAP 은 §2 루트 원인(교차 패턴, A~H)으로 묶어 다음 Phase 6 의 공용 헬퍼 후보로 남긴다.
+4. **집계(scenario-gaps.md).** confirmed 판정을 `<docs>/scenario-gaps.md` 형식대로 적는다 — §1 기능별 GAP/HANDLED/INTENDED/NEEDS_SIM 카운트, 그리고 GAP 은 기능·시나리오·verdict·file:line·근거로. HIGH 는 상세(§3)로 승격. 여러 기능에 반복되는 GAP 은 §2 루트 원인(교차 패턴, A~H)으로 묶어 다음 Phase 6 의 공용 헬퍼 후보로 남긴다.
 
 5. **메타 루프(§12).** GAP 을 잡을 때마다 *이 결함을 하네스(lint·템플릿·게이트·스킬)가 막을 수 있었나?* 를 묻는다. 막을 수 있었으면 백로그로 적어 다음 기능엔 자동 차단되게 한다(예: in-flight 이탈 가드 부재 → `BusyPopGuard` 믹스인 + lint). 코드만 고치고 끝내지 않는다.
 
 ## 산출물 / 핸드오프
 
-- **집계** → `docs/renew-guide/impl/settings/scenario-gaps.md`(기능별 카운트 + GAP 상세 + 루트 원인 + NEEDS_SIM 목록). GAP 판정 근거는 파일:라인.
+- **집계** → `<docs>/scenario-gaps.md`(기능별 카운트 + GAP 상세 + 루트 원인 + NEEDS_SIM 목록). GAP 판정 근거는 파일:라인.
 - **메타 루프(§12) 기록.** 잡은 GAP 마다 `harness_feedback: none|lint|template|gate|skill` 한 줄을 scenario-gaps.md 에 남긴다(하네스가 막을 수 있었나 — §12 표의 빈 칸이 백로그).
-- **진행판 갱신** → `docs/renew-guide/impl/settings/develop-looping-process-status.md` 이 기능 행:
+- **진행판 갱신** → `<status>` 이 기능 행:
   - **P5 셀 → ✅**.
   - **`open_gaps` 컬럼 = confirmed GAP 개수**(INTENDED/HANDLED 미포함). 이 컬럼은 P5 전용이다.
   - **`needs_sim` 컬럼 = NEEDS_SIM 개수.** 별도 병기 아님 — **완료를 막는 blocking count** 다. NEEDS_SIM 은 §1b "불확실은 결함 기본값"에 해당하니, 위젯/상태주입 테스트로 HANDLED/INTENDED/GAP 확정 전엔 이 기능을 완료로 넘기지 않는다.
   - **next 컬럼**:
     - `open_gaps > 0` **또는** `needs_sim > 0` → **feature-gap-fix**(Phase 6). gap-fix 가 GAP 은 고치고 NEEDS_SIM 은 위젯/상태주입 테스트로 확정한다.
-    - `open_gaps == 0` **그리고** `needs_sim == 0` → 이 기능 완료(P6=`N/A`). **남은 기능이 있으면** 다음 기능 **feature-plan**, **9기능이 전부 끝났으면** **pr**.
+    - `open_gaps == 0` **그리고** `needs_sim == 0` → 이 기능 완료(P6=`N/A`). **남은 기능이 있으면** 다음 기능 **feature-plan**, **이 브랜치의 트랙이 전부 끝났으면** **pr**.
 - develop-looping-process 오케스트레이터는 이 표만 읽어 다음 스킬로 라우팅한다.
 
 ## 강제 / 금지 (가드)
