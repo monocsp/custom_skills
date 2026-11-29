@@ -63,6 +63,29 @@ skills/ — .installignore 로 제외 11건: designer-handoff-report develop-loo
 
 상위 디렉터리인 `~/.claude/skills` 전체를 저장소의 `skills/`로 교체하지 않고, 그 아래 항목별로 링크한다. 이렇게 해야 이 저장소가 관리하지 않는 다른 로컬 스킬을 보존할 수 있다.
 
+### `--project` — 묶음 하나를 특정 프로젝트에만 붙일 때
+
+개발 루프 묶음은 `.installignore` 로 전역 설치에서 빠져 있다. 트리거가 넓어서("구현해줘", "QA 리뷰")
+전역에 두면 Flutter 와 무관한 작업에서도 발동하기 때문이다. 대신 쓰려는 프로젝트의 `.claude/` 에만 링크한다.
+
+```bash
+bash scripts/install.sh --project ~/work/my-app --dry-run   # 계획만 출력
+bash scripts/install.sh --project ~/work/my-app             # my-app/.claude/skills·agents 에 링크
+bash scripts/install.sh --project ~/work/my-app --uninstall # 이 저장소를 가리키는 링크만 제거
+```
+
+- 링크할 목록은 `bundles/<이름>.txt` 가 정한다. 기본 묶음은 `dev-loop`([목록](../bundles/dev-loop.txt))이고 `--bundle` 로 바꾼다.
+  프로젝트 모드에서는 `.installignore` 를 보지 않는다.
+- 묶음은 한 벌로 링크해야 한다. 스킬끼리 `../_shared/`, `../develop-looping-process/scripts/dlp.py`, `../../agents/` 를
+  상대경로로 부르기 때문이다.
+- 충돌 처리는 전역 모드와 같다. 프로젝트에 같은 이름의 실체 폴더가 있으면 건드리지 않고 건너뛴 뒤 종료 코드 `1` 을 낸다.
+  원본 프로젝트처럼 자기 `.claude/skills` 에 스킬을 직접 두는 프로젝트는 그쪽이 계속 우선한다.
+- 이 저장소 자신을 대상으로 주면 거부한다.
+- 링크 뒤에는 프로젝트 루트에서 `python3 .claude/skills/develop-looping-process/scripts/dlp.py paths` 로 경로를 확인한다.
+  설정 파일(`.dlp/config.json`)이 없어도 기본값으로 돈다. 스키마는
+  [`project-config.md`](../skills/develop-looping-process/references/project-config.md).
+- 링크는 이 머신의 절대경로를 가리키므로, 그 프로젝트에서 `.claude/skills` 를 커밋할지는 프로젝트가 정한다.
+
 ## 설치 검증
 
 먼저 링크 목록을 확인한다.

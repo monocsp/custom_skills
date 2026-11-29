@@ -1,10 +1,14 @@
 # install.sh 가 ~/.claude 로 링크하지 않을 항목. 한 줄에 하나, # 은 주석.
 # 저장소에는 두되 전역 설치는 하지 않을 것을 여기 적는다.
 #
-# 개발 루프 파이프라인 — 특정 Flutter 프로젝트에 결합돼 있어(경로·브랜치명·게이트 명령)
-# 전역 설치하면 무관한 작업에서 발동한다. 결합 해소 전까지 분석 대상으로만 둔다.
+# 개발 루프 파이프라인 — 경로 결합은 .dlp/config.json 으로 풀었지만 트리거가 넓어서
+# ("구현해줘"·"QA 리뷰") 전역에 두면 Flutter 와 무관한 작업에서 발동한다.
+# 쓰려는 프로젝트에만 `install.sh --project <경로>` 로 붙인다(목록: bundles/dev-loop.txt).
 # 근거: skills/develop-looping-process/references/findings-2026-07-30.md (F-3)
 develop-looping-process
+develop-lite
+develop-batch
+_shared
 feature-plan
 feature-implement
 feature-runtime-qa
@@ -17,6 +21,12 @@ figma-sync
 ga4-instrument
 isolated-adversarial-verifier.md
 runtime-qa-verifier.md
+plan-lead.md
+build-lead.md
+develop-batch-worker.md
+roi-screen-author.md
+regression-test-author.md
+sim-chunk-author.md
 
 # 한국어 윤문 — 2026-09-27 부터 전역은 epoko77-ai/im-not-ai(v2.3.2) 심링크다. 여기 v1.5 를 링크하면
 # 그 심링크를 덮어 정량 shim·게이트가 빠진 옛 판으로 되돌아간다. 저장소에는 두되 링크하지 않는다.

@@ -29,8 +29,10 @@ custom_skills/
 | `skills/<name>/references/` | 본문에서 필요할 때 선택적으로 읽을 상세 설명, 규격, 예시, 정책. `SKILL.md`에서 파일과 읽어야 할 조건을 직접 안내한다. |
 | `skills/<name>/scripts/` | 반복 실행하거나 결과의 일관성이 중요한 작업을 위한 보조 스크립트. 추가한 스크립트는 대표 입력으로 실제 실행해 검증한다. |
 | `agents/<name>.md` | 독립된 컨텍스트와 역할로 위임할 서브에이전트 정의. Claude Code가 로드하려면 `~/.claude/agents/*.md`에 평평하게 있어야 한다. 스킬 폴더 안에 두지 않는다. |
+| `skills/_shared/` | 여러 스킬이 함께 읽는 공용 문서 폴더. `SKILL.md` 가 없어서 스킬로 로드되지 않는다. 스킬은 `../_shared/<문서>.md` 로 가리키므로 그 스킬들과 한 벌로 설치한다. 전역 설치에서는 `.installignore` 로 뺀다. |
 | `commands/<name>.md` | 사용자가 명시적으로 호출하는 슬래시 커맨드 정의. 평평한 파일 목록으로 관리한다. |
-| `scripts/install.sh` | 저장소 항목을 `~/.claude/`에 심볼릭 링크하는 설치 도구. 저장소가 원본이므로 파일을 복사하지 않는다. |
+| `bundles/<name>.txt` | `install.sh --project` 가 특정 프로젝트의 `.claude/` 에 링크할 항목 목록. 서로 상대경로로 부르는 스킬·에이전트를 한 벌로 묶는다. |
+| `scripts/install.sh` | 저장소 항목을 `~/.claude/`(또는 `--project` 의 `.claude/`)에 심볼릭 링크하는 설치 도구. 저장소가 원본이므로 파일을 복사하지 않는다. |
 
 `references/`와 `scripts/`는 해당 스킬 내부에 둘 수 있지만, 다른 스킬 폴더를 그 아래에 중첩해서는 안 된다. Claude Code의 인식 방식이 바뀌었다는 공식 근거를 확인하기 전까지 위 배치를 유지한다.
 

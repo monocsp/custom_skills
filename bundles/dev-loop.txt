@@ -1,0 +1,39 @@
+# install.sh --project <경로> 가 그 프로젝트의 .claude/ 에 링크할 개발 루프 묶음.
+# 한 줄에 하나, 저장소 루트 기준 경로. # 은 주석.
+#
+# 전역(~/.claude) 에는 .installignore 로 막아 두고, 쓰려는 Flutter 프로젝트에만 붙인다.
+# 트리거가 넓어서("구현해줘", "QA 리뷰") 전역에 두면 무관한 작업에서 발동하기 때문이다.
+# 스킬끼리 ../_shared/, ../develop-looping-process/scripts/dlp.py, ../../agents/ 를 상대경로로
+# 부르므로 아래 항목은 한 벌로 함께 링크해야 한다.
+
+# 진행 방식 셋
+skills/develop-looping-process
+skills/develop-lite
+skills/develop-batch
+
+# 단계 스킬
+skills/feature-plan
+skills/feature-implement
+skills/visual-verify
+skills/feature-runtime-qa
+skills/feature-scenario-audit
+skills/feature-gap-fix
+skills/pr
+
+# 보조 스킬
+skills/figma-sync
+skills/designer-handoff-report
+skills/ga4-instrument
+
+# 공용 문서(스킬이 아니다 — SKILL.md 없음)
+skills/_shared
+
+# 에이전트
+agents/plan-lead.md
+agents/build-lead.md
+agents/develop-batch-worker.md
+agents/isolated-adversarial-verifier.md
+agents/runtime-qa-verifier.md
+agents/roi-screen-author.md
+agents/regression-test-author.md
+agents/sim-chunk-author.md
