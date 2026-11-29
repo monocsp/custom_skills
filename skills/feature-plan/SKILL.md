@@ -1,112 +1,236 @@
 ---
 name: feature-plan
-description: "설정 기능 하나를 코딩 전에 Figma 실측→플로우(mermaid)→개발계획서→QA 시나리오로 글로 못 박고, 끝에 사람 승인으로 State·Cubit 공개 API 를 동결하는 Phase 1 — '계획'·'이해도/개발계획서'·'스펙 정리'·'착수 전 정리'·'상태/Cubit 시그니처 초안' 같은 말이 나오면 Phase 를 명시 안 해도 코드는 안 짜니 이 스킬을 쓴다. 여기 Figma 는 계획용 실측일 뿐(토큰 동기화=figma-sync·시안 대조=visual-verify 아님), 구현은 승인 뒤 feature-implement. 트리거 — '이 기능 계획 짜줘', '이해도/개발계획서 써줘', 'Phase 1 시작', '스펙 승인받게 정리해줘', 'figma 재서 화면·플로우·상태 계획으로 정리', 'QA 시나리오/Cubit 시그니처 미리 써두자', '[Figma 링크/기획서] 주며 이거 개발할거야/이거 만들자'(킥오프 — 그 프레임을 extract_doc 실측해 계획부터, =P1a), 또는 develop-looping-process 가 라우팅."
+description: "Phase 1 — 코딩 전에 기능 하나를 Figma 실측·플로우·개발계획서로 못 박고 승인받는다. '이 기능 계획 짜줘', '스펙 정리', 'Phase 1 시작'. 구현은 feature-implement. 기능 하나를 코딩 전에 Figma 실측→플로우(mermaid)→개발계획서→QA 시나리오로 글로 못 박고, 끝에 사람 승인으로 State·Cubit 공개 API 를 동결하는 Phase 1 — '계획'·'이해도/개발계획서'·'스펙 정리'·'착수 전 정리'·'상태/Cubit 시그니처 초안' 같은 말이 나오면 Phase 를 명시 안 해도 코드는 안 짜니 이 스킬을 쓴다. 여기 Figma 는 계획용 실측일 뿐(토큰 동기화=figma-sync·시안 대조=visual-verify 아님), 구현은 승인 뒤 feature-implement. 트리거 — '이 기능 계획 짜줘', '이해도/개발계획서 써줘', 'Phase 1 시작', '스펙 승인받게 정리해줘', 'figma 재서 화면·플로우·상태 계획으로 정리', 'QA 시나리오/Cubit 시그니처 미리 써두자', '[Figma 링크/기획서] 주며 이거 개발할거야/이거 만들자'(킥오프 — 그 프레임을 extract_doc 실측해 계획부터, =P1a), 또는 develop-looping-process 가 라우팅."
 ---
 
 # /feature-plan — Figma 실측→플로우→개발계획서→QA 시나리오, 끝에 사람 승인(State·Cubit API 동결)
 
-> 정책: 이 스킬이 도는 동안 git 상태 변경 금지 — checkout/switch/branch/commit/stash/push 안 한다. 현재 작업 브랜치를 그대로 유지한다.
+> 정책: 이 스킬이 도는 동안 git 상태 변경 금지 — checkout/switch/branch/commit/stash/push 안 한다. 작업 브랜치 유지. 예외는 단독 실행에서 승인된 계획 산출물과 원장을 본 세션이 커밋하는 것이다(`_shared/stage-lead.md` «지킬 것» 4).
 > 정책: 범위는 부탁받은 기능·이 Phase 만. 새 디바이스·도구·능동 확장 전 보고 후 멈춘다.
-> 정책: 자기 작업을 자기가 "됐다" 판정 금지 — 검증은 격리 에이전트 2~3 + codex 다수결(자평 금지).
+> 정책: 자기 작업을 자기가 "됐다" 판정하지 않는다(자평 금지). 검증은 격리 검증자 다수결이고, 검증자 수는 그 리비전의 정족수다(검증 정책 리비전은 2명, 옛 리비전은 3명. 정본 «정족수와 Codex»). 개발 루프에서는 Codex 를 부르지 않는다(MED·LOW 가 많아도 숨은 HIGH 를 묻지 않는다 — 2026-10-05 사용자 결정). 심각도와 고치는 범위는 [검증 규칙 정본](../../agents/isolated-adversarial-verifier.md)의 «심각도와 고치는 범위의 정본» 절을 따른다.
 
-> **경로 규약.** 아래 `<docs>`·`<state>`·`<status>`·`<specs>`·`<bundle_id>`·`ref.*` 는 하드코딩된
-> 경로가 아니라 **조회 결과**다. 프로젝트마다 다르므로 시작할 때 한 번 묻는다.
->
-> ```bash
-> DLP=<스킬 루트>/develop-looping-process/scripts/dlp.py
-> python3 "$DLP" paths --feature <feature>   # docs= state= status= specs= rois= ref.*=
-> python3 "$DLP" gates                       # 이 프로젝트의 P2 게이트 명령
-> ```
->
-> 설정은 프로젝트 루트 `.dlp/config.json` — 없으면 기본값으로 돈다.
-> 스키마는 develop-looping-process 의 `references/project-config.md`.
+## 경로와 도구
 
-이건 재발명이 아니다. 마스터 프로세스는 `ref.process` §3 이 단일 출처. 이해도 문서 형식은 `ref.understanding_format`, 스펙 스켈레톤은 `<specs>/_template.md`, 황금 예시는 프로젝트의 이해도 문서 황금 예시. 이 스킬은 그 §3 을 순서대로 강제·적용할 뿐이다. Phase 1 은 라인 코딩이 아니라 **글로 못 박고 승인받는** 단계다.
+이 스킬은 경로를 하드코딩하지 않는다. 처음 한 번 아래로 묻고, 이후 `<docs>` 같은 자리표시자는 그 출력 값이다.
 
-> **P1b 스펙-작성 오케스트레이션(신규, 프로토타입 검증됨 2026-07-07)** — figma-sync(extract_doc) 를 맨 앞 P1a 로 두고, 아래 1.1~1.4 를 4단계 서브에이전트 팬아웃(이해→결정→합성→적대검증)으로 도는 설계가 `<docs>/spec-orchestration.md` 에 있다. 서버 준비도(`server_readiness`)·Entity 동결·경계(port-only vs port+DTO)·목 계획·**동결 규율**(미결은 동결 금지)를 스펙에 담는다(`_template.md` 에 반영됨). critic=gap-surfacer(검증 역할)·QA/개발 로스터 상세는 `spec-orchestration.md`(스펙 콘텐츠 아니라 프로세스). 실제 워크플로 배선은 리드 승인 후 — 그 전엔 이 스킬이 아래 순차 절차로, 스펙엔 그 새 섹션들을 채운다.
+```bash
+DLP="<이 스킬 폴더>/../develop-looping-process/scripts/dlp.py"   # 스킬이 로드된 실제 경로 기준
+AC_TRACE="<이 스킬 폴더>/../develop-looping-process/scripts/ac_trace.py"
+python3 "$DLP" paths [--feature <feature>]   # key=value 줄. 없는 것은 "(없음)" 이 붙는다
+python3 "$DLP" gates                         # 게이트 명령, 한 줄에 하나
+```
+
+`<docs>`=`docs` · `<state>`=`state` · `<status>`=`status` · `<specs>`=`specs` · `<impl>`=`impl` · `<qa_cases>`=`qa_cases` ·
+`<private>`=`private` · `<area>`=`area` 다. `tool.<이름>`·`ref.<이름>` 도 같은 출력에서 읽고, `(없음)` 이 붙은 도구는 그 자리에 적힌 대체 절차를 쓴다.
+`ref.app_rules`(기본 `AGENTS.md`)는 앱 규칙(아키텍처 불변식·에러 계약·명시 요청 계약) 문서다.
+
+이건 재발명이 아니다. 마스터 프로세스는 `ref.process` §3 이 단일 출처. 이해도 문서 형식은 `ref.understanding_format`, 스펙 스켈레톤은 `<specs>/_template.md`, 황금 예시는 프로젝트에 승인된 이해도 문서가 있으면 그것(보통 `<impl>/<area>-understanding/` 아래). 이 스킬은 그 §3 을 순서대로 강제·적용할 뿐이다. Phase 1 은 라인 코딩이 아니라 **글로 못 박고 승인받는** 단계다.
+
+> **P1b 스펙-작성 오케스트레이션(신규, 프로토타입 검증됨 2026-07-07)** — figma-sync(extract_doc) 를 맨 앞 P1a 로 두고, 아래 1.1~1.4 를 4단계 서브에이전트 팬아웃(이해→결정→합성→적대검증)으로 도는 설계가 [`spec-orchestration.md`](../develop-looping-process/references/spec-orchestration.md) 에 있다. 서버 준비도(`server_readiness`)·Entity 동결·경계(port-only vs port+DTO)·목 계획·**동결 규율**(미결은 동결 금지)를 스펙에 담는다(`_template.md` 에 반영됨). critic=gap-surfacer(검증 역할)·QA/개발 로스터 상세는 `spec-orchestration.md`(스펙 콘텐츠 아니라 프로세스). 실제 워크플로 배선은 리드 승인 후 — 그 전엔 이 스킬이 아래 순차 절차로, 스펙엔 그 새 섹션들을 채운다(2026-11-23 부터 ROI 후보만 1.1 «화면이 셋 이상이면» 으로 부분 배선).
+
+## 단계 담당 — 단독 실행의 1.0~1.4b 는 `plan-lead` 가 한다
+
+단독 실행에서 본 세션은 1.0~1.4b 를 직접 쓰지 않고 **P1 담당 [`plan-lead`](../../agents/plan-lead.md)(Opus high) 1명**을 새로 띄워 맡긴다
+(2026-11-23 사용자 «다 바꾸자 함께 바꾸자»). 넘기고 돌려받는 형식과 지킬 것의 정본은 [`_shared/stage-lead.md`](../_shared/stage-lead.md) 다.
+
+- 본 세션이 하는 일: «선행 조건» 의 진행판 읽기와 쓰기(재진입이면 정본 «담당이 멈추거나 다시 필요할 때» 의 순서부터), in 파일 쓰기(사용자 원문
+  그대로), 담당 띄우기, 결과 JSON 받기, `spec_diff` 를 채팅 한 줄로 알리기, 계획 검증(격리 검증자) 띄우기(교차 검증 짝에는 Opus 와 Sonnet 을 한 명 이상씩 둔다 — 한 명 이상은 `model: "opus"`, `_shared/stage-lead.md` 1), 결정 페이지, 승인 기록, 승인 뒤 커밋.
+- 담당이 하는 일: 1.0~1.4b 전부와 산출물 파일. 아래 절차에서 «부른 쪽» 은 담당이다.
+- 배치 모드에서는 이 절을 쓰지 않는다. 묶음 워커가 담당이다.
 
 ## 언제
 
 - "<기능> 계획/이해도/개발계획서 써줘" · "Phase 1 시작" · "스펙 승인받게 정리해줘". 또는 develop-looping-process 오케스트레이터가 진행판을 읽고 이 기능 P1 로 라우팅.
 - 입력 = 대상 기능 하나(`dlp route` 가 P1 로 라우팅한 트랙의 feature) **또는 Figma 기획서 링크/node-id**. Figma 링크로 "이거 개발" 킥오프면 1.1(=P1a)이 그 프레임을 `extract_doc` 로 실측해 시작한다. 대상이 모호하면 1줄만 되묻는다.
-- 한 번에 한 기능만. 병렬로 여러 기능 계획을 펼치지 않는다(§0 기능 단위 직렬).
+- 한 브랜치·워크트리에 한 기능만. 여러 기능을 한 회차로 함께 계획하려면 `develop-batch` 가 묶음마다 이 스킬을 «배치 모드» 로 돌린다(↓ «배치 모드»).
 
 ## 선행 조건 (들어오기 전)
 
-진행판 = `<status>`(기능 × Phase P1~P7 표, 셀 ⬜/🔄/✅ + 컬럼 `approved`·`gate`·`open_gaps`·`needs_sim`·`next`·`notes`). 이게 상태 머신의 메모리다(에이전트 기억 아님).
+진행판의 정본은 `<state>` 이고, 읽고 쓰는 것은 `python3 "$DLP"`(아래 `dlp`)뿐이다. `<status>` 는 `dlp render` 가 만드는 생성 뷰라 읽기만 하고 손으로 고치지 않는다. 이게 상태 머신의 메모리다(에이전트 기억 아님).
 
-1. 진행판을 읽는다. **파일이 없으면 `dlp add-track` 으로 이 브랜치의 트랙을 먼저 등록한다**. 그다음 이 기능 행에서 시작.
-2. **직렬 preflight.** 다른 기능이 in-flight(✅ 셀 있고 미완)면 멈추고 "먼저 <그 기능> 을 끝내라"고 보고한다 — 한 번에 한 기능만.
-3. **재진입 상태 판정** (이 기능 행 P1/`approved`):
-   - P1 ⬜/🔄 → 정상 진입. 아래 절차 1.1~1.4 를 (이어)쓴다. 시작 시 P1=🔄.
-   - **P1 ✅ · `approved`=no → 승인 게이트에서 재개**(계획을 처음부터 다시 짜지 않는다). 산출물은 이미 있으니 사람에게 다시 올려 승인만 받는다. 승인나면 아래 "핸드오프"대로 `approved=yes`·`next=feature-implement` 를 기록하고 종료. **이 approved no→yes 기록은 feature-plan 의 몫이다**(라우터·다른 스킬이 아니라).
-   - P1 ✅ · `approved`=yes → 이미 동결됨. 멈추고 "→ feature-implement" 라고 알린다.
+1. `dlp route` 로 이 기능 트랙의 다음 액션을 읽는다. **트랙이 없으면** develop-looping-process «새 기능 킥오프» 대로 `dlp add-track <id> --feature <f> --title <t> --branch <b>` 와 `dlp set-track-status <id> active` 로 먼저 올린다. 표를 손으로 만들지 않는다.
+2. **직렬 preflight.** 한 브랜치에 active 트랙은 하나뿐이다(validate `I-B`). 같은 브랜치에 다른 active 트랙이 있으면 멈추고 그 기능을 먼저 끝내라고 보고한다. 한 브랜치에 한 기능만(브랜치가 다르면 병렬로 된다).
+3. **재진입 상태 판정** (`route` 결과와 이 리비전의 P1·승인):
+   - P1 이 `unknown`·`wip` → 정상 진입. 아래 절차 1.1~1.4 를 (이어)쓴다. 시작할 때 `dlp set-phase <t> <rev> P1 wip --side logic` 를 기록한다.
+   - **P1 이 pass 인데 승인 전**(route 가 «P1-logic 승인 대기» STOP) → **승인 게이트에서 재개**(계획을 처음부터 다시 짜지 않는다). 산출물은 이미 있으니 사람에게 다시 올려 승인만 받는다. 승인나면 아래 "핸드오프"대로 `dlp approve` 를 기록하고 종료. **이 승인 기록은 feature-plan 의 몫이다**(라우터·다른 스킬이 아니라).
+   - 승인까지 끝남(route 가 feature-implement 를 낸다) → 이미 동결됐다. 멈추고 "→ feature-implement" 라고 알린다.
 4. 토대(Phase 0) 미완이나 잘못된 상태로 어긋나면 멈추고 사람에게 알린다. 억지로 진행하지 않는다.
+
+## 배치 모드 — develop-batch 워커로 돌 때
+
+`develop-batch` 가 이 스킬을 묶음 담당 워커([`develop-batch-worker`](../../agents/develop-batch-worker.md))에게 맡기면, 워커 spec 의
+«단계 : P1(계획 — 배치 모드)» 가 표지다. 이 절이 이 파일의 다른 절과 부딪히면 이 절이 이긴다. 단독 실행과 다른 것은 아래 일곱 가지이고, 나머지 절차(1.0~1.4)와 격리 검증
+라운드는 그대로다.
+
+| 단독 실행 | 배치 모드 |
+|---|---|
+| «선행 조건» 의 `dlp route`·`add-track`·`set-track-status`·`set-phase P1 wip` 를 이 스킬이 한다 | 하지 않는다. 오케스트레이터가 회차 트리 진행판에 미리 적었다. 워커 트리의 진행판은 낡은 사본이라 읽지도 않는다 |
+| 끝에 `dlp set-phase`·`add-cycle`·`set-lane`·`approve` 를 기록한다 | 하지 않는다. 워커 정의의 «결과 JSON» 에 담아 돌려준다. 승인 기록도 오케스트레이터가 사용자 답을 근거로 한다(단독 실행에서 «승인 기록은 feature-plan 의 몫» 인 것과 다르다) |
+| 미결이 있으면 결정 페이지를 발행한다 | 발행하지 않는다. 질문은 결과 JSON 의 `questions`·`lane` 에 담는다. 오케스트레이터가 묶음 전부의 질문을 한 장에 모은다 |
+| 산출물 자리는 기능 경로가 정한다 | spec 의 «쓸 수 있는 경로»(p1.write) 안에만 쓰고 «반드시 낼 산출물»(p1.required)을 다 낸다. gitignore 작업물(Figma 실측물)은 «작업물 경로»(p1.scratch)에만 둔다 |
+| 공동 계약이 없다 | spec 의 «공동 계약» 은 다른 묶음이 승인받아 고정한 판이고, 이 워크트리의 `<private>/dev-batch-inputs/<원래 경로>` 에 사본으로 온다. 그 사본만 읽고, 계획이 그 계약과 어긋나면 ⛔ 로 올린다 |
+| 1.1 «화면이 셋 이상이면 나눠 맡긴다» 에서 P1 담당이 화면 작업자를 띄우고 합친다 | 워커가 같은 방법으로 띄우고 합친다. rois.json 은 워커만 쓴다. 화면 작업자는 워커마다 동시에 셋까지이고, 작업자에게는 p1.write·p1.scratch 안의 경로와 레포에 고정된 기준 문서(§3·황금 예시)만 준다 |
+| QA 시나리오를 계획서 §QA 와 공용 `scenario-matrix.md` 에 축적한다 | 묶음 계획서 §QA 에만 쓴다. 공용 matrix 는 여러 워커가 같은 파일을 쓰게 되므로 쓰지 않고, 오케스트레이터가 파동을 닫은 뒤 옮긴다 |
+
+git 상태 변경 금지는 그대로다. 산출물은 커밋하지 않은 채 두고, 오케스트레이터가 `round.py check-p1`(`../develop-batch/scripts/round.py`) 으로 범위를
+본다. 승인 뒤 커밋은 오케스트레이터가 P2 로 넘길 때 한다.
 
 ## 절차 (순서 고정) — `ref.process` §3
 
 ### 1.0 출처 대조 (조건부 — 다중 출처일 때만 발동, 기본 스킵)
-발동 조건: 이 기능이 **Figma 외 별도 출처**(PM PDF·기획서 등)로도 존재하고 어느 게 SSOT 인지 선언 안 됐을 때. 출처가 Figma 하나뿐이면 **건너뛴다**(순수 오버헤드 — 안 도는 게 기본값).
+발동 조건: 이 기능이 **Figma 외 별도 출처**(PM PDF·정책 문서 등 — 이 루프에서 «기획서» 는 Figma 를 뜻한다)로도 존재하고 어느 게 SSOT 인지 선언 안 됐을 때. 출처가 Figma 하나면 **건너뛴다**(순수 오버헤드 — 안 도는 게 기본값).
 - 산출(작게): ① 출처 우선순위(PDF vs Figma vs 사용자 명시지시 — 보통 갱신 Figma > 구 계획, 명시지시 최우선) ② 출처↔Figma 프레임 크로스워크 ③ **충돌·미결만**(일치는 안 적는다).
-- 해소는 **기존 SSOT 에 흡수**(`ai_specs`·계획서·`<feature>.rois.json`) — 여기서 위젯→DS 매핑 표를 새로 만들지 않는다(1.3 과 중복·`understanding-doc-format.md` 의 "이중 기록 = 드리프트").
+- 해소는 **기존 SSOT 에 흡수**(`<specs>`·계획서·`<feature>.rois.json`) — 여기서 위젯→DS 매핑 표를 새로 만들지 않는다(1.3 과 중복·`ref.understanding_format` 의 "이중 기록 = 드리프트").
 - **델타 재대조**: Figma 가 갱신돼 프레임이 증감하면 이 대조를 **바뀐 프레임만** 다시 돌려, 그게 이미 승인·동결된 계획의 가정을 흔드는지 본다(흔들면 State·Cubit·rois 변경이라 ⛔ 재승인 대상 — 조용히 반영 금지).
-- 산출물이 다른 세션의 미커밋 SSOT 를 건드릴 상황이면 **patch 하지 말고 findings 문서로 넘긴다**(읽기 전용 핸드오프). 황금 예시: 출처 대조 findings 문서(감정대화 63→92 재추출이 계획의 deferred 9~15·가정 A2 재활성).
+- 산출물이 다른 세션의 미커밋 SSOT 를 건드릴 상황이면 **patch 하지 말고 findings 문서로 넘긴다**(읽기 전용 핸드오프). 예: Figma 재추출로 프레임이 63→92 로 늘며 계획의 deferred 9~15·가정 A2 가 다시 살아난 경우.
 
 ### 1.1 Figma 기능 파악 (실측, 눈대중 금지) + 위젯 ROI 분해·키 부여 (key-first)
-figma-sync 스킬의 `extract_doc` 로 이 기능 화면을 실측한다 — 치수·색·간격·인터랙션을 `tree.json` ground truth 로 뽑는다(추측·눈대중 금지). 산출: 화면 목록 + 화면별 상태(빈/로딩/성공/실패/권한거부) + 탭→동작 매핑. webview 화면(의견·문의 외부 링크)은 Figma 정합 대상이 아니니 그 표시만.
+figma-sync 스킬의 `extract_doc` 로 이 기능 화면을 실측한다 — 치수·색·간격·인터랙션을 `tree.json` ground truth 로 뽑는다(추측·눈대중 금지). 산출: 화면 목록 + 화면별 상태(빈/로딩/성공/실패/권한거부) + 탭→동작 매핑. webview 화면(외부 링크)은 Figma 정합 대상이 아니니 그 표시만.
+실측 추출·표 정리를 에이전트에게 맡기면 Agent 호출에 `model: "sonnet"`, `effort: "medium"` 을 넘긴다(2026-11-27 사용자 결정으로 high 에서 내렸다). 계획 결정(State·Cubit)과
+ROI 의 최종 판정은 부른 쪽(P1 담당, 배치 모드는 묶음 워커)이 직접 한다(develop-looping-process «역할별 모델·effort»). 화면별 ROI 초안만 아래 «화면이 셋
+이상이면 나눠 맡긴다» 조건에서 Opus 작업자에게 맡긴다(2026-11-23).
 
 이어서 **화면을 위젯 단위로 분해하며 각 ROI 에 `qa_key`·`importance`·`figma_bbox`(tree.json 실측)를 먼저 부여**한다
 — 위젯 분해 = 키 부여 = ROI 정의 = 구현 단위가 한 번에 1:1 (구현 중 키 붙이기 아님). 기준은
 `ref.understanding_format` §3 의 3질문
 (누르나/시나리오 존재검증/독립 ROI 박스 → 키; group 기본, leaf 남발 금지; 중간지대는 importance 승격) —
 산출을 기능당 1개 `<docs>/<feature>.rois.json`(기계 계약, 커밋 대상) 초안으로 적는다.
-황금 예시 `<docs>/<feature>.rois.json`.
+황금 예시는 프로젝트에 이미 승인된 `<docs>/*.rois.json` 이 있으면 그중 하나.
+
+**화면이 셋 이상이면 나눠 맡긴다(2026-11-23 사용자 «그렇게 고쳐줘», 시험 적용).** 독립된 논리 화면이 셋 이상이면 위 위젯 분해를
+화면마다 [`roi-screen-author`](../../agents/roi-screen-author.md)(Opus low, 읽기 전용)에게 나눠 맡긴다. 같은 화면의 상태별
+시안(빈·로딩·에러·시트)은 화면 하나로 센다. 둘 이하면 지금처럼 직접 한다. 큰 tree.json 이 부른 쪽 문맥에 실려
+다니지 않게 하고, 화면 여러 개를 동시에 처리하려는 것이다. [`spec-orchestration.md`](../develop-looping-process/references/spec-orchestration.md)
+의 «① 이해» 가운데 ROI 후보 부분만 이렇게 배선했다(4단계 팬아웃 전체는 아직 미배선).
+1. **먼저 정한다(부른 쪽).** 논리 화면 목록, 화면마다 상태 목록, 공통 이름표를 정한다. 이름표에는 **두 화면 이상에 나오는 위젯만**
+   넣고(qa_key·의미·소유 화면·나오는 화면) **숫자 키 같은 낱개 키는 넣지 않는다**(2026-11-23 사용자 «넣는게 맞네»). 스모크 시험에서 낱개 키를 이름표에 넣으면
+   작업자가 이의 없이 펼쳐 ROI 가 두 배 넘게 늘었다. 이름표를 고르려고 프레임의 전체 tree.json 을 읽지 말고 이름·글·좌표만 추린
+   개요로 훑는다. rois.json 파일들 사이 좌표 대조 시험(프로젝트에 있으면)은 키·화면·상태·
+   단계가 모두 같을 때만 비교한다. 그래서 작업자마다 이름이 갈리면 충돌을 놓친다.
+2. **화면마다 1명을 한 메시지로 동시에 띄운다.** 줄 것은 그 화면의 tree.json·PNG 경로, 상태 목록, 그 화면의 QA 시나리오 행
+   (이어 가는 판이나 재터치라 이미 있을 때만. 새 기능의 시나리오는 1.4 에서 쓴다), 공통 이름표, 위 3질문 기준, 황금 예시다. 받을 것은 그 화면의 rois 조각, 뺀 노드와 이유, 애매한 위젯, 시안이 없는 상태,
+   이름표에 없는 새 키다(형식은 에이전트 정의의 «결과 JSON»).
+3. **합치며 판정한다(부른 쪽).** 이름표 위반과 키 겹침, 공유 위젯의 키 통일, 화면 사이 좌표 계약, 빠진 상태, 뺀 노드의 이유를
+   본다. 공유 위젯의 좌표는 화면 인스턴스마다 잰 값을 쓴다(원본 컴포넌트 값과 다를 수 있다. 황금 예시 `_note_gap`).
+   rois.json 은 부른 쪽만 쓴다. 시안이 없는 상태는 아래 «기획서 대조» 절 규칙대로 «기획서에 없음» 줄과 채팅 한 줄로 알리고,
+   애매한 위젯의 승격처럼 사람이 정해야 하는 것만 P1 승인의 결정 페이지 질문으로 올린다.
+4. **첫 적용 때 잰다.** 걸린 시간, 토큰, 합칠 때 고친 양을 단독 실행은 계획서 §QA 끝과 결과 JSON 의 `merge` 에, 배치 모드는 결과 JSON 의 notes 에 남긴다. «셋» 은 실증한 손익분기점이 아니라 시험
+   기준이다. 작업자를 Sonnet 으로 낮추는 일은 승인 rois.json 을 원본 추출물·사람 결정에 맞춰 다시 만든 정답표로 잰 뒤에 정한다.
+
+**기획서 대조.** 실측한 Figma 와 요청·계획을 대조해 계획서(`<docs>/<feature>.md`)에 «기획서 대조» 절을 둔다.
+Figma 와 다르게 만들거나 Figma 에 없는 것을 만들 항목마다 «표시(기획서와 다름 · 기획서에 없음) · 무엇 · 원래(Figma) · 바뀜 · 이유 ·
+정한 곳» 한 줄을 적고, 그 자리에서 사용자에게 채팅 한 줄로 알린다(멈춰서 묻지 않는다). 다른 점이 없으면 «없음 — 기획서대로».
+이 절은 P7 에서 PR 본문 «## 기획서와 다른 점» 으로 옮겨진다. 정본 = [`_shared/spec-diff-marks.md`](../_shared/spec-diff-marks.md)(사용자 결정 2026-11-19).
 
 ### 1.2 플로우 파악 (mermaid)
 1.1 화면들을 mermaid `flowchart` 로 잇는다 — 화면 전이와 분기(성공→다음, 실패→토스트, 뒤로가기→폐기, 권한거부→재요청 등). 이게 1.4 QA 시나리오의 뼈대다. 사람이 한눈에 흐름을 검토할 수 있어야 한다.
 
 ### 1.3 상세 개발계획서 (Cubit·연동·DS 매핑)
-`ref.understanding_format` §1~§5 형식으로 `<docs>/<feature>.md` 에, 그리고 승인 스펙 `<specs>/<feature>.md`(템플릿 복사)에 다음을 못 박는다. 형식은 황금 예시 `account-main.md` 를 그대로 따른다.
+`ref.understanding_format` §1~§5 형식으로 `<docs>/<feature>.md` 에, 그리고 승인 스펙 `<specs>/<feature>.md`(템플릿 복사)에 다음을 못 박는다. 형식은 황금 예시(있으면)를 그대로 따른다.
 - **Cubit / State**: 기본 4(Initial/Loading/Success/Failure) + 기능별 변형(`<Feature><Variant>`), Cubit **공개 메서드 시그니처**. ← 승인 후 동결 대상.
 - **연동 사슬**: `repository → provider(remote/local) → apimanager` 호출 사슬, 주입할 디바이스 port(Biometric/Haptic/Link 등), 외부 의존(OAuth·hive·permission), 호출 엔드포인트.
-- **발생 가능 `DoloErrorKind`** 와 UI 의 `actionKind` 분기(retry/contactSupport/openSettings/message/silent).
-- **DS 컴포넌트 매핑**: 화면에 필요한 UI 프리미티브마다 [`component_registry.json`](../../../ref.design_system) 에서 매칭 entry(`replacement`)를 **미리** 적는다(SnackBar→DoloToast, Switch→DoloToggle 등). 매칭 없으면 새 DS 컴포넌트를 제안·명시. 여기가 raw 위젯 재발명을 **설계 단계에서** 차단하는 자리 — Phase 4 코드리뷰까지 미루지 않는다.
+- **발생 가능 `AppErrorKind`**(앱 단일 에러 타입 `AppError` 의 분류. 실제 이름은 `ref.app_rules` 의 에러 계약에서 찾는다)와 UI 의 `actionKind` 분기(retry/contactSupport/openSettings/message/silent).
+- **DS 컴포넌트 매핑**: 화면에 필요한 UI 프리미티브마다 `ref.design_system`(컴포넌트 레지스트리 `component_registry.json`)에서 매칭 entry(`replacement`)를 **미리** 적는다(SnackBar→DS 토스트, Switch→DS 토글, 한국어 Text→DS 텍스트 등. 실제 이름은 `ref.design_system`(컴포넌트 레지스트리)에서 찾는다). 매칭 없으면 새 DS 컴포넌트를 제안·명시. 여기가 raw 위젯 재발명을 **설계 단계에서** 차단하는 자리 — Phase 4 코드리뷰까지 미루지 않는다.
+- **자주 바뀌는 영역**: 애니메이션·키보드·타이머·드래그로 값이 프레임마다 바뀌는 위젯을 «자주 바뀌는 영역» 으로 표시한다. P2 가 그 자리마다 리빌드 범위 테스트를 하나씩 둔다(`ref.rebuild_measure`).
 - **위젯 ROI·qa_key 매핑**: §3 표(| 번호 | 위젯 | Figma 실측 | qa_key | importance | 구현 |)와 번호박스 이미지로
   1.1 의 `<feature>.rois.json` 을 **뷰로 렌더**한다(표를 SSOT 로 쓰지 않는다 — 계약은 rois.json). 구현(P2)은 이
   qa_key 를 계약대로 심고(그룹 ROI=`QaRegion`, DS 인터랙 위젯=기존 `ValueKey` — 같은 키 겹쳐 감싸기 금지),
   P2 끝 노출 preflight 는 qa_key 마다 확인하되 **blocker 미노출만 P2 미완** 판정. P3 visual-verify 가 이 키로 대조.
 
+### 1.3b 데이터 매핑 그림 (필수 — 서버 응답을 그리는 화면이면)
+
+**JSON·Entity 연결을 표로만 주지 마라.** 시안 왼쪽·응답 JSON 오른쪽을 두고 **선으로 이어** 그린다.
+도구 `tool.datamap`, 형식 `ref.understanding_format` §3b·툴체인 3).
+`tool.datamap` 이 `(없음)` 이면 시안 캡처 위에 번호를 찍고 번호마다 응답 경로·Entity 필드·status 를 적은 자체 완결 HTML 을 손으로 만들어 같은 자리에 쓴다.
+
+```bash
+python3 <tool.datamap> <spec.json> <out.html>
+```
+
+- **스키마는 인자 없이 실행하면 통째로 나온다** (`python3 <tool.datamap>`). 최상위 래퍼
+  (`title`·`image`·`frameWidth`·`frameHeight`·`source`·`rows`) + 행 배열이다 — 행 배열만 두면 거부된다.
+- `image` 는 **커밋되는 자리**를 가리킨다: extract_doc 산출(`<private>/<key>/content.png`)을
+  `<impl>/<feature>/img/` 로 `cp` 한 뒤 그 경로를 쓴다(`<private>/**` 는 미커밋).
+  `frameWidth`/`frameHeight` = `tree.json` 의 `root.bbox.w`/`.h`.
+- 행 하나 = 시안 요소 하나. `box`(tree.json 실측 frame-relative) · `json`(응답 경로) ·
+  `entity`(앉을 Entity 필드) · `status`. 스펙이 틀리면 **행 번호와 함께** 이유를 찍고 멈춘다.
+- **`status:"decide"` 가 이 스킬의 핵심 쓰임이다** — 아래 승인 게이트에서 사람에게 물을 것을
+  글이 아니라 **그림 위 노랑 점선**으로 올린다. "이 값의 문구 출처를 서버로 할지 i18n 으로 할지",
+  "이 슬롯을 Entity 어디에 담을지" 같은 결정이 화면 어느 자리 이야기인지 즉시 보인다.
+  - 그 `decide` 들은 **결정 페이지**로 내보낸다 — 시안 프레임 위에 질문을 핀으로 꽂고 선택지를
+    누르면 답이 저장되는 Artifact 다. 형식·핀 좌표 계산(`rois.json` 의 `figma_bbox`·`tree.json`
+    실측)·db 스키마·답 읽는 법 = [`_shared/decision-page.md`](../_shared/decision-page.md).
+- **실 응답으로 쓴다.** 스펙 문서·추측이 아니라 dev 서버 실 호출(또는 채집 fixture)에서 뽑은 값·경로.
+  경로가 문서와 다르면 그게 발견이다(2026-08-19 실증: 문서에 적힌 응답 경로와 실제 응답 경로가 달랐다 —
+  표로 봤으면 못 찾았다).
+- 산출 HTML 은 자체 완결이라 `Artifact` 로 발행해 링크로 올린다. 발행 전 **헤드리스 크롬으로 한 번
+  렌더해 눈으로 본다**(선 겹침·글자 잘림은 코드가 안 잡는다) — 창 높이는 도구가 끝에
+  알려주는 `--window-size` 값을 그대로 쓴다.
+
 ### 1.4 QA checklist + QA 시나리오
-검증 기준을 **미리** 쓴다(Phase 4·5 가 이걸 그대로 실행한다). 계획서 §QA 와 `scenario-matrix.md` 에 축적.
+검증 기준을 **미리** 쓴다(Phase 4·5 가 이걸 그대로 실행한다). 계획서 §QA 와 `<docs>/scenario-matrix.md` 에 축적.
 - **QA checklist**: 화면별 조작 점검표(이 버튼→이 화면, 이 토글 ON→이 영역 펼침, 빈/에러 상태 렌더 등).
 - **QA 시나리오**: 유저 시나리오(정상 흐름) + 엣지 시나리오(강제종료·백그라운드 전환·네트워크 실패·권한 거부·재진입·딥링크)를 Given-When-Then 으로. 1.2 플로우의 각 분기가 최소 한 시나리오가 되게.
+- **엣지는 도달 조건으로 거른다(2026-11-20 사용자 결정).** 서로 무관한 조건이 둘 이상 겹쳐야 하거나, 사람 손으로 낼 수 없는 타이밍이 필요하거나, 서버·OS 가 계약을 어겨야 생기는 엣지는 드묾이다. 드물고 결과를 되돌릴 수 있으면 표에 넣지 않고 §QA 끝에 `제외(드묾): …` 한 줄로 남긴다. 결과를 되돌릴 수 없거나(데이터 손실·중복 저장, 계정 삭제·인증·결제, 개인정보 노출, 크래시) QA 원장에 같은 유형 신고가 있으면 넣는다. 애매하면 넣는다. 정본 = [`_shared/edge-scope.md`](../_shared/edge-scope.md).
+- **기기 레인 표시(2026-11-26 사용자 요청).** 드묾이 아니고, 처리하지 못했을 때의 결과가 크고(되돌릴 수 없는 결과·크래시·사용자가 막힘), 레포 도구로 매번 같게 재현되는 엣지 행은 검증 칸 맨 앞에 `기기 레인` 을 적고 재현 도구를 잇는다. 예: `_(검증: 기기 레인 · simctl terminate 뒤 launch)_`. 연타 간격·요청 도중 이탈 시점·동시 요청 경합처럼 타이밍에 기대는 엣지는 표시하지 않는다. 기능마다 다섯 개까지이고, 넘치면 위험이 큰 순서로 자르고 자른 행을 §QA 끝에 한 줄로 남긴다. P5 가 이 행을 P4 와 같은 빌드로 시뮬레이터에서 직접 돌린다. 세 조건·도구 표·적는 법의 정본 = [`_shared/edge-scope.md`](../_shared/edge-scope.md) «기기 레인».
+- **인수조건 ID(2026-11-20 사용자 결정).** `<specs>/<feature>.md` 인수조건 절에 `<!-- ac-prefix: XX -->` 를 적고(인수조건 절이 여럿이면 절마다) 조건마다 `XX-01` 처럼 ID 를 붙인다. 테스트로 잠글 수 없는 조건만 `(기기)` 를 단다. 승인과 함께 동결되고, P2 가 테스트 이름에 그 ID 를 넣고 진행판이 대조한다. 승인을 올리기 전에 `python3 "$AC_TRACE" spec --spec <specs>/<feature>.md` 로 접두어 선언·ID 형식·중복·접두어 충돌을 미리 본다(종료 0 이 통과다 · 테스트는 보지 않는다 · 승인 명령이 같은 검사를 한다). `(기기)` 조건은 QA checklist 에 그 ID 를 붙여 한 줄씩 넣는다. P4 가 실기기로 확인하는 자리가 그 checklist 다. 정본 = [`_shared/ac-trace.md`](../_shared/ac-trace.md).
+
+### 1.4b 진행 경로 추천 (전체 / 짧은)
+
+계획을 다 쓴 뒤 이 변경을 7단계 전체로 돌릴지, 짧은 경로(P1 간이 계획 → P2 TDD·게이트 초록 → P7 PR)로 돌릴지 추천안을 계산한다. 정하는 사람은 개발자다. 이 스킬은 추천만 하고, 경로를 혼자 고르지 않는다.
+
+아래 중 하나라도 해당하면 «전체» 를 추천한다.
+
+| 조건 | 빠뜨리면 놓치는 것(원장 근거) |
+|---|---|
+| 새 화면·새 라우트, 또는 Figma 프레임과 다시 대조해야 하는 레이아웃 변경(위치·크기·새 위젯) | P3 시각 대조. 원장의 한 게임 화면 트랙 P3 에서 «색종이가 결과 카드 글자를 가림», 같은 게임의 다른 트랙 P3 에서 «진행 칩 가림» 이 HIGH 로 나왔다 |
+| 새 API·응답 필드·서버 계약 변경 | P4 실빌드 확인과 P5 계약 엣지. 서버 계약을 다시 맞춘 한 트랙은 P3~P5 에서 49건이 나왔다 |
+| Cubit State·공개 API 변경, 또는 타이머·비동기·연타·라이프사이클(앱잠금·백그라운드·재진입)을 건드림 | P5 엣지 감사. 한 게임 트랙 P5 에서 «앱잠금 뒤 게임 이벤트 발생»·«계정 삭제 뒤 알림» HIGH 2건, 같은 게임의 화면 트랙 P5 에서 연타 결함 2건이 나왔다 |
+| 두 화면 이상에 영향(공용 위젯·DS 컴포넌트·라우팅) | P4 런타임 QA. 한 화면만 보고 고치면 다른 화면의 회귀를 못 본다 |
+| 계정 삭제·인증·결제처럼 되돌릴 수 없는 경로 | P5 감사와 P6 회귀. 시뮬에서 직접 누를 수 없는 경로라 코드 감사가 유일한 확인이다 |
+
+모두 해당하지 않고 `lib/` 에서 바뀌는 파일이 3개 이하이면 «짧은» 을 추천한다. 문구·i18n 값 수정, 상수 하나, 이미 있는 위젯의 속성 하나 같은 변경이 대상이다. 파일 3개라는 숫자에는 원장 근거가 없다. 원장에서 사이클이 기록된 트랙은 전부 P3~P6 에서 2건 이상을 찾았고, 그만큼 작은 변경이 루프를 돈 기록이 아직 없다. 그래서 이 숫자는 임시값이고, 짧은 경로 트랙이 쌓이면 다시 정한다. 판단이 갈리면 «전체» 를 추천한다.
+
+짧은 경로의 간이 계획은 `<specs>/<feature>.md` 에 목적, 수용 조건(Given-When-Then, 위 1.4 처럼 ID 를 붙인다), 바뀌는 파일 목록, 위 표의 다섯 조건에 해당하지 않는다는 판정을 적는 것으로 끝낸다. 1.1 실측과 1.3b 매핑 그림은 UI 를 새로 그리지 않으면 생략한다. UI 승인의 `--rois-digest` 에는 그 기능의 기존 `rois.json` 다이제스트를 그대로 쓴다.
 
 ### 끝 — 사람 승인 게이트 (하드)
-한국어 산출물(계획서·스펙)은 humanize-korean 으로 AI 티 자가검열한 뒤 사람에게 올린다. 승인받으면 **State·Cubit 공개 API + ROI 계약(`<feature>.rois.json` 의 qa_key 집합·importance) 동결**. 중간지대 위젯(키 애매)의 승격 여부도 이 승인에서 사람이 확정한다. 승인 전엔 Phase 2 시작 금지(이 스킬은 코드를 짜지 않는다). 반려면 1.1~1.4 로 되돌아가 고치고 재승인.
+한국어 산출물(계획서·스펙)은 `korean-writing` 규칙으로 쓴다. 계획서처럼 긴 것은 재료(실측 표·플로우·상태 목록)를 `korean-writer` 에이전트에 넘겨 쓰게 한 뒤 사람에게 올린다. **서버 응답을 그리는 화면이면 1.3b 매핑 그림을 함께 올린다** — 결정 문의(`decide`)는 그 그림 위에 표시돼 있어야 한다(글로만 나열하지 말 것).
+
+**미결이 하나라도 있으면 [결정 페이지](../_shared/decision-page.md) 를 발행해 같이 올린다** — 시안 프레임 위에 질문을 핀으로 꽂고, 선택지마다 고르면 어떻게 되는지를 한 줄씩 붙이고, 추천안 하나에 `기본` 을 단다. 답은 그 페이지에 저장되니 `ArtifactData`(action `list`, collection `decisions`)로 읽어 스펙·계획서에 접어 넣은 뒤 승인 처리한다 — **기본값과 다른 답은 따로 표시**한다. 답이 Figma 기획서와 다른 동작을 고르게 하면(스펙 승인으로 정했어도) 계획서 «기획서 대조»
+절에 «기획서와 다름» 줄을, Figma 에 없는 동작을 고르게 하면 «기획서에 없음» 줄을 더하고, 정한 곳에 결정 번호(`Q3 a`)를 적는다([`_shared/spec-diff-marks.md`](../_shared/spec-diff-marks.md)). URL 은 장식 없이 한 줄로 주고, 브라우저는 열지 않는다. ⚠️ 페이지를 낸 것이 승인은 아니다 — 답이 다 차기 전엔 `dlp approve` 를 기록하지 않는다. 승인받으면 **State·Cubit 공개 API + ROI 계약(`<feature>.rois.json` 의 qa_key 집합·importance) 동결**. 중간지대 위젯(키 애매)의 승격 여부도 이 승인에서 사람이 확정한다. 승인 전엔 Phase 2 시작 금지(이 스킬은 코드를 짜지 않는다). 반려면 1.1~1.4 로 되돌아가 고치고 재승인.
+
+**진행 경로 질문은 결정 페이지에 늘 들어간다.** 다른 미결이 없어도 이 질문 하나 때문에 페이지를 낸다(화면에 꽂을 자리가 없으니 «화면에 자리가 없는 것» 묶음에 둔다). 질문은 «이 변경을 어느 경로로 진행할까요?» 이고 선택지는 둘이다.
+
+- **전체(P1→P7)**: 시각 대조·실빌드 QA·엣지 감사·갭 수정을 모두 거친다. 시간이 더 들지만 위 표의 결함을 잡을 기회가 있다.
+- **짧은(P1→P2→P7)**: Figma 대조(P3)·실빌드 런타임 QA(P4)·엣지 감사(P5)·갭 수정(P6)을 건너뛴다. 그래서 레이아웃 어긋남·글자 넘침, 실기기에서만 보이는 동작, 강제종료·백그라운드·연타 같은 엣지를 놓칠 수 있다. P2 의 회귀 테스트와 게이트 초록은 그대로 요구한다.
+
+1.4b 의 추천안에 `기본` 배지를 달고, «왜 묻나» 에 추천 근거(해당한 조건, 또는 모두 해당하지 않았다는 판정)를 한두 줄 적는다. 결정 페이지 공통 규칙대로 «답이 없으면 진행하지 않는다» 를 적는다. 무응답은 승인이 아니다. 답이 없으면 `approve` 도 `set-lane` 도 기록하지 않는다. 답을 받으면 `approve` 직전에 `python3 "$DLP" set-lane <track> <rev> <full|short> --by <고른 사람> --at <날짜> --recommended <추천안> --page <결정 페이지 URL>` 로 기록한다. 추천과 다른 답이면 그 사실을 스펙에 따로 적는다.
 
 ## 산출물 / 핸드오프
 
 | 산출 | 경로 |
 |---|---|
-| 출처 대조 findings (조건부 1.0) | `<docs>/../<area>/<feature>-*-reconciliation.md` — **다중 출처일 때만**, 충돌·미결만(스펙 아님·핸드오프) |
+| 출처 대조 findings (조건부 1.0) | `<impl>/<area>/<feature>-*-reconciliation.md` — **다중 출처일 때만**, 충돌·미결만(스펙 아님·핸드오프) |
 | 이해도 문서 §1~§5 | `<docs>/<feature>.md` |
 | 승인 스펙(동결 계약) | `<specs>/<feature>.md` — qa_key **목록+목적만**(좌표 금지 — 이중 기록 = 드리프트) |
-| **위젯 ROI 계약(기계 SSOT)** | `<docs>/<feature>.rois.json` — 기능당 1개, **커밋 대상**(docs/designs 아님!) |
+| 데이터 매핑 그림 | `tool.datamap` 산출 HTML → Artifact 발행. `spec.json` + 참조 PNG 는 `<impl>/<feature>/`(img/ 포함)에 커밋 — 다른 워크트리에서도 재생성되게 |
+| **위젯 ROI 계약(기계 SSOT)** | `<docs>/<feature>.rois.json` — 기능당 1개, **커밋 대상**(`<private>` 아님!) |
 | QA checklist + 시나리오 | 계획서 §QA · `<docs>/scenario-matrix.md` |
-| Figma 실측물 | `tree.json`/PNG — `docs/designs/**`(gitignore, 커밋 금지) |
+| Figma 실측물 | `tree.json`/PNG — `<private>/**`(gitignore, 커밋 금지) |
 
-진행판 갱신(마지막 절차, 반드시) — 세 상태를 구분한다:
-- **작성 중**(1.1~1.4 미완): 이 기능 P1 셀 🔄, `approved=no`, `next=feature-plan`.
-- **산출물 완성·승인 대기**(1.1~1.4 다 썼고 사람 사인만 남음): 이 기능 P1 셀 **✅**, `approved=no`, `next=사람 승인 대기`. 이게 오케스트레이터의 "P1 ✅ · approved≠yes → 멈춤" 라우팅 상태다. 세션이 여기서 끊겨도 재진입이 계획을 처음부터 다시 짜지 않고 승인 게이트에서 재개한다.
-- **승인 후**: 이 기능 P1 셀 ✅, `approved=yes`, `next=feature-implement`. develop-looping-process 는 `approved=yes` 를 봐야만 feature-implement 로 라우팅한다(하드 게이트).
+진행판 기록(마지막 절차, 반드시) — 세 상태를 구분해 `dlp` 뮤테이션으로 적는다. 뮤테이션은 끝에 validate·render 를 스스로 돌린다. 불변식을 깨는 기록은 파일을 바꾸지 않고 거부된다.
+- **작성 중**(1.1~1.4 미완): `dlp set-phase <t> <rev> P1 wip --side logic`(UI 계약 `rois.json` 을 쓰는 중이면 `--side ui`). 한 리비전에 wip 는 하나뿐이라 두 절반을 함께 wip 로 두면 거부된다(`I-W`). route 는 `feature-plan` 을 낸다.
+- **산출물 완성·승인 대기**(1.1~1.4 다 썼고 사람 사인만 남음): `dlp set-phase <t> <rev> P1 pass --side logic`, `rois.json` 까지 끝났으면 `--side ui` 도 pass 로 적는다. route 가 «P1-logic 승인 대기» STOP 을 낸다. 이게 오케스트레이터의 «승인 전 멈춤» 상태다. 세션이 여기서 끊겨도 재진입이 계획을 처음부터 다시 짜지 않고 승인 게이트에서 재개한다.
+- **승인 후**: 진행 경로 답을 `approve` 보다 먼저 `dlp set-lane <t> <rev> <full|short> --by <고른 사람> --at <날짜> --recommended <추천안>` 으로 기록한다. 그다음 `dlp approve <t> <rev> --logic --ui --rois-digest <rois.json 다이제스트> --ac-spec <specs>/<feature>.md --by <승인한 사람> --at <날짜>` 를 기록한다(`--ac-spec` 은 2026-11-20 뒤 리비전에 필수다. 조건 ID 를 승인과 함께 동결하고, 선언·형식이 어긋나면 승인이 거부된다)(UI 계약을 아직 승인받지 않았으면 `--logic` 만). `add-track` 으로 만든 리비전은 경로 기록이 없으면 `approve` 가 거부한다. 전체에서 짧은 경로로 바꾸는 것은 P2 가 시작되기 전까지만 된다. develop-looping-process 는 승인이 기록돼야만 feature-implement 로 라우팅한다(하드 게이트).
 
 ## 강제 / 금지 (가드)
 
-- **승인 없이 Phase 2 없다(하드 게이트).** `approved=yes` 를 진행판에 기록하기 전엔 어떤 코드도 짜지 않고 feature-implement 를 부르지 않는다. State·Cubit 공개 API 는 승인 순간 동결 — 이후 바꾸려면 스펙 재승인(UI 병행작업이 이 계약에 의존).
+- **승인 없이 Phase 2 없다(하드 게이트).** `dlp approve` 로 승인을 기록하기 전엔 어떤 코드도 짜지 않고 feature-implement 를 부르지 않는다. logic 만 승인된 리비전은 P2 의 로직 절반까지만 열린다(라우터의 `logic_only`). State·Cubit 공개 API 는 승인 순간 동결 — 이후 바꾸려면 스펙 재승인(UI 병행작업이 이 계약에 의존).
 - **실측은 tree.json ground truth, 눈대중 금지.** 치수·색은 `extract_doc` 값만. 화면을 눈으로 보고 짐작한 숫자를 계획서에 넣지 않는다.
-- **DS 매핑 없는 프리미티브 금지.** 계획서는 raw 위젯 재발명을 설계에서 미리 막는 자리다 — 필요한 UI 프리미티브마다 `component_registry.json` replacement 를 적거나 새 DS 제안을 단다. 빈칸으로 두고 구현으로 넘기지 않는다.
+- **DS 매핑 없는 프리미티브 금지.** 계획서는 raw 위젯 재발명을 설계에서 미리 막는 자리다 — 필요한 UI 프리미티브마다 `ref.design_system` replacement 를 적거나 새 DS 제안을 단다. 빈칸으로 두고 구현으로 넘기지 않는다.
 - **출처 대조는 조건부·델타 (1.0).** 다중 출처(Figma+PDF 등)일 때만 돈다 — 단일 출처면 스킵. 돌더라도 산출은 **충돌·미결만**이고 위젯→DS 매핑을 재작성하지 않는다(1.3 이 SSOT). Figma 재갱신 땐 **델타만** 대조하고, 동결 계획을 흔드는 변경은 조용히 반영하지 말고 ⛔ 재승인으로 올린다.
 - **키 없는 ROI 금지(key-first).** §3 표의 위젯마다 qa_key 를 정하거나(3질문 기준) 명시적으로 `-`(키 없음)로 판정한다 — 빈칸으로 구현에 넘기지 않는다. 과키잉도 금지: leaf/장식엔 안 붙인다(설정류 화면당 8~20개 감).
+- **JSON·Entity 연결은 그림으로.** 서버 응답을 그리는 화면인데 1.3b 매핑 그림 없이 표만 올리면 P1 미완이다. 사람이 물어볼 것(문구 출처·Entity 배치·미결 슬롯)은 `status:"decide"` 로 그림에 얹는다 — 리뷰어가 화면 어느 자리 이야기인지 재조립하지 않게.
 - **자기 승인 금지.** "됐다" 는 사람이 판정한다. 이 스킬이 스스로 승인 처리해 다음 Phase 로 넘기지 않는다.
-- **파괴적/전역 결정은 계획에만, 실행은 안 함.** 회원탈퇴 최종 제출·전역 토큰 변경 같은 파급 큰 결정은 계획서에 적고 승인받되 이 Phase 에서 실행하지 않는다.
+- **파괴적/전역 결정은 계획에만, 실행은 안 함.** 되돌릴 수 없는 서버 동작(계정 삭제·결제 등)의 최종 제출·전역 토큰 변경 같은 파급 큰 결정은 계획서에 적고 승인받되 이 Phase 에서 실행하지 않는다.
 - **메타 루프(§12).** 계획 단계에서 반복되는 결함 패턴(같은 raw 위젯 재발명, 같은 엣지 누락)을 발견하면 코드가 아니라 하네스(템플릿·레지스트리·lint·이 스킬)를 고칠 수 있나 묻고, 가능하면 다음 기능엔 자동 차단되게 되먹인다.
