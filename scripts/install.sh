@@ -5,6 +5,8 @@
 #   ./scripts/install.sh              링크 걸기
 #   ./scripts/install.sh --dry-run    무엇을 할지만 출력하고 아무것도 바꾸지 않음
 #   ./scripts/install.sh --uninstall  이 저장소를 가리키는 링크만 제거
+#   ./scripts/install.sh --project <경로> [--bundle dev-loop]
+#                                     묶음 하나를 그 프로젝트의 .claude/ 에만 링크 (--dry-run·--uninstall 과 함께 쓴다)
 #
 # 원칙 (docs/INSTALL.md 의 설치 인터페이스 명세를 따른다):
 #   - 저장소가 원본이다. 복사하지 않고 링크만 건다.
@@ -21,14 +23,21 @@ CLAUDE_HOME="${CLAUDE_HOME:-$HOME/.claude}"
 DRY_RUN=0
 UNINSTALL=0
 CONFLICTS=0
+PROJECT=""
+BUNDLE="dev-loop"
 
-for arg in "$@"; do
-  case "$arg" in
+while [ "$#" -gt 0 ]; do
+  case "$1" in
     --dry-run)   DRY_RUN=1 ;;
     --uninstall) UNINSTALL=1 ;;
-    -h|--help)   sed -n '3,6p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) echo "알 수 없는 옵션: $arg" >&2; exit 2 ;;
+    --project)   [ "$#" -ge 2 ] || { echo "--project 에는 경로가 필요합니다" >&2; exit 2; }
+                 PROJECT="$2"; shift ;;
+    --bundle)    [ "$#" -ge 2 ] || { echo "--bundle 에는 이름이 필요합니다" >&2; exit 2; }
+                 BUNDLE="$2"; shift ;;
+    -h|--help)   sed -n '3,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "알 수 없는 옵션: $1" >&2; exit 2 ;;
   esac
+  shift
 done
 
 say() { printf '%s\n' "$*"; }
@@ -135,6 +144,61 @@ sync_dir() {
     fi
   done
 }
+
+# ── 프로젝트 모드 ────────────────────────────────────────────────────────
+# 전역에는 .installignore 로 막아 둔 묶음을 그 프로젝트의 .claude/ 에만 링크한다.
+# 묶음 목록(bundles/<이름>.txt)이 정본이고, 여기서는 .installignore 를 보지 않는다.
+if [ -n "$PROJECT" ]; then
+  [ -d "$PROJECT" ] || { echo "프로젝트 경로가 없습니다: $PROJECT" >&2; exit 2; }
+  PROJECT="$(cd "$PROJECT" && pwd)"
+  if [ "$PROJECT" = "$REPO" ]; then
+    echo "이 저장소 자신에는 링크하지 않습니다 — 스킬을 쓸 프로젝트 경로를 주세요" >&2; exit 2
+  fi
+  LIST="$REPO/bundles/$BUNDLE.txt"
+  [ -f "$LIST" ] || { echo "묶음 목록이 없습니다: $LIST" >&2; exit 2; }
+  TARGET="$PROJECT/.claude"
+
+  say "저장소: $REPO"
+  say "묶음:   $BUNDLE ($LIST)"
+  say "대상:   $TARGET"
+  [ "$DRY_RUN"   -eq 1 ] && say "모드:   dry-run (아무것도 바꾸지 않음)"
+  [ "$UNINSTALL" -eq 1 ] && say "모드:   uninstall"
+  say ""
+
+  MISSING=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%%#*}"
+    line="$(printf '%s' "$line" | tr -d '[:space:]')"
+    [ -n "$line" ] || continue
+    src="$REPO/$line"
+    if [ ! -e "$src" ]; then
+      say "  ?  $line — 저장소에 없음, 건너뜀"
+      MISSING=$((MISSING + 1)); continue
+    fi
+    dest="$TARGET/$line"
+    if [ "$UNINSTALL" -eq 1 ]; then
+      unlink_one "$src" "$dest"
+    else
+      [ -d "$(dirname "$dest")" ] || run mkdir -p "$(dirname "$dest")"
+      link_one "$src" "$dest"
+    fi
+  done < "$LIST"
+
+  say ""
+  if [ "$UNINSTALL" -eq 1 ]; then
+    say "해제 완료. 프로젝트의 .dlp/ 설정과 진행판은 그대로 남아 있습니다."
+    exit 0
+  fi
+  if [ "$CONFLICTS" -gt 0 ] || [ "$MISSING" -gt 0 ]; then
+    say "충돌 $CONFLICTS 건 · 누락 $MISSING 건 — 위 항목은 연결되지 않았습니다. 데이터는 그대로입니다."
+    exit 1
+  fi
+  say "완료. 프로젝트 루트에서 경로가 의도대로 나오는지 확인하세요:"
+  say "  cd \"$PROJECT\" && python3 .claude/skills/develop-looping-process/scripts/dlp.py paths"
+  say "설정 스키마: $REPO/skills/develop-looping-process/references/project-config.md"
+  say "링크한 .claude/skills·.claude/agents 를 커밋할지는 그 프로젝트가 정합니다(링크는 이 머신 경로를 가리킵니다)."
+  exit 0
+fi
 
 say "저장소: $REPO"
 say "대상:   $CLAUDE_HOME"
