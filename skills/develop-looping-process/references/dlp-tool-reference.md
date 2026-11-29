@@ -489,13 +489,13 @@ current revision의 `phases` 키는 정확히 `P1`~`P6`이어야 한다.
 
 ```text
 ROOT = dlp.py의 부모(scripts)의 부모
-_D = ROOT/docs/renew-guide/impl/settings
+_D = ROOT/<docs>
 ```
 
 현재 파일 위치에서는 기본 경로가 다음처럼 된다.
 
 ```text
-skills/develop-looping-process/docs/renew-guide/impl/settings/
+skills/develop-looping-process/<docs>/
 ```
 
 그러나 이 저장소에는 해당 디렉터리와 기본 state 파일이 없다. 실제 `references/` 아래에 설계 문서가 있다는 사실을 `dlp.py`는 사용하지 않는다. 따라서 환경변수를 지정하지 않으면 `validate`, `route`, 대부분의 뮤테이션은 기본 state를 열다가 실패하고, render/status 쓰기도 부모 디렉터리가 없어 실패할 수 있다.
@@ -512,7 +512,7 @@ skills/develop-looping-process/docs/renew-guide/impl/settings/
 - `capture-head`는 `cwd=ROOT`에서 `git status --porcelain`과 `git rev-parse HEAD`를 실행한다.
 - Git은 상위 디렉터리의 저장소를 찾으므로 현재 배치에서는 Flutter 프로젝트가 아니라 **`custom_skills` 저장소의 HEAD와 dirty 상태**를 볼 수 있다.
 - dirty 검사는 저장소 전체의 tracked/untracked 변경을 본다. 대상 앱과 무관한 변경도 capture를 막는다.
-- `audit`의 `git:<ref>:<path>` 입력도 `cwd=ROOT`에서 `git show`를 실행한다. 기본 fallback 경로는 `docs/renew-guide/impl/settings/develop-looping-process-status.md`로 고정되어 있다.
+- `audit`의 `git:<ref>:<path>` 입력도 `cwd=ROOT`에서 `git show`를 실행한다. 기본 fallback 경로는 `<status>`로 고정되어 있다.
 - `git show` 실패의 return code를 검사하지 않고 stdout만 사용한다. 실패하면 빈 텍스트가 audit에 들어가 “표 헤더 못 찾음” 리포트가 생성될 수 있다.
 
 ### 상태 초기화 명령이 없음
@@ -523,7 +523,7 @@ skills/develop-looping-process/docs/renew-guide/impl/settings/
 
 - `SKILL.md`는 `python3 scripts/dlp.py` 호출을 제시하지만, 이 저장소 루트에서는 실제 경로가 `skills/develop-looping-process/scripts/dlp.py`다.
 - render 결과 안에도 `python3 scripts/dlp.py`와 원래 프로젝트의 status 파일명이 고정 문구로 들어간다.
-- `dlp.py` 상단 주석이 가리키는 설계 정본 경로도 `_D` 계열인 `docs/renew-guide/impl/settings/...`이며 현재 스킬의 `references/dlp-state-machine-design.md`를 참조하지 않는다.
+- `dlp.py` 상단 주석이 가리키는 설계 정본 경로도 `_D` 계열인 `<docs>/...`이며 현재 스킬의 `references/dlp-state-machine-design.md`를 참조하지 않는다.
 
 ### 기타 전제
 
@@ -546,7 +546,7 @@ skills/develop-looping-process/docs/renew-guide/impl/settings/
 | 새 P2 gate의 하위 무효화 | “새 P2 gate가 찍히면 P3~P6 pass를 자동 무효화” | **P2 GREEN이며 이전 P2 gate와 head가 다를 때만** 동작. P3~P5는 pass만 unknown으로 바꾸고 P3 skip은 유지. P6는 pass와 skip을 unknown으로 변경 |
 | 사이클 렌더링 | `render`가 “사이클 롤업·라운드별 상세를 뷰로 뽑는다”고 설명 | `render()`는 `cycles`를 읽어 출력하지 않음. `needs_human_report()`도 cycles를 출력하지 않음 |
 | evidence 지원 | `add-evidence`가 승인 증거를 포함한 kind별 증거를 append한다고 설명 | parser가 `approval` kind를 받지만 필수 `actor` 옵션을 파싱하지 않아 `add-evidence approval`은 항상 거부. `approve`만 approval evidence를 정상 생성 |
-| 기본 SSOT 위치 | 저장소 루트의 `docs/renew-guide/impl/settings/...`를 SSOT로 설명 | 코드의 `ROOT`는 스킬 디렉터리이므로 현재 배치에서 기본값은 `skills/develop-looping-process/docs/renew-guide/impl/settings/...` |
+| 기본 SSOT 위치 | 저장소 루트의 `<docs>/...`를 SSOT로 설명 | 코드의 `ROOT`는 스킬 디렉터리이므로 현재 배치에서 기본값은 `skills/develop-looping-process/<docs>/...` |
 | 완료 조건 요약 | P3 “streak≥2 또는 skip”으로 요약 | skip은 아무 skip이 아니라 `track.visual_exempt is True`가 필요. 전체 완료에는 최신 P2 gate와 P3/P4/P5 최신 review가 `exec.head_commit`과 일치해야 함 |
 
 이 표에 적지 않은 설계 의도나 원래 Flutter 프로젝트의 상태 파일 스키마는 `dlp.py`에서 확인되지 않으므로 이 문서에서 추정하지 않았다.

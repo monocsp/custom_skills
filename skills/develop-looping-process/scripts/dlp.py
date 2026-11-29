@@ -9,7 +9,8 @@
 #   route·validator 가 단일 completion_predicate 를 공유하고, 불변식이 모순·미검증 상태를
 #   거부하면 상태 머신이 검증 가능해진다(특히 검증증거 없는 완료=자평을 코드가 막는다).
 #
-# 설계 정본 = docs/renew-guide/impl/settings/dlp-state-machine-design.md (v2·v3 절이 상위 규정).
+# 설계 정본 = 스킬 references/dlp-state-machine-design.md (v2·v3 절이 상위 규정).
+# 경로·게이트·기기는 프로젝트 루트 `.dlp/config.json` 에서 읽는다(`dlp paths`·`dlp gates`).
 # python3 stdlib only. 앱 dart 게이트와 격리(lib/·test/ 밖 → flutter analyze/test 무관).
 
 import argparse
@@ -20,8 +21,86 @@ import sys
 from pathlib import Path
 import json
 
-ROOT = Path(__file__).resolve().parent.parent
-_D = ROOT / "docs/renew-guide/impl/settings"
+# ── 프로젝트 루트·설정 해석 ─────────────────────────────────────────────────
+# 이 스킬은 여러 Flutter 프로젝트에 설치된다(전역 ~/.claude/skills 심볼릭 링크 포함).
+# 경로를 스크립트 파일 위치로 잡으면(구: Path(__file__).parent.parent) 설치 위치를
+# 프로젝트 루트로 착각해 남의 레포에서 git 을 돌린다. 그래서 "지금 작업 중인
+# 프로젝트"를 cwd 에서 찾는다 — 스크립트가 어디에 설치돼 있든 무관하게.
+CONFIG_REL = ".dlp/config.json"
+LEGACY_DOCS = "docs/renew-guide/impl/settings"   # 설정 파일 없는 기존 프로젝트 폴백
+DEFAULT_DOCS = ".dlp"
+DEFAULT_GATES = ["dart format --set-exit-if-changed .", "flutter analyze", "flutter test"]
+DEFAULT_DEVICE = {"name": "iPhone 16 Pro", "small": "iPhone SE (3rd generation)",
+                  "scale": 3, "design_width": 375}
+# 스킬 문서가 가리키는 참조 문서들. 프로젝트마다 위치·존재 여부가 다르므로 설정으로 뺀다.
+# 없는 파일은 `dlp paths` 가 (없음) 으로 표시하고, 스킬은 그 단계를 건너뛴다.
+DEFAULT_REFS = {
+    "process": "{docs}/development-process.md",          # Phase 절차 원문
+    "understanding_format": "{docs}/../understanding-doc-format.md",
+    "app_rules": "AGENTS.md",                            # 아키텍처 불변식·에러계약
+    "dependencies": "{docs}/../../dependencies.md",
+    "design_system": "docs/design_system/component_registry.json",
+    "harness_example": "tool/harness_reference/example_auth",
+}
+
+
+def find_root(start=None):
+    """작업 대상 프로젝트의 루트. DLP_ROOT → .dlp/config.json 상향탐색 → git → cwd."""
+    env = os.environ.get("DLP_ROOT")
+    if env:
+        return Path(env).expanduser().resolve()
+    start = Path(start or os.getcwd()).resolve()
+    for d in (start, *start.parents):
+        if (d / CONFIG_REL).is_file():
+            return d
+    try:
+        r = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=start,
+                           capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            return Path(r.stdout.strip()).resolve()
+    except OSError:
+        pass
+    return start
+
+
+def load_config(root):
+    """.dlp/config.json — 없으면 전부 기본값. 무설정 프로젝트도 그대로 돌아간다."""
+    cfg = {}
+    p = root / CONFIG_REL
+    if p.is_file():
+        try:
+            cfg = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            raise SystemExit(f"{p} 파싱 실패 — {e}")
+        if not isinstance(cfg, dict):
+            raise SystemExit(f"{p} 최상위는 객체여야 한다")
+    docs = cfg.get("docs_dir")
+    if not isinstance(docs, str) or not docs:
+        # 설정을 안 만든 기존 프로젝트는 예전 위치를 그대로 쓴다.
+        docs = LEGACY_DOCS if (root / LEGACY_DOCS).is_dir() else DEFAULT_DOCS
+    cfg["docs_dir"] = docs
+    if not isinstance(cfg.get("area"), str) or not cfg.get("area"):
+        # 관례상 문서 디렉터리 마지막 조각이 영역명이다(.dlp 같은 폴백은 영역이 아님).
+        leaf = Path(docs).name
+        cfg["area"] = "" if leaf.startswith(".") else leaf
+    g = cfg.get("gates")
+    cfg["gates"] = [str(x) for x in g] if isinstance(g, list) and g else list(DEFAULT_GATES)
+    d = cfg.get("device") if isinstance(cfg.get("device"), dict) else {}
+    cfg["device"] = {**DEFAULT_DEVICE, **d}
+    if not isinstance(cfg.get("spec_dir"), str) or not cfg.get("spec_dir"):
+        cfg["spec_dir"] = "ai_specs"
+    for k in ("bundle_id", "parity_repo"):               # 없으면 없는 대로 — 추측하지 않는다
+        if not isinstance(cfg.get(k), str) or not cfg.get(k):
+            cfg[k] = None
+    r = cfg.get("refs") if isinstance(cfg.get("refs"), dict) else {}
+    refs = {**DEFAULT_REFS, **{k: v for k, v in r.items() if isinstance(v, str) and v}}
+    cfg["refs"] = {k: v.replace("{docs}", docs) for k, v in refs.items()}
+    return cfg
+
+
+ROOT = find_root()
+CFG = load_config(ROOT)
+_D = ROOT / CFG["docs_dir"]
 STATE_PATH = Path(os.environ.get("DLP_STATE", _D / "develop-looping-process-state.json"))
 STATUS_MD = Path(os.environ.get("DLP_STATUS", _D / "develop-looping-process-status.md"))
 REPORT_MD = _D / "develop-looping-process-migration-report.md"
@@ -928,16 +1007,44 @@ def cmd_route(args):
     return 0
 
 
+def cmd_paths(a):
+    """경로를 아는 곳은 이 파일 하나다. 스킬 문서는 하드코딩 대신 여기에 물어본다."""
+    cp = ROOT / CONFIG_REL
+    unset = "(미설정 — .dlp/config.json 에 지정)"
+    rows = [("root", ROOT), ("config", cp if cp.is_file() else "(없음 — 기본값 사용)"),
+            ("area", CFG["area"] or "(미설정)"), ("docs", _D),
+            ("state", STATE_PATH), ("status", STATUS_MD),
+            ("notes", _D / "dlp-notes"), ("specs", ROOT / CFG["spec_dir"]),
+            ("bundle_id", CFG["bundle_id"] or unset),
+            ("parity_repo", CFG["parity_repo"] or "(없음)")]
+    rows += [(f"device.{k}", v) for k, v in CFG["device"].items()]
+    f = getattr(a, "feature", None)
+    if f:
+        rows += [("feature_doc", _D / f"{f}.md"), ("rois", _D / f"{f}.rois.json"),
+                 ("scenario_matrix", _D / f"{f}.scenario_matrix.json"),
+                 ("spec", ROOT / CFG["spec_dir"] / f"{f}.md")]
+    for k, v in rows:
+        print(f"{k}={v}")
+    # 참조 문서는 존재 여부를 함께 알린다 — 없는 문서를 읽으려 시도하지 않도록.
+    for k, v in sorted(CFG["refs"].items()):
+        p = (ROOT / v).resolve()
+        print(f"ref.{k}={p}" + ("" if p.exists() else "  (없음)"))
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="dlp", description="develop-looping-process 검증 가능 상태 머신")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("validate")
     sub.add_parser("route")
     sub.add_parser("selftest")
+    pt = sub.add_parser("paths")     # 스킬이 경로를 하드코딩하지 않고 물어보는 창구
+    pt.add_argument("--feature")     # 주면 기능별 산출물 경로까지 함께 출력
+    sub.add_parser("gates")          # 이 프로젝트의 게이트 명령
     rn = sub.add_parser("render")
     rn.add_argument("--check", action="store_true")
     au = sub.add_parser("audit")
-    _src = str(ORIG_PRESERVED) if ORIG_PRESERVED.exists() else "git:HEAD:docs/renew-guide/impl/settings/develop-looping-process-status.md"
+    _src = str(ORIG_PRESERVED) if ORIG_PRESERVED.exists() else f"git:HEAD:{CFG['docs_dir']}/develop-looping-process-status.md"
     au.add_argument("--source", default=_src)   # 보존 원본 우선(생성 뷰 커밋 후에도 안전), 없으면 git HEAD
     au.add_argument("--out", default=str(REPORT_MD))
 
@@ -1015,6 +1122,12 @@ def main(argv=None):
         return cmd_route(a)
     if c == "selftest":
         return selftest()
+    if c == "paths":
+        return cmd_paths(a)
+    if c == "gates":
+        for g in CFG["gates"]:
+            print(g)
+        return 0
     if c == "render":
         state = load_state(); out = render(state)
         if a.check:
@@ -1261,7 +1374,9 @@ def clitest():
     with tempfile.TemporaryDirectory() as d:
         sp, stp = Path(d) / "state.json", Path(d) / "status.md"
         sp.write_text(json.dumps(seed, ensure_ascii=False), encoding="utf-8")
-        env = {**os.environ, "DLP_STATE": str(sp), "DLP_STATUS": str(stp)}
+        # DLP_ROOT 도 임시 디렉터리로 못박는다 — 자식이 실제 레포까지 거슬러 올라가면
+        # 테스트 결과가 실행 위치에 따라 달라진다.
+        env = {**os.environ, "DLP_ROOT": d, "DLP_STATE": str(sp), "DLP_STATUS": str(stp)}
 
         def run(*args):
             r = subprocess.run([sys.executable, str(Path(__file__)), *args], env=env, capture_output=True, text=True)

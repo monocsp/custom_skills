@@ -5,19 +5,31 @@ description: "Phase 6 — Phase 5(scenario-audit)가 이미 찾아둔 시나리�
 
 # /feature-gap-fix — GAP 루트원인 수정 + 회귀 테스트 + 적대 재검증(닫힘 확인)
 
-> 정책: 이 스킬이 도는 동안 git 상태 변경 금지 — checkout/switch/branch/commit/stash/push 안 한다. 작업 브랜치 feat/settings 유지.
+> 정책: 이 스킬이 도는 동안 git 상태 변경 금지 — checkout/switch/branch/commit/stash/push 안 한다. 현재 작업 브랜치를 그대로 유지한다.
 > 정책: 범위는 부탁받은 기능·이 Phase 만. 새 디바이스·도구·능동 확장 전 보고 후 멈춘다.
 > 정책: 자기 작업을 자기가 "됐다" 판정 금지 — 검증은 독립 격리 에이전트 ≥3 다수결(codex 는 보너스, 자평 금지).
+
+> **경로 규약.** 아래 `<docs>`·`<state>`·`<status>`·`<specs>`·`<bundle_id>`·`ref.*` 는 하드코딩된
+> 경로가 아니라 **조회 결과**다. 프로젝트마다 다르므로 시작할 때 한 번 묻는다.
+>
+> ```bash
+> DLP=<스킬 루트>/develop-looping-process/scripts/dlp.py
+> python3 "$DLP" paths --feature <feature>   # docs= state= status= specs= rois= ref.*=
+> python3 "$DLP" gates                       # 이 프로젝트의 P2 게이트 명령
+> ```
+>
+> 설정은 프로젝트 루트 `.dlp/config.json` — 없으면 기본값으로 돈다.
+> 스키마는 develop-looping-process 의 `references/project-config.md`.
 
 ## 언제
 
 - Phase 5(`/feature-scenario-audit`)가 `scenario-gaps.md` 에 이 기능의 GAP(실결함) **또는 NEEDS_SIM**(코드만으론 확정 못 한 잠재 결함)을 남겼고, 그걸 닫으라고 지시받았을 때.
 - 입력 = 대상 기능 이름 + `scenario-gaps.md` 의 GAP 행(HIGH 우선) **+ NEEDS_SIM 목록**. INTENDED·HANDLED 는 대상 아님. **NEEDS_SIM 은 대상이다** — 위젯/상태주입 테스트로 실제 동작을 확정해 HANDLED(회귀 테스트로 잠금)/INTENDED/GAP 중 하나로 재분류한다(불확실을 그대로 두고 완료하지 않는다).
-- 마스터 프로세스 = `docs/renew-guide/impl/settings/development-process.md` §8(Phase 6). 실행 세부 = `docs/renew-guide/impl/settings/scenario-gaps-fix-plan.md`.
+- 마스터 프로세스 = `ref.process` §8(Phase 6). 실행 세부 = `<docs>/scenario-gaps-fix-plan.md`.
 
 ## 선행 조건 (들어오기 전)
 
-`docs/renew-guide/impl/settings/develop-looping-process-status.md` 에서 이 기능 행을 읽는다.
+`<status>` 에서 이 기능 행을 읽는다.
 - 직전 Phase(P5 = `feature-scenario-audit`) 셀이 ✅ 여야 진입. 아니면 멈추고 "P5 미완 — 먼저 /feature-scenario-audit" 로 알린다.
 - **`open_gaps` 와 `needs_sim` 둘 다 0 이면** 닫을 게 없다 — 멈추고 **P6=`N/A`**(실행 안 함, 건너뜀)로 두고 next 로 넘긴다(라우터·P5 도 갭 없으면 P6=`N/A` 로 본다 — ✅ 로 표시하지 않는다). 둘 중 하나라도 >0 이면 이 스킬이 그걸 닫고, 다 닫은 뒤에만 P6=✅.
 - **직렬 preflight.** 다른 기능이 in-flight(✅ 셀 있고 미완)면 멈추고 그 기능을 먼저 끝내라고 보고한다.
@@ -25,25 +37,25 @@ description: "Phase 6 — Phase 5(scenario-audit)가 이미 찾아둔 시나리�
 
 ## 절차 (순서 고정)
 
-development-process.md §8 + scenario-gaps-fix-plan.md §2~§3 을 그대로 따른다.
+`ref.process` §8 + scenario-gaps-fix-plan.md §2~§3 을 그대로 따른다.
 
 1. **묶기(루트 원인).** `scenario-gaps.md` 의 GAP 을 증상이 아니라 루트 원인으로 군집한다. 같은 원인이 여러 기능에 반복되면(예: 로딩 중 pop, resume 미갱신) 화면마다 고치지 말고 공용 헬퍼·믹스인 한 번으로 — `BusyPopGuard`/`ResumeRefreshMixin` 류(fix-plan §3 루트원인표). 이게 §12 메타 루프의 산물이다.
-2. **parity 먼저.** 각 묶음에 대해 원본 `/Users/pcs/Documents/GitHub/FmMentalCare/dolomood-app` 을 대조해 fix-plan §1 의 3판정 중 하나를 낸다 — 원본에 있음(=회귀, 이식·우선순위↑) / 원본에도 없음(=신규 강화, 사용자 합의) / 원본 다른 구조(=수단 확인, seam 이면 백엔드 의존 표기). **원본은 읽기만.** 회원탈퇴는 지시상 parity 확인만·수정 보류(fix-plan §1 주).
+2. **parity 먼저.** 각 묶음에 대해 원본 `<parity_repo>` 을 대조해 fix-plan §1 의 3판정 중 하나를 낸다 — 원본에 있음(=회귀, 이식·우선순위↑) / 원본에도 없음(=신규 강화, 사용자 합의) / 원본 다른 구조(=수단 확인, seam 이면 백엔드 의존 표기). **원본은 읽기만.** 회원탈퇴는 지시상 parity 확인만·수정 보류(fix-plan §1 주).
 3. **우선순위 수정.** 데이터 손실·중복·오삭제·크래시가 위, 조용한 실패·정합이 아래. 레이어 경계·에러 계약(`ApiResult`/`DoloError`)·DS-first 를 지키며 최소 변경으로. 큰 변경(전역 위젯·라우팅)은 승인 게이트(fix-plan §2 스테이지2).
 4. **회귀 테스트(RED→GREEN).** 버그마다 실패부터 하는 테스트를 붙인다 — 파일 상단 `@Tags(['regression'])`, cubit/위젯 단위로 그 경로를 재현. 먼저 빨간지 확인하고(현 코드에서 fail) 고쳐서 초록. 파괴적 경로(탈퇴 제출)는 실행 대신 상태주입 테스트로.
 5. **적대 재검증(§1b).** Phase 5 동형(`/feature-scenario-audit`)을 이 기능에 재실행 — 아래 "적대 서브에이전트" 프롬프트로 격리 검증자 ≥3(codex 는 보너스)을 스폰해 각 GAP·NEEDS_SIM 을 재판정. **닫힘 = 재판정이 GAP→HANDLED 로 뒤집히고 그 경로를 회귀 테스트가 잠근** 순간. 수렴 = 새 GAP 발견 없는 라운드 2연속. 잔존이면 3~4 로 되돌린다. **같은 갭이 3회 안 닫히면 자동반복 멈추고 사람에게**(스펙·하네스 문제일 수 있다).
 6. **메타 루프(§12).** 닫은 각 결함마다 묻는다 — *이걸 하네스(lint·템플릿·게이트·스킬)가 막을 수 있었나?* 가능하면 추가해 다음 기능엔 자동 차단(컨벤션→강제 승격; §12 표의 빈 칸이 백로그). 공용 믹스인/헬퍼도 여기 산물 — 만들었으면 재발까지 막을 lint 를 제안한다.
-7. **게이트.** `dart format . && flutter analyze && dart run custom_lint && flutter test` 초록. analyze 와 custom_lint 는 별개 단계. 모델 변경 시 `dart run build_runner build --delete-conflicting-outputs`.
+7. **게이트.** `dlp gates` 의 명령 전부 초록. analyze 와 custom_lint 는 별개 단계. 모델 변경 시 `dart run build_runner build --delete-conflicting-outputs`.
 8. **한국어 산출물 자가검열.** `scenario-gaps-fix-plan.md`·`scenario-gaps.md` 갱신 문구는 `/humanize-korean` 으로 AI 티(번역투·상투구·과한 불릿) 제거.
 
 ## 산출물 / 핸드오프
 
 - 수정 코드 = `lib/feature/<feature>/` (+ 공용화 시 `lib/core/**` 믹스인/헬퍼).
 - 회귀 테스트 = `test/feature/<feature>/**_test.dart` (`@Tags(['regression'])`).
-- 갭 상태 갱신 = `docs/renew-guide/impl/settings/scenario-gaps.md`(해당 행 GAP→HANDLED + 재검증 근거 파일:라인) · 수정 기록 = `docs/renew-guide/impl/settings/scenario-gaps-fix-plan.md`.
+- 갭 상태 갱신 = `<docs>/scenario-gaps.md`(해당 행 GAP→HANDLED + 재검증 근거 파일:라인) · 수정 기록 = `<docs>/scenario-gaps-fix-plan.md`.
 - 메타 루프 산물(있으면) = 새 lint 규칙/템플릿 제안 또는 §12 표 갱신.
 
-**상태판 갱신** — `docs/renew-guide/impl/settings/develop-looping-process-status.md` 의 이 기능 행에서:
+**상태판 갱신** — `<status>` 의 이 기능 행에서:
 - `open_gaps` → 재검증 후 잔존 GAP 수. `needs_sim` → 재검증 후 잔존 NEEDS_SIM 수(테스트로 확정한 만큼 감소).
 - `gate` → `GREEN`(4단계 통과).
 - `P6` 셀 → **✅ 는 `open_gaps`=0 **그리고** `needs_sim`=0 일 때만**(GAP·NEEDS_SIM 이 남았는데 ✅ 로 표시하지 않는다 — 완료 판정이 오염된다). 잔존이면 `P6`=🔄.
@@ -55,8 +67,8 @@ development-process.md §8 + scenario-gaps-fix-plan.md §2~§3 을 그대로 따
 
 - **회귀 테스트 없이 GAP 닫힘 선언 금지.** 그 경로를 잠그는 실패-우선 테스트(RED→GREEN)가 초록이어야 종료. 테스트 없이 "고쳤다"는 미종료.
 - **자평으로 닫힘 판정 금지.** 닫힘은 오직 적대 재검증 다수결로(§1b 정족수). 자기 수정의 검증자에 자신 불포함.
-- **게이트 초록 유지.** format·analyze·custom_lint·test 별개 4단계 전부 green. red 로 넘기지 않는다.
-- **원본은 읽기만.** parity 대조 중 `dolomood-app` 을 수정하지 않는다. 회원탈퇴는 parity 확인만·수정 보류.
+- **게이트 초록 유지.** `dlp gates` 의 각 단계 전부 green. red 로 넘기지 않는다.
+- **원본은 읽기만.** parity 대조 중 `<parity_repo>` 를 수정하지 않는다. 회원탈퇴는 parity 확인만·수정 보류.
 - **파괴적 액션 실행 금지.** 탈퇴 최종 제출 등은 sim/MCP 로 누르지 않고 상태주입·위젯/cubit 테스트로 대체.
 - **에스컬레이션.** 같은 갭 3회 안 닫히면 자동반복 멈추고 사람에게 — 스펙·하네스 결함 가능성.
 - **git 상태·브랜치 불변**(블록쿼트 정책). 커밋/푸시는 요청 시에만.

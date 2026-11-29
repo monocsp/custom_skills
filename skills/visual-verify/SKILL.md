@@ -22,6 +22,18 @@ description: 화면 구현 후 "Figma 디자인 vs 실제 구현 화면"을 위�
 > 정책: 자평 금지. ③의 후보는 codex + 격리 서브에이전트의 **다수결**로만 확정한다(2명 이상이 같은 위젯을
 > 짚어야 confirmed). ①~④ 는 읽기·실행 전용(코드·git 무변경), ⑥ 수정만 메인이 하고 ⑦로 재검증한다.
 
+> **경로 규약.** 아래 `<docs>`·`<state>`·`<status>`·`<specs>`·`<bundle_id>`·`ref.*` 는 하드코딩된
+> 경로가 아니라 **조회 결과**다. 프로젝트마다 다르므로 시작할 때 한 번 묻는다.
+>
+> ```bash
+> DLP=<스킬 루트>/develop-looping-process/scripts/dlp.py
+> python3 "$DLP" paths --feature <feature>   # docs= state= status= specs= rois= ref.*=
+> python3 "$DLP" gates                       # 이 프로젝트의 P2 게이트 명령
+> ```
+>
+> 설정은 프로젝트 루트 `.dlp/config.json` — 없으면 기본값으로 돈다.
+> 스키마는 develop-looping-process 의 `references/project-config.md`.
+
 ## 언제 도나 — 입력
 
 화면/flow 하나를 구현(또는 수정)한 직후, "시안대로 됐나"를 객관적으로 확인할 때. 인자로 셋을 받는다:
@@ -42,16 +54,16 @@ description: 화면 구현 후 "Figma 디자인 vs 실제 구현 화면"을 위�
 | tree 평탄화 헬퍼 | `.claude/skills/visual-verify/tool/tree_flatten.py` | tree.json → 노드별 frame-relative 실측 표 |
 | **위젯-ROI 대조**(1차) | `.claude/skills/visual-verify/tool/widget_roi_compare.py` | `--map` 에 준 rois.json 의 ROI를 Figma tree/bbox ↔ ui_describe_all 위젯으로 이어 **라벨없는 크롭 페어 + 번호 오버뷰 + rough_metric** 생성(=judge 입력) |
 | **크롭 detector 백스톱** | `.claude/skills/visual-verify/tool/align_crop_diff.py` | Figma↔sim 정렬 후 잔차 핫스팟 → rois.json 에 **없는** 의심영역만 보충. NCC 는 gate 아닌 정렬 메타데이터 |
-| **ROI 계약(기계 SSOT)** | `docs/renew-guide/impl/settings/<feature>.rois.json` | `[{screen, state, roi_id, label, qa_key?, importance, figma_bbox(375pt)|figma_node}]`. **Phase 1(feature-plan) 산출물, 커밋 대상**(docs/designs 는 gitignored — 거기 두면 계약이 증발). §3 표·번호박스는 이것의 뷰. 황금 예시 `notification-setting.rois.json` |
-| 번호박스 주석 | `docs/renew-guide/impl/settings-understanding/annotate.py` | 단일 캡처 위 번호박스(widget_roi_compare 가 overview 자동생성) |
-| 위젯 매핑 형식 | `docs/renew-guide/impl/understanding-doc-format.md` §3 | §3 표·번호박스 = rois.json 의 **뷰**(표기 형식 참조용 — SSOT 는 rois.json) |
+| **ROI 계약(기계 SSOT)** | `<docs>/<feature>.rois.json` | `[{screen, state, roi_id, label, qa_key?, importance, figma_bbox(375pt)|figma_node}]`. **Phase 1(feature-plan) 산출물, 커밋 대상**(docs/designs 는 gitignored — 거기 두면 계약이 증발). §3 표·번호박스는 이것의 뷰. 황금 예시 `notification-setting.rois.json` |
+| 번호박스 주석 | `<docs>/../<area>-understanding/annotate.py` | 단일 캡처 위 번호박스(widget_roi_compare 가 overview 자동생성) |
+| 위젯 매핑 형식 | `ref.understanding_format` §3 | §3 표·번호박스 = rois.json 의 **뷰**(표기 형식 참조용 — SSOT 는 rois.json) |
 | QA 토큰 실행 | `config/dev.secrets.json`(gitignored, `debugSignIn`) | dev 자동로그인 + 실데이터 |
-| sim 검증 선례 | `docs/renew-guide/analytics-ga4/verification.md` §3 | 부팅 sim UDID·MCP 드라이브 |
+| sim 검증 선례 | `<guide>/analytics-ga4/verification.md` §3 | 부팅 sim UDID·MCP 드라이브 |
 
 좌표·스케일 규약(전 스테이지 공유):
 - **frame-relative = `node.bbox − root.bbox`**(root = tree 최상위 frame). ③④의 박스 위치는 이걸 쓴다.
 - 시뮬 **논리 좌표 = 부팅된 sim 의 논리 해상도**(`ui_describe_all` 이 보고하는 값 — 예 iPhone 16 Pro=402×874, SE=375×667). `ui_describe_all`·`ui_find_element`·`ui_tap` 전부 이 좌표계.
-- 시뮬 **캡처 PNG = native = 논리 × 배율(devicePixelRatio, Pro 계열 3x)**. 박스를 캡처 픽셀에 얹을 땐 논리 좌표에 그 배율을 곱한다(예 16 Pro=×3).
+- 시뮬 **캡처 PNG = native = 논리 × 배율(devicePixelRatio — `dlp paths` 의 `device.scale`)**. 박스를 캡처 픽셀에 얹을 땐 논리 좌표에 그 배율을 곱한다(예 16 Pro=×3).
 - Figma baseline = **375pt**, 구현 = **sim 논리 폭**(예 402pt). screenutil 이 `.w` 를 `deviceWidth/375` 로 비례 스케일하니
   절대 px 비교 금지 — **비율·상대위치·형태·색·굵기**로 본다(`tree_flatten --device-width <sim 논리 폭>` 로 환산값 인용).
 
@@ -75,10 +87,10 @@ flutter run --flavor dev \
   -d <고른 sim UDID>
 
 # 이후 상태 재진입 — relaunch 만으로 로그인 유지 (토큰이 빌드에 박힘)
-xcrun simctl launch    <고른 sim UDID> com.dolomood.dev
+xcrun simctl launch    <고른 sim UDID> <bundle_id>
 # 콜드스타트가 필요한 상태(예: 앱잠금 잠금화면)는 terminate 후 launch
-xcrun simctl terminate <고른 sim UDID> com.dolomood.dev
-xcrun simctl launch    <고른 sim UDID> com.dolomood.dev
+xcrun simctl terminate <고른 sim UDID> <bundle_id>
+xcrun simctl launch    <고른 sim UDID> <bundle_id>
 ```
 
 네비게이션·캡처는 ios-simulator MCP 로(전부 sim 논리 좌표):
@@ -139,7 +151,7 @@ python3 scratch/stitch.py docs/designs/app-lock/lock.png scratch/sim_lock.png sc
 > Figma↔sim 은 "가로=폭비율 + 세로=단일 오프셋(자동)"으로 NCC 0.93~0.99 정합.
 
 **(0) 입력 준비.** 상태별로 Figma `png`(+가능하면 `tree.json`), sim `screenshot`, `ui_describe_all` JSON 을 저장한다.
-ROI 목록은 **P1 산출물 `docs/renew-guide/impl/settings/<feature>.rois.json`** 을 그대로 쓴다(기능당 1개, qa_key·importance·
+ROI 목록은 **P1 산출물 `<docs>/<feature>.rois.json`** 을 그대로 쓴다(기능당 1개, qa_key·importance·
 figma_bbox 는 P1 승인으로 동결 — 여기서 새로 만들지 않는다). 없는 옛 화면만 즉석 작성하되(즉석본=스크래치, 미커밋·비동결 — P1 승인 계약 아님) **중요 위젯만 10~25개**(전체
 a11y 노드 ROI화 금지 — Stack/리스트셀 폭증. 중첩은 parent/group 기본).
 
@@ -147,7 +159,7 @@ a11y 노드 ROI화 금지 — Stack/리스트셀 폭증. 중첩은 parent/group 
 # 라이브 sim 주의: 여러 sim 이 부팅돼 있으면 반드시 --udid/-u 로 고른 sim 만 타겟(다른 개발자의 flutter run 침범 금지).
 python3 .claude/skills/visual-verify/tool/widget_roi_compare.py \
   --figma-png <figma.png> --sim-png <sim.png> \
-  --map docs/renew-guide/impl/settings/<feature>.rois.json --screen <screen> --state <state> \
+  --map <docs>/<feature>.rois.json --screen <screen> --state <state> \
   --sim-describe <ui_describe_all.json> [--figma-tree <tree.json>] \
   --sim-width <sim 논리 폭> \
   --out <작업폴더>/roi
@@ -183,10 +195,10 @@ codex+격리 3명에게.)
 — `kind` = `layout`/`icon`/`color`/`typography`/`spacing`/`presence`,
 `severity` = `blocker`/`major`/`minor`/`nit`,
 `likely_intended_staging` = 의도적으로 뒤로 미룬 차이면 true(예: 2차로 미룬 생체인증) → 차이로 **기록은 하되 별도 표시**, 결함 카운트엔 안 넣음.
-> **⛔ staging 강등 게이트(오분류 방지).** `likely_intended_staging:true` 는 사유가 **①`no_figma_source`(Figma 원본 없음=디자이너 미작업) ②`explicitly_phase2`(명시적 2차 기능) ③`dpr_artifact`(DPR/환경)** 중 하나일 때만 — `fix_hint` 에 그 사유 토큰을 1줄로 남긴다(임의 사유 예: "figma-sync 등록 후"·"placeholder"·"추후 교체" 는 **무효** → confirmed 결함). **`kind=icon` 이고 그 위젯의 Figma 벡터 노드가 존재하면 staging 강등 절대 금지 = 기본 confirmed 결함**(Figma 에 있으면 SVG export 가 정답, CustomPaint 근사·미룸 아님. AGENTS.md DS-first · rootcause `docs/renew-guide/impl/home/rootcause-icon-custompaint-vs-figma-svg-2026-07-08.md`). 종합자는 근거 토큰 없는 staging 을 confirmed 로 되돌린다.
+> **⛔ staging 강등 게이트(오분류 방지).** `likely_intended_staging:true` 는 사유가 **①`no_figma_source`(Figma 원본 없음=디자이너 미작업) ②`explicitly_phase2`(명시적 2차 기능) ③`dpr_artifact`(DPR/환경)** 중 하나일 때만 — `fix_hint` 에 그 사유 토큰을 1줄로 남긴다(임의 사유 예: "figma-sync 등록 후"·"placeholder"·"추후 교체" 는 **무효** → confirmed 결함). **`kind=icon` 이고 그 위젯의 Figma 벡터 노드가 존재하면 staging 강등 절대 금지 = 기본 confirmed 결함**(Figma 에 있으면 SVG export 가 정답, CustomPaint 근사·미룸 아님. AGENTS.md DS-first · rootcause `<docs>/../home/rootcause-icon-custompaint-vs-figma-svg-2026-07-08.md`). 종합자는 근거 토큰 없는 staging 을 confirmed 로 되돌린다.
 **단, 사용자가 명시적으로 요청한 항목(fix-requests 불릿·rois.json 요청)에는 `likely_intended_staging`(결함 카운트 제외)을 적용 금지.** 명시 요청과 배치되는 차이는 "표준이 맞다·플레이스홀더다"로 강등할 수 없고, 미반영이면 confirmed 결함(blocker)으로 남겨 사용자에게 ⛔BLOCK 으로 올린다(AGENTS.md Explicit user request contract). 아래 프리플라이트가 이를 강제한다.
 
-> **⛔ 명시 요청 대조 프리플라이트(drift 판정 전 필수).** 이 화면의 원 요청 목록(`docs/renew-guide/impl/settings/fix-requests-*.md` 해당 화면 불릿 + `<feature>.rois.json`)을 로드해 적대 검증자에게 이미지와 **함께 입력**으로 준다. 검증자가 추가로 답하게: "원 요청 각 항목이 구현에 반영됐나? 미반영·다르게 구현된 항목은?" **한 건이라도 미반영/변경이면 PREFLIGHT FAIL** — 그 화면은 blocker 키 미노출과 동급으로 처리하고, 자의적 "결함 아님" 판정으로 진행하지 말고 사용자에게 ⛔BLOCK 으로 올린다.
+> **⛔ 명시 요청 대조 프리플라이트(drift 판정 전 필수).** 이 화면의 원 요청 목록(`<docs>/fix-requests-*.md` 해당 화면 불릿 + `<feature>.rois.json`)을 로드해 적대 검증자에게 이미지와 **함께 입력**으로 준다. 검증자가 추가로 답하게: "원 요청 각 항목이 구현에 반영됐나? 미반영·다르게 구현된 항목은?" **한 건이라도 미반영/변경이면 PREFLIGHT FAIL** — 그 화면은 blocker 키 미노출과 동급으로 처리하고, 자의적 "결함 아님" 판정으로 진행하지 말고 사용자에게 ⛔BLOCK 으로 올린다.
 
 **(a) 격리 서브에이전트 3명 — 병렬, 서로·내 결과 비공개** (Agent 툴 `general-purpose`, 한 메시지에 3개 동시):
 
@@ -276,7 +288,8 @@ diff MD 의 **HIGH(blocker/major)부터** 고친다 — 레이아웃 앵커·아
 `.w/.h/.sp/.r`·`context.appColors`·DS 컴포넌트 규칙 준수(raw px·raw color 금지 — AGENTS.md). 고친 뒤 게이트:
 
 ```bash
-dart format . && flutter analyze && dart run custom_lint && flutter test
+# `dlp gates` 가 출력한 명령을 순서대로 전부 (실패 시 중단)
+python3 "$DLP" gates | while IFS= read -r g; do eval "$g" || exit 1; done
 ```
 
 ## 7) 재검증 (HIGH 0 될 때까지 루프)
@@ -307,7 +320,7 @@ dart format . && flutter analyze && dart run custom_lint && flutter test
   비율·상대위치·형태·색·굵기로 본다. `tree_flatten --device-width 402` 의 환산값을 인용.
 - **시뮬 키보드 IME 가 ASCII 를 깨뜨림.** `ui_type` 으로 PIN·영문 입력 시 한글 IME 가 물려 ASCII 가 깨질 수
   있다. 숫자패드 등은 화면의 키를 `ui_tap` 으로 직접 누르고, 입력 결과를 `ui_describe_all` 로 검증한 뒤 진행.
-- **sim stale 설치.** 재빌드했는데 구 코드가 렌더되면 `xcrun simctl uninstall booted com.dolomood.dev` 후
+- **sim stale 설치.** 재빌드했는데 구 코드가 렌더되면 `xcrun simctl uninstall booted <bundle_id>` 후
   다시 `flutter run`.
 - **빈/로그인 화면이 잡히면** QA 토큰(`config/dev.secrets.json`) 누락 — 더미 토큰이면 401 빈 화면이라 시각 검증
   불가. 토큰 채워 재설치 후 검증.
@@ -323,6 +336,6 @@ dart format . && flutter analyze && dart run custom_lint && flutter test
 - `sim_*.png`·stitch·주석본 등 `docs/designs/**` 이미지는 **커밋 금지**(런타임 가치 0, bloat). 작업은
   스크래치패드, 사용자 확인용 주석본만 `docs/designs/<area>/_vv-<feature>/`(gitignored)에 둔다.
   `.gitignore` + `pr` 스킬 0단계(`scripts/clean_qa_artifacts.sh`)가 정리한다.
-- 검증을 이해도 문서로 남기면 `docs/renew-guide/impl/<area>-understanding/<feature>.md` 형식
+- 검증을 이해도 문서로 남기면 `<docs>/../<area>-understanding/<feature>.md` 형식
   (understanding-doc-format §3 의 "번호·위젯·Figma 실측·구현" 표) — 그 폴더 `img/` 이미지만 커밋 대상.
 - `tree.json`/`texts.json` 은 일회성 확인이면 미커밋, 스펙 근거로 쓰면 커밋(figma-sync 산출물 취급 표 참조).

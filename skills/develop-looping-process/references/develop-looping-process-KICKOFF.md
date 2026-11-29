@@ -4,12 +4,12 @@
 
 ## 먼저 읽어라
 
-1. **`docs/renew-guide/impl/settings/develop-looping-process-review.md`** — 이 작업의 입력. 스킬 현 구조(Part 1) + 개선 진단·우선순위·to-be 데이터모델(Part 2)이 도식과 함께 정리돼 있다. **codex 적대 논의를 이미 거친 산출물**이다.
+1. **`<docs>/develop-looping-process-review.md`** — 이 작업의 입력. 스킬 현 구조(Part 1) + 개선 진단·우선순위·to-be 데이터모델(Part 2)이 도식과 함께 정리돼 있다. **codex 적대 논의를 이미 거친 산출물**이다.
 2. 대상 파일들:
    - `.claude/skills/develop-looping-process/SKILL.md` (라우터 본체)
-   - `docs/renew-guide/impl/settings/development-process.md` (프로세스 원문 SSOT)
-   - `docs/renew-guide/impl/settings/spec-orchestration.md` (P1b 설계, 미배선)
-   - `docs/renew-guide/impl/settings/develop-looping-process-status.md` (진행판 — 표 파손·`?` 값 있음)
+   - `ref.process` (프로세스 원문 SSOT)
+   - `<docs>/spec-orchestration.md` (P1b 설계, 미배선)
+   - `<status>` (진행판 — 표 파손·`?` 값 있음)
    - 로스터 드리프트 동기화 대상: `AGENTS.md`, `development-process.md §11`(둘 다 "스킬 열하나"인데 실제 18개)
 
 ## 목표 (codex 재프레이밍)
