@@ -5,14 +5,16 @@ Usage:
   python3 figma_dump.py <node-id> [--out <prefix>] [--depth N] [--tree] [--file-key KEY]
 
 Examples:
-  python3 figma_dump.py 1788:46055 --out mypolicy
-  python3 figma_dump.py 2794:145799 --depth 3 --tree
+  python3 figma_dump.py 1:2 --out mypolicy
+  python3 figma_dump.py 1:3 --depth 3 --tree
 
 File key resolution (no hardcoded key — public identifier still, but kept out of source):
   1) --file-key KEY  argument, else
-  2) FIGMA_FILE_KEY   in the figma-sync skill .env (same file as FIGMA_TOKEN), else error.
+  2) FIGMA_FILE_KEY   in the figma-sync skill .env (same file as FIGMA_TOKEN), else
+  3) FIGMA_FILE_KEY   environment variable, else error.
+FIGMA_TOKEN: the skill .env first, then the environment variable.
 
-Outputs (in the scratchpad dir):
+Outputs (in the current directory — run it from a scratchpad, not from the skill folder):
   <prefix>.raw.json   full API response
   <prefix>.texts.txt  every TEXT node verbatim, sorted top-left, with id/pos
   <prefix>.tree.txt   indented structure (when --tree)
@@ -26,25 +28,29 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 # .env lives at the figma-sync skill root (this script sits in tool/bin/ -> ../../.env).
 ENV = os.path.normpath(os.path.join(HERE, "..", "..", ".env"))
+# Outputs go to the current directory (was: next to this script, which polluted the skill folder).
+OUT = os.getcwd()
 
 
 def _env(key):
-    """Read a single value from the skill .env by key name; None if file/key absent."""
+    """Read a value from the skill .env by key name, else the environment; None if absent."""
     try:
         with open(ENV, encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if line.startswith(key + "="):
-                    return line.split("=", 1)[1].strip()
+                    v = line.split("=", 1)[1].strip().strip('"').strip("'")
+                    if v:
+                        return v
     except FileNotFoundError:
-        return None
-    return None
+        pass
+    return os.environ.get(key) or None
 
 
 def token():
     tok = _env("FIGMA_TOKEN")
     if not tok:
-        sys.exit(f"no FIGMA_TOKEN in {ENV}")
+        sys.exit(f"no FIGMA_TOKEN in {ENV} or the environment")
     return tok
 
 
@@ -117,7 +123,7 @@ def main():
         sys.exit(f"node {key} not in response; got {list((data.get('nodes') or {}).keys())}")
     doc = entry["document"]
 
-    raw_p = os.path.join(HERE, f"{prefix}.raw.json")
+    raw_p = os.path.join(OUT, f"{prefix}.raw.json")
     json.dump(data, open(raw_p, "w"), ensure_ascii=False)
 
     texts = []
@@ -132,12 +138,12 @@ def main():
         out.append(t["chars"])
         out.append("")
     body = "\n".join(out)
-    open(os.path.join(HERE, f"{prefix}.texts.txt"), "w", encoding="utf-8").write(body)
+    open(os.path.join(OUT, f"{prefix}.texts.txt"), "w", encoding="utf-8").write(body)
 
     if want_tree:
         lines = []
         tree_lines(doc, lines)
-        open(os.path.join(HERE, f"{prefix}.tree.txt"), "w", encoding="utf-8").write("\n".join(lines))
+        open(os.path.join(OUT, f"{prefix}.tree.txt"), "w", encoding="utf-8").write("\n".join(lines))
         print(f"[tree] {prefix}.tree.txt ({len(lines)} nodes)")
 
     print(body)

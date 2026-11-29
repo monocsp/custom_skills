@@ -1,26 +1,28 @@
 // Figma 정책/문서 추출 (PNG + tree.json + md.skeleton)
-// (dolomoodProto tools/figma_extractor 에서 이식 — 기본 출력 경로만 변경)
+// (기존 사내 figma_extractor 도구에서 이식 — 기본 출력 경로만 변경)
 //
 // 디자인 스펙(색/폰트/레이아웃) 수치 고정은 figma_sync.dart 담당.
 // 이 도구는 화면/다이어그램 시각 추출용 — 텍스트 + 좌표 + 구조 보존.
 //
-// 사용법 (cwd = .claude/skills/figma-sync/tool):
+// 사용법 (cwd = <figma-sync 스킬>/tool, 프로젝트는 DLP_ROOT 또는 --root):
 //   dart run bin/extract_doc.dart --url "https://figma.com/file/.../?node-id=..."
 //   dart run bin/extract_doc.dart --page "페이지명" [--section "1차"]
-//   dart run bin/extract_doc.dart --node "1097:63359"
+//   dart run bin/extract_doc.dart --node "1:2"
 //
 // 옵션:
 //   --dry-run       실제 추출 없이 예상만 출력
-//   --out <dir>     출력 루트 (기본: ../../../../docs/designs = 리포 루트의 docs/designs)
+//   --out <dir>     출력 루트 (기본: <프로젝트>/<private_dir> — 기본 docs/designs, gitignored)
+//                   상대 경로는 cwd(tool/) 기준이므로 절대 경로를 준다
+//   --root <dir>    프로젝트 루트 (기본: DLP_ROOT → cwd 위 .dlp/config.json → Flutter 앱)
 //   --scale <n>     PNG scale 강제 (기본: 자동 계산)
 
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'project_paths.dart';
+
 const _baseUrl = 'https://api.figma.com/v1';
-// tool 디렉터리(.claude/skills/figma-sync/tool) 기준 4단계 위 = 리포 루트.
-const _defaultOutDir = '../../../../docs/designs';
 const _maxImageSide = 10000; // Figma API PNG 한계
 const _safetyMargin = 0.9;
 const _minReadableTextPx = 10; // 미만이면 가독성 경고
@@ -32,15 +34,17 @@ Future<void> main(List<String> args) async {
   }
 
   final dryRun = args.contains('--dry-run');
-  final outDir = _argValue(args, '--out') ?? _defaultOutDir;
+  // --out 을 주면 프로젝트를 몰라도 된다. 안 주면 프로젝트의 private_dir(gitignored)로.
+  final outDir =
+      _argValue(args, '--out') ?? ProjectPaths.resolve(args).privateDir;
   final manualScale = _argValue(args, '--scale');
 
-  final env = _loadEnv();
-  String? fileKey = env['FIGMA_FILE_KEY'];
-  final token = env['FIGMA_TOKEN'];
+  final env = loadDotEnv();
+  String? fileKey = envValue(env, 'FIGMA_FILE_KEY');
+  final token = envValue(env, 'FIGMA_TOKEN');
 
   if (token == null) {
-    stderr.writeln('오류: .env에 FIGMA_TOKEN 필요');
+    stderr.writeln('오류: FIGMA_TOKEN 필요 (.env 또는 환경변수)');
     exit(1);
   }
 
@@ -1753,27 +1757,7 @@ class FigmaApi {
 
 // ─── 유틸 ──────────────────────────────────────────────────
 
-Map<String, String> _loadEnv() {
-  var dir = Directory.current;
-  for (var i = 0; i < 5; i++) {
-    final candidate = File('${dir.path}/.env');
-    if (candidate.existsSync()) {
-      final env = <String, String>{};
-      for (final line in candidate.readAsLinesSync()) {
-        final trimmed = line.trim();
-        if (trimmed.isEmpty || trimmed.startsWith('#')) continue;
-        final eq = trimmed.indexOf('=');
-        if (eq > 0) {
-          env[trimmed.substring(0, eq)] = trimmed.substring(eq + 1);
-        }
-      }
-      return env;
-    }
-    dir = dir.parent;
-  }
-  stderr.writeln('오류: .env 못 찾음');
-  exit(1);
-}
+// .env 읽기는 project_paths.dart 의 loadDotEnv(세 도구 공용). 파일이 없으면 환경변수로 받는다.
 
 String? _argValue(List<String> args, String key) {
   final i = args.indexOf(key);
@@ -1817,11 +1801,12 @@ extract_doc.dart — Figma 정책/문서 추출 (PNG + tree.json + md.skeleton)
   dart run bin/extract_doc.dart --url "https://figma.com/file/.../?node-id=..."
   dart run bin/extract_doc.dart --page "페이지명"
   dart run bin/extract_doc.dart --page "페이지명" --section "1차"
-  dart run bin/extract_doc.dart --node "1097:63359"
+  dart run bin/extract_doc.dart --node "1:2"
 
 옵션:
   --dry-run              실제 추출 없이 예상만 출력
-  --out <dir>            출력 루트 (기본: ../../../../docs/designs = 리포 루트의 docs/designs)
+  --out <dir>            출력 루트 (기본: <프로젝트>/<private_dir>, 기본 docs/designs) — 절대 경로 권장
+  --root <dir>           프로젝트 루트 (기본: DLP_ROOT → cwd 위 .dlp/config.json → Flutter 앱)
   --out-direct           out을 직접 폴더로 사용 (자동 슬러그 폴더 안 만듦)
   --scale <n>            PNG scale 강제 (기본: 자동 계산, 10000px 한계 회피)
   --include-ids "a,b"    특정 frame ID만
@@ -1836,7 +1821,7 @@ extract_doc.dart — Figma 정책/문서 추출 (PNG + tree.json + md.skeleton)
   ├── *.tree.json            노드 트리 + 텍스트 + 좌표
   └── *.md                   자동 생성 골격 (의미적 정제 필요)
 
-워크플로우 (.claude/skills/figma-extract/SKILL.md 참조):
+워크플로우 (figma-sync 스킬 SKILL.md 모드 2 참조):
   1) --dry-run으로 예상 확인
   2) ⚠️ 분해 권장 frame은 sub-agent 위임
   3) 일반 frame은 그대로 추출

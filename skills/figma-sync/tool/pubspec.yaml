@@ -1,5 +1,5 @@
 name: figma_sync_tool
-description: Figma API로 디자인 실측값을 추출해 design_system 토큰으로 고정하는 skill 내장 도구 (dolomoodProto figma_extractor 이식)
+description: Figma API로 디자인 실측값을 추출해 design_system 토큰으로 고정하는 skill 내장 도구
 version: 0.1.0
 publish_to: none
 

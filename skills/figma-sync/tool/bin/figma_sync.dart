@@ -1,31 +1,37 @@
 // Figma Snapshot Sync — role map 기반 Figma 실측값 스냅샷 + Dart 상수 생성기.
-// (dolomoodProto tools/figma_extractor 에서 이식 — 경로만 renew 단일 앱 구조로 변경)
+// (기존 사내 figma_extractor 도구에서 이식)
+//
+// 경로는 bin/project_paths.dart 가 프로젝트 `.dlp/config.json` 으로 푼다(아래 괄호는 기본값).
 //
 // 입력:
-//   .claude/skills/figma-sync/tool/config/figma-snapshot-{slug}.json  (role map)
-//   환경변수 FIGMA_TOKEN, FIGMA_FILE_KEY  (.env 파일)
+//   <figma_config_dir>/figma-snapshot-{slug}.json   (role map — 기본 이 도구의 tool/config, --config-dir 로 바꾼다)
+//   FIGMA_TOKEN, FIGMA_FILE_KEY  (.env 파일 또는 환경변수)
 //
 // 출력:
-//   docs/figma-snapshots/{slug}.json                   (SSOT, git-tracked)
-//   lib/design_system/generated/{slug}_tokens.dart     (Dart 상수)
+//   <figma_snapshot_dir>/{slug}.json                        (SSOT, git-tracked — 기본 docs/figma-snapshots)
+//   <layout.design_system_root>/generated/{slug}_tokens.dart (Dart 상수 — 기본 lib/design_system)
 //
 // 사용법:
-//   cd .claude/skills/figma-sync/tool
-//   dart run bin/figma_sync.dart --slug mvp-intro
-//   dart run bin/figma_sync.dart --slug mvp-intro --dry-run   # snapshot diff만 출력
+//   cd <figma-sync 스킬>/tool
+//   DLP_ROOT=<프로젝트> dart run bin/figma_sync.dart --slug example
+//   DLP_ROOT=<프로젝트> dart run bin/figma_sync.dart --slug example --dry-run   # snapshot diff만 출력
+//   (--root <프로젝트> 로 줘도 된다. 둘 다 없으면 cwd 위로 .dlp/config.json 이나 Flutter 앱을 찾는다)
 //
 // 설계 원칙:
 //   1. Figma 가 SSOT — snapshot 은 기계 SSOT, 위젯 코드는 generated 상수 참조
-//   2. `git diff docs/figma-snapshots/{slug}.json` 로 Figma 변경사항 리뷰
+//   2. `git diff <figma_snapshot_dir>/{slug}.json` 로 Figma 변경사항 리뷰
 //   3. fetchedAt 타임스탬프 + fileKey 로 재현성 보장
 //   4. **fail-closed (INV-1, INV-2)** — root/element 한 개라도 미해석이면
 //      snapshot 미작성 + exit 2. 빈 `screens` config 도 거부.
-//      home-theme-progression 캐스케이드 (2026-05-15) 의 직접 원인이었음.
+//      2026-05-15 테마 진행 화면 캐스케이드의 직접 원인이었음.
+//   5. 견본 칠과 옆 표 글자가 어긋난 칸은 config `labelFills` 로 **선언한 칸만** 표 글자를
+//      따른다(2026-09-30 — `_readLabelFills` 머리말). snapshot 에는 견본 원값을 그대로 두고
+//      그 옆에 `labelFill` 을 적는다. 생성 파일·snapshot 을 손으로 고치면 drift 테스트가 막는다.
 //
 // Exit codes:
 //   0  성공
 //   2  unresolved Figma node (INV-1 위반) — snapshot 미작성
-//   64 usage
+//   64 usage · 프로젝트 루트를 못 찾음
 //   65 .env 누락
 //   66 Figma API HTTP error
 //   67 config 결함 (빈 screens, screen 에 elements 없음 등)
@@ -34,48 +40,52 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'project_paths.dart';
+
 const _baseUrl = 'https://api.figma.com/v1';
 
 Future<void> main(List<String> args) async {
   final slug = _arg(args, '--slug');
   if (slug == null) {
     stderr.writeln(
-      'usage: dart run bin/figma_sync.dart --slug <slug> [--dry-run]',
+      'usage: dart run bin/figma_sync.dart --slug <slug> [--dry-run] '
+      '[--regen-dart-only] [--root <프로젝트>] [--config-dir <dir>]',
     );
     exit(64);
   }
   final dryRun = args.contains('--dry-run');
   final regenDartOnly = args.contains('--regen-dart-only');
 
-  final repoRootForRegen = _findRepoRoot();
+  final paths = ProjectPaths.resolve(args);
   if (regenDartOnly) {
-    final snapshotPath = '$repoRootForRegen/docs/figma-snapshots/$slug.json';
+    final snapshotPath = '${paths.snapshotDir}/$slug.json';
     final snapshot =
         jsonDecode(File(snapshotPath).readAsStringSync())
             as Map<String, dynamic>;
     final dartPath =
-        '$repoRootForRegen/lib/design_system/generated/${slug.replaceAll('-', '_')}_tokens.dart';
-    File(dartPath).writeAsStringSync(_generateDart(slug, snapshot));
-    _writeIntegrity(repoRootForRegen, slug, dartPath);
+        '${paths.designSystemRoot}/generated/${slug.replaceAll('-', '_')}_tokens.dart';
+    File(dartPath).writeAsStringSync(_generateDart(slug, snapshot, paths));
+    _writeIntegrity(paths, slug, dartPath);
     stderr.writeln('✅ regen dart only → $dartPath');
     exit(0);
   }
 
-  final env = _loadDotEnv();
-  final token = env['FIGMA_TOKEN'] ?? Platform.environment['FIGMA_TOKEN'];
-  final fileKey =
-      env['FIGMA_FILE_KEY'] ?? Platform.environment['FIGMA_FILE_KEY'];
+  final env = loadDotEnv();
+  final token = envValue(env, 'FIGMA_TOKEN');
+  final fileKey = envValue(env, 'FIGMA_FILE_KEY');
   if (token == null || fileKey == null) {
     stderr.writeln('FIGMA_TOKEN / FIGMA_FILE_KEY 필요 (.env 또는 환경변수)');
     exit(65);
   }
 
-  final repoRoot = _findRepoRoot();
-  final configPath =
-      '$repoRoot/.claude/skills/figma-sync/tool/config/figma-snapshot-$slug.json';
+  final configPath = '${paths.configDir}/figma-snapshot-$slug.json';
   final configFile = File(configPath);
   if (!configFile.existsSync()) {
     stderr.writeln('❌ config 누락: $configPath');
+    stderr.writeln(
+      '   role map 은 프로젝트 데이터다 — figma_config_dir(.dlp/config.json) 이나 --config-dir 로 '
+      '그 폴더를 가리키게 한다. 형식: tool/config/README.md · 예시 figma-snapshot-example.json',
+    );
     exit(67);
   }
   final config =
@@ -106,6 +116,7 @@ Future<void> main(List<String> args) async {
       exit(67);
     }
   }
+  final labelFills = _readLabelFills(config, screens, configPath);
 
   // 1. 모든 nodeId 수집
   final allIds = <String>{};
@@ -113,6 +124,9 @@ Future<void> main(List<String> args) async {
     allIds.add(screen['rootNodeId'] as String);
     final elements = (screen['elements'] as Map).cast<String, String>();
     allIds.addAll(elements.values);
+  }
+  for (final decl in labelFills.values) {
+    allIds.add(decl.labelNodeId);
   }
   stderr.writeln('→ ${allIds.length}개 노드 fetch 중... ($fileKey)');
 
@@ -142,7 +156,8 @@ Future<void> main(List<String> args) async {
     'figmaFile': fileKey,
     // v2: fillArgb/gradient/shadows/layoutGrids/textColorArgb 추가 (additive).
     // v3: blurs 추가 (additive).
-    'schemaVersion': 3,
+    // v4: labelFill 추가 (additive — config labelFills 로 선언한 칸에만 붙는다).
+    'schemaVersion': 4,
     'screens': <String, dynamic>{},
   };
   final unresolved = <String>[];
@@ -174,6 +189,11 @@ Future<void> main(List<String> args) async {
       'elements': elementsOut,
     };
   }
+  for (final e in labelFills.entries) {
+    if (nodes[e.value.labelNodeId]?['document'] == null) {
+      unresolved.add('labelFills.${e.key} (${e.value.labelNodeId})');
+    }
+  }
 
   if (unresolved.isNotEmpty) {
     stderr.writeln('❌ Figma source 불해석 ${unresolved.length}개 — INV-1 위반');
@@ -189,8 +209,27 @@ Future<void> main(List<String> args) async {
     exit(2);
   }
 
+  // 3-b. labelFills — 선언한 칸 옆에 표 글자 값을 적는다(견본 원값 fillHex/fillArgb 는 그대로).
+  final snapshotScreens = snapshot['screens'] as Map<String, dynamic>;
+  for (final e in labelFills.entries) {
+    final dot = e.key.indexOf('.');
+    final screen = snapshotScreens[e.key.substring(0, dot)] as Map;
+    final target =
+        (screen['elements'] as Map)[e.key.substring(dot + 1)]
+            as Map<String, dynamic>;
+    final labelNode =
+        nodes[e.value.labelNodeId]['document'] as Map<String, dynamic>;
+    target['labelFill'] = _resolveLabelFill(
+      e.key,
+      e.value,
+      labelNode,
+      snapshotScreens,
+      target,
+    );
+  }
+
   // 4. Snapshot 쓰기
-  final snapshotPath = '$repoRoot/docs/figma-snapshots/$slug.json';
+  final snapshotPath = '${paths.snapshotDir}/$slug.json';
   final snapshotJson = const JsonEncoder.withIndent('  ').convert(snapshot);
   if (dryRun) {
     stderr.writeln('--- DRY RUN: snapshot preview ---');
@@ -203,12 +242,12 @@ Future<void> main(List<String> args) async {
 
   // 5. Dart 상수 생성 (+ 무결성 사이드카 — 수기 수정/재생성 누락 감지용)
   final dartPath =
-      '$repoRoot/lib/design_system/generated/${slug.replaceAll('-', '_')}_tokens.dart';
+      '${paths.designSystemRoot}/generated/${slug.replaceAll('-', '_')}_tokens.dart';
   Directory(
     dartPath.substring(0, dartPath.lastIndexOf('/')),
   ).createSync(recursive: true);
-  File(dartPath).writeAsStringSync(_generateDart(slug, snapshot));
-  _writeIntegrity(repoRoot, slug, dartPath);
+  File(dartPath).writeAsStringSync(_generateDart(slug, snapshot, paths));
+  _writeIntegrity(paths, slug, dartPath);
   stderr.writeln('✅ $dartPath');
 }
 
@@ -218,7 +257,7 @@ Future<void> main(List<String> args) async {
 ///   1줄 = generated dart 본문 FNV-1a64  → 수기 수정·재생성 누락 감지
 ///   2줄 = snapshot json 본문 FNV-1a64   → snapshot 수기 변조(fetchedAt 유지) 감지
 /// drift 테스트가 양쪽을 재계산·대조한다 (codex 평가 M3 + 재평가 보강).
-void _writeIntegrity(String repoRoot, String slug, String dartPath) {
+void _writeIntegrity(ProjectPaths paths, String slug, String dartPath) {
   final fmt = Process.runSync(Platform.resolvedExecutable, [
     'format',
     dartPath,
@@ -230,9 +269,9 @@ void _writeIntegrity(String repoRoot, String slug, String dartPath) {
   }
   final formatted = File(dartPath).readAsStringSync();
   final snapshotJson = File(
-    '$repoRoot/docs/figma-snapshots/$slug.json',
+    '${paths.snapshotDir}/$slug.json',
   ).readAsStringSync();
-  final path = '$repoRoot/docs/figma-snapshots/$slug.tokens.fnv1a';
+  final path = '${paths.snapshotDir}/$slug.tokens.fnv1a';
   File(path).writeAsStringSync(
     '${_fnv1a64(utf8.encode(formatted))}\n'
     '${_fnv1a64(utf8.encode(snapshotJson))}\n',
@@ -260,38 +299,152 @@ String? _arg(List<String> args, String name) {
   return args[i + 1];
 }
 
-String _findRepoRoot() {
-  var dir = Directory.current;
-  for (var i = 0; i < 5; i++) {
-    if (File('${dir.path}/CLAUDE.md').existsSync()) return dir.path;
-    dir = dir.parent;
+// 루트 탐색·.env 읽기는 project_paths.dart(세 도구 공용).
+
+typedef _LabelFillDecl = ({String labelNodeId, String reason});
+
+/// config `labelFills` — 견본 칠 대신 옆 **표 글자**(«Neutral0, 18%»)를 따르는 칸.
+///
+/// 왜 있나(2026-09-30): Figma 색 표의 stroke-2 다크 칸은 글자가 «Neutral0, 18%» 인데 견본은
+///   stroke-2 변수에 연결된 #F9F9F8 18% 다. 디자이너가 가독성 때문에 그렇게 뒀다고 해서 Figma 는
+///   그대로 두고, 앱은 표 글자를 따르기로 했다(사용자 결정). 이 도구는 견본 칠만 읽으므로 그런 칸을
+///   **선언으로만** 돌린다. 생성 파일이나 snapshot 을 손으로 고치면 drift 테스트가 막는다.
+///
+/// 형식: `{"<screen>.<element>": {"labelNodeId": "1:2", "reason": "…"}}`
+/// fail-closed(exit 67): Map 이 아님 · config 에 없는 칸 · 글자 노드 id 누락 · 사유가 없거나 여러 줄.
+Map<String, _LabelFillDecl> _readLabelFills(
+  Map<String, dynamic> config,
+  Map<String, dynamic> screens,
+  String configPath,
+) {
+  final raw = config['labelFills'];
+  if (raw == null) return const {};
+  if (raw is! Map) {
+    stderr.writeln('❌ config $configPath: labelFills 는 Map 이어야 한다');
+    exit(67);
   }
-  throw StateError('CLAUDE.md 못 찾음');
+  final out = <String, _LabelFillDecl>{};
+  for (final entry in raw.entries) {
+    final key = '${entry.key}';
+    final dot = key.indexOf('.');
+    final screen = dot > 0 ? screens[key.substring(0, dot)] : null;
+    final elements = screen is Map ? screen['elements'] : null;
+    if (elements is! Map || !elements.containsKey(key.substring(dot + 1))) {
+      stderr.writeln(
+        '❌ config labelFills.$key: «<screen>.<element>» 형식으로 이 config 에 있는 칸을 가리켜야 한다',
+      );
+      exit(67);
+    }
+    final v = entry.value;
+    final labelNodeId = v is Map ? v['labelNodeId'] : null;
+    final reason = v is Map ? v['reason'] : null;
+    if (labelNodeId is! String || labelNodeId.isEmpty) {
+      stderr.writeln('❌ config labelFills.$key: labelNodeId(표 글자 노드) 누락');
+      exit(67);
+    }
+    if (reason is! String ||
+        reason.trim().length < 10 ||
+        reason.contains('\n')) {
+      stderr.writeln(
+        '❌ config labelFills.$key: reason 은 한 줄 10자 이상 — 왜 견본이 아니라 글자를 따르나',
+      );
+      exit(67);
+    }
+    out[key] = (labelNodeId: labelNodeId, reason: reason.trim());
+  }
+  return out;
 }
 
-Map<String, String> _loadDotEnv() {
-  // .env 를 실행 위치에서 위로 5단계까지 탐색 — 스킬 폴더(.claude/skills/figma-sync/.env)
-  // 우선, 리포 루트 .env fallback. extract_doc.dart 의 _loadEnv 와 동일 규약(세 도구 일치).
-  var dir = Directory.current;
-  for (var depth = 0; depth < 5; depth++) {
-    final env = File('${dir.path}/.env');
-    if (env.existsSync()) {
-      final out = <String, String>{};
-      for (final line in env.readAsLinesSync()) {
-        final s = line.trim();
-        if (s.isEmpty || s.startsWith('#')) continue;
-        final eq = s.indexOf('=');
-        if (eq < 0) continue;
-        out[s.substring(0, eq)] = s
-            .substring(eq + 1)
-            .replaceAll('"', '')
-            .replaceAll("'", '');
-      }
-      return out;
-    }
-    dir = dir.parent;
+/// 표 글자 «Neutral0, 18%» → 같은 slug 의 원색 칸(`neutral0`) 칠 + 18% 알파.
+///
+/// 글자 문법은 표에 실제로 쓰인 세 꼴뿐이다 — «<원색이름><단계>» · «<원색이름><단계>, <퍼센트>%» ·
+/// «#RRGGBB». 원색은 이 snapshot 의 칸 이름으로 찾는다. 없거나 둘 이상이면 멈춘다. 원색이 반투명이면
+/// 글자의 퍼센트와 합치는 규칙이 정해져 있지 않아 역시 멈춘다(exit 67).
+/// «#RRGGBB» 는 원색 표(Primitive) 자신의 글자다 — 가리킬 원색이 없으니 그 값을 불투명 색으로 쓴다
+///   (2026-11-18 Neutral900: 글자는 «#1A1816» 으로 고쳐졌는데 견본 사각형은 변수 없는 맨 칠
+///   #25201E 로 남았다. 사용자 결정 Q5 a — 글자를 따라 먼저 반영하고 견본이 고쳐지면 선언을 지운다).
+Map<String, String> _resolveLabelFill(
+  String key,
+  _LabelFillDecl decl,
+  Map<String, dynamic> labelNode,
+  Map<String, dynamic> snapshotScreens,
+  Map<String, dynamic> target,
+) {
+  Never fail(String why) {
+    stderr.writeln('❌ labelFills.$key (글자 노드 ${decl.labelNodeId}): $why');
+    exit(67);
   }
-  return {};
+
+  if (labelNode['type'] != 'TEXT') {
+    fail('글자(TEXT) 노드가 아니다 — ${labelNode['type']}');
+  }
+  final label = ((labelNode['characters'] as String?) ?? '').trim();
+  final sampleArgb = target['fillArgb'];
+  if (sampleArgb is! String) fail('대상 칸에 단색 견본 칠이 없다');
+  void report(String fillArgb) => stderr.writeln(
+    fillArgb == sampleArgb
+        ? '↺ $key: 표 글자 «$label» 와 견본 칠이 같아졌다(0x$fillArgb) — '
+              'config labelFills 에서 이 칸을 지워도 된다'
+        : '↺ $key: 표 글자 «$label» → 0x$fillArgb (견본 칠 0x$sampleArgb 대신)',
+  );
+
+  final hex = RegExp(r'^#([0-9A-Fa-f]{6})$').firstMatch(label);
+  if (hex != null) {
+    final rgb = (hex.group(1) ?? '').toUpperCase();
+    final fillArgb = 'FF$rgb';
+    report(fillArgb);
+    return {
+      'labelNodeId': decl.labelNodeId,
+      'label': label,
+      'fillHex': '#$rgb',
+      'fillArgb': fillArgb,
+      'reason': decl.reason,
+    };
+  }
+
+  final m = RegExp(
+    r'^([A-Za-z]+)\s*(\d+)(?:\s*,\s*(\d{1,3})\s*%)?$',
+  ).firstMatch(label);
+  if (m == null) {
+    fail('표 글자 «$label» 를 «원색이름+단계[, 퍼센트%]» 나 «#RRGGBB» 로 읽지 못한다');
+  }
+  final primitiveKey = '${(m.group(1) ?? '').toLowerCase()}${m.group(2)}';
+  final hits = <String>[];
+  Map? primitive;
+  for (final s in snapshotScreens.entries) {
+    final elements = (s.value as Map)['elements'] as Map;
+    if (elements.containsKey(primitiveKey)) {
+      hits.add('${s.key}.$primitiveKey');
+      primitive = elements[primitiveKey] as Map;
+    }
+  }
+  if (primitive == null || hits.length != 1) {
+    fail('원색 칸 «$primitiveKey» 가 이 slug 에 ${hits.length}개다 — 정확히 하나여야 한다');
+  }
+  final primitiveArgb = primitive['fillArgb'];
+  final primitiveHex = primitive['fillHex'];
+  if (primitiveArgb is! String ||
+      primitiveHex is! String ||
+      !primitiveArgb.startsWith('FF')) {
+    fail('원색 ${hits.single} 이 불투명 단색이 아니다($primitiveArgb)');
+  }
+  final pct = int.parse(m.group(3) ?? '100');
+  if (pct > 100) fail('퍼센트가 100 을 넘는다 — $pct%');
+  final alpha = (pct / 100 * 255)
+      .round()
+      .toRadixString(16)
+      .padLeft(2, '0')
+      .toUpperCase();
+  final fillArgb = '$alpha${primitiveArgb.substring(2)}';
+  report(fillArgb);
+  return {
+    'labelNodeId': decl.labelNodeId,
+    'label': label,
+    'primitive': hits.single,
+    'fillHex': primitiveHex,
+    'fillArgb': fillArgb,
+    'reason': decl.reason,
+  };
 }
 
 Map<String, dynamic> _extractNode(
@@ -445,6 +598,11 @@ Map<String, dynamic> _extractNode(
     out['characters'] = n['characters'];
     out['style'] = {
       'fontFamily': s['fontFamily'],
+      // ⚠️ **PostScript 이름을 같이 싣는다.** Figma 의 `fontWeight` 는 폰트 파일이 스스로
+      //   보고하는 `OS/2.usWeightClass` 라, 한 패밀리의 두 웨이트가 같은 값을 선언하면
+      //   Regular 와 Bold 가 **구분되지 않는다**(순천체 R·B 가 실제로 둘 다 400 이다).
+      //   그때 굵기를 되찾을 수 있는 유일한 사실이 PostScript 이름(`SuncheonR`/`SuncheonB`)이다.
+      'fontPostScriptName': s['fontPostScriptName'],
       'fontWeight': s['fontWeight'],
       'fontSize': (s['fontSize'] as num?)?.toDouble(),
       'lineHeightPx': (s['lineHeightPx'] as num?)?.toDouble(),
@@ -539,18 +697,22 @@ String _rgbToHex(Map<dynamic, dynamic> c) {
       '${b.toRadixString(16).padLeft(2, '0').toUpperCase()}';
 }
 
-String _generateDart(String slug, Map<String, dynamic> snapshot) {
+String _generateDart(
+  String slug,
+  Map<String, dynamic> snapshot,
+  ProjectPaths paths,
+) {
   final className = _toClassName(slug);
   final buf = StringBuffer();
   buf.writeln('// GENERATED FILE — DO NOT EDIT.');
-  buf.writeln('// Source: docs/figma-snapshots/$slug.json');
+  buf.writeln('// Source: ${paths.rel('${paths.snapshotDir}/$slug.json')}');
   buf.writeln('// fetchedAt: ${snapshot['fetchedAt']}');
   buf.writeln('// figmaFile: ${snapshot['figmaFile']}');
   buf.writeln(
-    '// Regenerate: cd .claude/skills/figma-sync/tool && dart run bin/figma_sync.dart --slug $slug',
+    '// Regenerate: cd <figma-sync 스킬>/tool && dart run bin/figma_sync.dart --slug $slug',
   );
   buf.writeln('//');
-  // renew 의 very_good_analysis 기준 — 생성 파일에서 의미 없는 스타일 린트만 끈다
+  // very_good_analysis 기준 — 생성 파일에서 의미 없는 스타일 린트만 끈다
   // (경계 린트 harness_lints 는 끄지 않음; ci.yml/local_ci 의 우회금지 grep 도
   // 6개 경계 룰명만 검사하므로 이 목록과 충돌 없음).
   buf.writeln(
@@ -607,15 +769,29 @@ String _generateDart(String slug, Map<String, dynamic> snapshot) {
         }
       }
       // 비-TEXT 노드의 fill (배경 색) — argb 는 Color(0x..) 로 바로 쓰는 용도.
-      if (elem['fillHex'] != null) {
+      // labelFill 이 있으면 견본 칠 대신 표 글자 값을 쓴다(config labelFills — `_readLabelFills`).
+      final labelFill = elem['labelFill'] as Map?;
+      if (labelFill != null) {
+        // «#RRGGBB» 글자는 가리킬 원색이 없어 `primitive` 가 없다(`_resolveLabelFill`).
+        final via = labelFill['primitive'] == null
+            ? ''
+            : ' = ${labelFill['primitive']}';
         buf.writeln(
-          "  static const String ${prefix}_fillHex = '${elem['fillHex']}';",
+          '  // ⚠️ 표 글자를 따른다(config labelFills): «${labelFill['label']}»'
+          '$via → 0x${labelFill['fillArgb']}.',
+        );
+        buf.writeln(
+          '  //    Figma 견본 칠은 ${elem['fillHex']} (0x${elem['fillArgb']}). '
+          '${labelFill['reason']}',
         );
       }
-      if (elem['fillArgb'] != null) {
-        buf.writeln(
-          '  static const int ${prefix}_fillArgb = 0x${elem['fillArgb']};',
-        );
+      final fillHex = labelFill?['fillHex'] ?? elem['fillHex'];
+      final fillArgb = labelFill?['fillArgb'] ?? elem['fillArgb'];
+      if (fillHex != null) {
+        buf.writeln("  static const String ${prefix}_fillHex = '$fillHex';");
+      }
+      if (fillArgb != null) {
+        buf.writeln('  static const int ${prefix}_fillArgb = 0x$fillArgb;');
       }
       // 그라디언트 fill — stops(색/위치) + begin/end 핸들(노드 비율 0~1 좌표).
       // stop 별 스칼라 상수(`_gradientColor{i}Argb`/`_gradientStop{i}`)를 함께
@@ -768,6 +944,11 @@ String _generateDart(String slug, Map<String, dynamic> snapshot) {
         if (style['fontFamily'] != null)
           buf.writeln(
             "  static const String ${prefix}_fontFamily = '${style['fontFamily']}';",
+          );
+        if (style['fontPostScriptName'] != null)
+          buf.writeln(
+            "  static const String ${prefix}_fontPostScriptName = "
+            "'${style['fontPostScriptName']}';",
           );
         if (style['fontWeight'] != null)
           buf.writeln(
