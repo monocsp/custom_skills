@@ -5,7 +5,12 @@
 
 - 개발·QA를 **어떤 방식으로** 하는지 → [`dev-and-qa-model.md`](dev-and-qa-model.md)
 - `dlp.py` 도구의 커맨드·불변식 상세 → [`dlp-tool-reference.md`](dlp-tool-reference.md)
-- 현재 상태 분석과 개선 후보 → [`findings-2026-07-30.md`](findings-2026-07-30.md)
+- 묶음 전체의 구현 도식(진행 방식 셋, 설정 해석, 검증 모델, 묶음 실행) → [`../../../docs/DEV-PIPELINE.md`](../../../docs/DEV-PIPELINE.md)
+- 7월 옛 판의 분석 기록 → [`findings-2026-07-30.md`](findings-2026-07-30.md)
+
+> 2026-11-29 판 기준으로 고쳤다. 수렴은 «무발견 2연속» 에서 «최근 라운드 HIGH 0» 으로, 정족수는
+> «3명 이상» 에서 «라운드마다 2~3명» 으로 바뀌었고, head 를 넘어 세는 반복 브레이크가 생겼다.
+> 표지 없이 도는 옛 리비전은 옛 규칙 그대로 읽힌다([`dlp-state-machine-design.md`](dlp-state-machine-design.md)).
 
 ## 목차
 
@@ -39,7 +44,7 @@ flowchart TD
         P2["feature-implement<br/>TDD RED→GREEN<br/>ui→cubit→repo→provider"]
     end
 
-    P2 --> G{"게이트 4종<br/>format·analyze<br/>custom_lint·test"}
+    P2 --> G{"게이트<br/>dlp gates 전부<br/>+ RED 증거"}
     G -->|RED| P2
     G -->|GREEN| P3
 
@@ -49,9 +54,9 @@ flowchart TD
         P5["feature-scenario-audit<br/>코드 정독 엣지 감사"]
     end
 
-    P3 -->|"clean_streak≥2"| P4
+    P3 -->|"최근 라운드 HIGH 0"| P4
     P3 -->|FAIL| P2
-    P4 -->|"지적 0"| P5
+    P4 -->|"HIGH 0"| P5
     P4 -->|"결함"| P2
     P5 --> GAP{"open_gaps + needs_sim"}
 
@@ -117,8 +122,9 @@ flowchart LR
 | `dlp.py` | 다음 액션 **계산**, 불변식 강제, 뷰 렌더 | 코드·문서 작성 |
 | 오케스트레이터 | 계산 결과대로 스킬 **호출**, 결과 **기록** | 단계 절차를 스스로 판단 |
 | Phase 스킬 | 그 단계의 실제 작업 | 자기 작업의 합격 판정 |
-| 격리 검증자 | 적대적 판정 (≥3 다수결) | 코드 수정 |
-| 사람 | P1 승인, BLOCK 해소, 에스컬레이션 대응 | 매 단계 개입 |
+| 격리 검증자 | 적대적 판정 (라운드마다 2~3명 다수결) | 코드 수정 |
+| 사람 | P1 승인·진행 경로 선택, BLOCK 해소, 에스컬레이션 대응 | 매 단계 개입 |
+| 단계 담당 | P1(`plan-lead`)·P2·P6(`build-lead`) 작업을 단계마다 새로 맡는다 | 진행판 기록, 검증자 띄우기 |
 
 > **재발명 금지 원칙** — 각 Phase가 "무엇을 어떻게" 하는지는 Phase 스킬이 소유한다.
 > 라우터는 그 절차를 자기 파일에 복붙하지 않는다.
@@ -138,10 +144,10 @@ flowchart LR
 | Phase | 스킬 | 산출 | 통과 조건 | 진행판을 스스로 갱신? |
 |---|---|---|---|---|
 | P1 | `feature-plan` | 이해도 문서, 승인 스펙, `<f>.rois.json`, QA 기준 | **사람 승인** → API·ROI 동결 | 예 (`approved` 기록은 P1 몫) |
-| P2 | `feature-implement` | `lib/feature/<f>/` 전 레이어 + 테스트 | 게이트 4종 GREEN + RED 증거 + 키노출 preflight | 예 |
-| P3 | `visual-verify` | Figma 대조 캡처·diff | **clean_streak ≥ 2** | ❌ **라우터가 대신 기록** |
-| P4 | `feature-runtime-qa` | `<f>.md §QA-P4` | 열린 지적 0 (격리 ≥3 다수결) | 예 |
-| P5 | `feature-scenario-audit` | `scenario-gaps.md` | 판정 완료 (수렴 2연속) | 예 |
+| P2 | `feature-implement` | `<feature_root>/<f>/` 전 레이어 + 테스트 | `dlp gates` 전부 GREEN + RED 증거 + 키노출 preflight (+ 수용조건 대조) | 예 |
+| P3 | `visual-verify` | Figma 대조 캡처·diff | **최근 라운드 HIGH 0** (1라운드부터) | ❌ **라우터가 대신 기록** |
+| P4 | `feature-runtime-qa` | `<f>.md §QA-P4` | 최근 라운드 HIGH 0 (정족수 다수결) | 예 |
+| P5 | `feature-scenario-audit` | `scenario-gaps.md` | 최근 라운드 HIGH 0 (2라운드 이상) | 예 |
 | P6 | `feature-gap-fix` | 수정 코드 + 회귀 테스트 | `open_gaps=0` **그리고** `needs_sim=0` | 예 |
 | P7 | `pr` | PR | 머지 | ❌ **라우터가 대신 기록** |
 
@@ -173,7 +179,7 @@ erDiagram
         int clean_streak
     }
     EVIDENCE {
-        string kind "gate|review|approval|merge|e2e"
+        string kind "gate review approval merge live_e2e regression lane ac_check 등"
         string ref
     }
     CYCLE {
@@ -192,7 +198,7 @@ flowchart TD
     B1 -.->|"❌ I-B 위반 · 뮤테이션 거부"| T2["트랙 B · active"]
     B1 --> T3["트랙 B · parked ✅"]
 
-    B2["브랜치 feature/emotion-*"] --> T4["트랙 C · active ✅"]
+    B2["브랜치 feat/chat"] --> T4["트랙 C · active ✅"]
 
     style T2 fill:#ffe0e0,stroke:#c00
     style T3 fill:#e0f0e0,stroke:#0a0
@@ -211,7 +217,7 @@ sequenceDiagram
     participant R as 라우터<br/>develop-looping-process
     participant D as dlp.py
     participant S as Phase 스킬
-    participant V as 격리 검증자 ×3
+    participant V as 격리 검증자 ×2~3
 
     H->>R: "다음 뭐 해야 해"
     R->>D: validate && selftest && render --check
@@ -228,7 +234,7 @@ sequenceDiagram
         R-->>H: 정지 사유 보고 (승인 대기·BLOCK·에스컬레이션…)
     else ACTION
         R->>S: Skill 툴로 호출
-        S->>V: Agent 툴로 ≥3 병렬 스폰
+        S->>V: Agent 툴로 정족수만큼 병렬 스폰
         V-->>S: 각자 독립 판정
         S->>S: 다수결 · 동수는 "결함" 기본값
         S-->>R: 결과
@@ -252,7 +258,7 @@ flowchart TD
     Q1 -->|없음| S1["STOP · 사람 승인 대기"]
     Q1 -->|있음| Q2{"⛔ BLOCK 있나"}
     Q2 -->|있음| S2["STOP · 명시 요청 이견"]
-    Q2 -->|없음| Q3{"round > 3"}
+    Q2 -->|없음| Q3{"반복 상한<br/>3라운드 HIGH<br/>loops.verify > 3"}
     Q3 -->|예| S3["STOP · 에스컬레이션<br/>스펙·하네스 문제 의심"]
     Q3 -->|아니오| Q4{"active 트랙 지정됐나"}
     Q4 -->|아님| S4["STOP · 활성화 결정 필요"]
@@ -290,7 +296,7 @@ stateDiagram-v2
     P2 --> P2: 게이트 RED (3회 → 에스컬레이션)
     P2 --> P3: GREEN
     P3 --> P2: 픽셀 불일치
-    P3 --> P4: clean_streak≥2
+    P3 --> P4: 최근 라운드 HIGH 0
     P4 --> P2: 결함 발견 → 고치고 6.1부터 재검
     P4 --> P5: 지적 0
     P5 --> P6: gaps>0 또는 needs_sim>0
@@ -319,17 +325,19 @@ stateDiagram-v2
 flowchart LR
     C1["승인<br/>logic & ui"] --> AND(("∧"))
     C2["P2 GREEN@head"] --> AND
-    C3["P3<br/>streak≥2 또는 skip"] --> AND
+    C3["P3<br/>수렴 또는 skip"] --> AND
     C4["P4 pass"] --> AND
-    C5["P5<br/>streak≥2"] --> AND
+    C5["P5<br/>수렴"] --> AND
     C6["counts<br/>0 / 0"] --> AND
     C7["P6 pass"] --> AND
     C8["미해소<br/>⛔BLOCK 없음"] --> AND
+    C9["정족수 리뷰<br/>같은 head"] --> AND
+    C10["마무리 정리<br/>기록·봉인<br/>(정책 리비전)"] --> AND
     AND --> DONE["트랙 done"]
 
     style AND fill:#eef5ff,stroke:#36c,stroke-width:2px
     style DONE fill:#e0f0e0,stroke:#0a0,stroke-width:2px
 ```
 
-여덟 개 **전부** 참이어야 완료다. `@head`는 "현재 커밋 기준"이라는 뜻으로,
+열 개 **전부** 참이어야 완료다. 짧은 경로(`set-lane short`, P1→P2→P7)는 승인·P2 GREEN@head·미해소 BLOCK 없음만 본다. `@head`는 "현재 커밋 기준"이라는 뜻으로,
 코드가 바뀌면 다시 찍어야 한다.

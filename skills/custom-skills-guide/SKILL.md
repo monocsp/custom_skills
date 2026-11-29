@@ -10,7 +10,7 @@ description: >
 
 # custom_skills 안내
 
-버전: v1.0.0
+버전: v1.1.0
 
 사용자가 개인용으로 만든 Claude Code 스킬·에이전트 모음. 레포가 원본이고
 `~/.claude/` 로 심볼릭 링크해서 쓴다.
@@ -30,13 +30,15 @@ description: >
 | `custom-skills-guide` | skill | 이 레포 자체에 대한 메타 질문 |
 | `git-commit-pr` | skill | 커밋 메시지 작성, 푸시, PR 생성 |
 | `humanize-korean` | skill | AI가 쓴 한글의 "AI 티" 탐지·윤문 |
-| 에이전트 12개 | agents | 전부 `humanize-korean` 파이프라인 소속 |
-| 개발 루프 11개 | skills | `develop-looping-process` 외 — **분석 중, 전역 설치 금지** |
-| 검증자 2개 | agents | `isolated-adversarial-verifier` · `runtime-qa-verifier` |
+| 에이전트 12개 | agents | `humanize-korean` 파이프라인 소속 |
+| 개발 루프 13개 + `_shared` | skills | `develop-lite`·`develop-looping-process`·`develop-batch` 와 단계·보조 스킬 — **전역 설치 금지, 프로젝트에만** |
+| 개발 루프 에이전트 8개 | agents | 단계 담당(`plan-lead`·`build-lead`·`develop-batch-worker`), 손일 셋, 검증자 둘 |
 
-**개발 루프 파이프라인은 아직 링크 대상이 아니다.** 특정 Flutter 프로젝트에 결합돼
-있어 전역 설치하면 무관한 작업에서 발동한다. 구조를 물으면
-`skills/develop-looping-process/references/loop-overview.md` 로 안내한다.
+**개발 루프 파이프라인은 전역에 링크하지 않는다.** 트리거가 넓어서 Flutter 와 무관한 작업에서도
+발동하기 때문이다. 쓰려는 프로젝트에 `bash scripts/install.sh --project <경로>` 로 붙인다(목록은
+`bundles/dev-loop.txt`). 프로젝트별 경로·게이트는 그 프로젝트의 `.dlp/config.json` 이 정한다.
+구조를 물으면 `docs/DEV-PIPELINE.md`(구현 도식)와
+`skills/develop-looping-process/references/loop-overview.md`(루프 개관)로 안내한다.
 
 `~/.claude` 에는 이 레포가 관리하지 않는 스킬도 함께 있다(`skill-creator`, `md-to-pdf`,
 `orca-cli` 등). 링크가 아니라 실체이거나 다른 저장소를 가리키는 항목이며,
@@ -57,7 +59,8 @@ custom_skills/
 │   └── scripts/           # 결정론적 처리는 코드로
 ├── agents/<name>.md       # 서브에이전트
 ├── commands/<name>.md     # 슬래시 커맨드
-└── scripts/install.sh     # 레포 → ~/.claude 링크
+├── bundles/<name>.txt     # --project 설치용 묶음 목록
+└── scripts/install.sh     # 레포 → ~/.claude 또는 프로젝트 .claude 링크
 ```
 
 ## 배치 규칙 (틀리면 로드가 안 된다)
