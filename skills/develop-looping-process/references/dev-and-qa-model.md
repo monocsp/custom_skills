@@ -3,13 +3,17 @@
 [`loop-overview.md`](loop-overview.md)가 "루프가 어떻게 도는가"라면, 이 문서는
 **한 단계 안에서 실제로 무슨 일이 벌어지는가**를 다룬다.
 
+> 2026-11-29 판 기준으로 고쳤다. 에러 타입·DS 컴포넌트 이름은 원본 앱의 접두어 대신 `AppError`,
+> «DS 토스트» 같은 역할 이름으로 적는다. 실제 이름은 프로젝트의 `ref.design_system`(컴포넌트 레지스트리)과
+> `ref.app_rules` 에서 찾는다. 경로는 `dlp paths` 의 `layout.*` 기본값이다.
+
 ## 목차
 
 1. [개발 — 계약을 먼저 얼리고 채운다](#1-개발--계약을-먼저-얼리고-채운다)
 2. [레이어 규칙](#2-레이어-규칙)
 3. [TDD — RED 증거가 없으면 미완](#3-tdd--red-증거가-없으면-미완)
 4. [key-first — QA 키를 계획 단계에서 정한다](#4-key-first--qa-키를-계획-단계에서-정한다)
-5. [게이트 4종](#5-게이트-4종)
+5. [게이트](#5-게이트)
 6. [QA — 4중 검증 구조](#6-qa--4중-검증-구조)
 7. [적대 검증 — 자기가 자기를 합격시키지 못한다](#7-적대-검증--자기가-자기를-합격시키지-못한다)
 8. [수렴과 에스컬레이션](#8-수렴과-에스컬레이션)
@@ -24,7 +28,7 @@
 ```mermaid
 flowchart TD
     F["Figma 실측<br/>extract_doc → tree.json"] --> R["위젯 ROI 분해<br/>qa_key·importance·figma_bbox"]
-    R --> S["개발계획서<br/>State·Cubit 공개 API<br/>연동 사슬·DoloErrorKind<br/>DS 컴포넌트 매핑"]
+    R --> S["개발계획서<br/>State·Cubit 공개 API<br/>연동 사슬·AppErrorKind<br/>DS 컴포넌트 매핑"]
     S --> Q["QA checklist<br/>+ QA 시나리오<br/>(Given-When-Then)"]
     Q --> A{"⛔ 사람 승인"}
     A -->|승인| FZ["동결<br/>State·Cubit API<br/>+ ROI 계약"]
@@ -53,7 +57,7 @@ flowchart TD
     CUBIT["cubit + state<br/>sealed Equatable union"]
     REPO["repository<br/>항상 ApiResult&lt;T&gt; 반환"]
     PROV["provider<br/>remote / local"]
-    API["ApiManager<br/>DioException → DoloError"]
+    API["ApiManager<br/>DioException → AppError"]
 
     UI -->|"state만 본다"| CUBIT
     CUBIT -->|"한 단계 아래만"| REPO
@@ -73,23 +77,23 @@ flowchart TD
 |---|---|
 | **한 단계 아래만** | `ui`는 cubit state만, cubit은 repository만. provider·apimanager 직접 호출 금지 |
 | **순수 Dart** | cubit·repository·provider·apimanager에 `package:flutter/…` import 금지 |
-| **에러 계약** | `DioException → DoloError` 변환은 **ApiManager에만**. repository는 `ApiResult<T>`로 래핑 |
+| **에러 계약** | `DioException → AppError` 변환은 **ApiManager에만**. repository는 `ApiResult<T>`로 래핑 |
 | **재진입 가드** | `if (state.isLoading) return;` — 실패 시 이전 데이터 보존 |
-| **DS-first** | `SnackBar→DoloToast`, `Switch→DoloToggle`, `AlertDialog→DoloAlertDialog` |
+| **DS-first** | `SnackBar`→DS 토스트, `Switch`→DS 토글, `AlertDialog`→DS 다이얼로그 (이름은 `ref.design_system`) |
 | **토큰만** | 색·타이포는 `context.appColors`/`context.typography`. raw 값 금지 |
-| **screenutil** | `ui/`에 raw px 금지. `.w/.h/.sp/.r` (Figma 375×812 기준) |
-| **계측 격리** | `firebase_analytics` import는 `lib/core/telemetry/` 안에서만 |
+| **screenutil** | `ui/`에 raw px 금지. `.w/.h/.sp/.r` (`device.design_width` 기준, 기본 375) |
+| **계측 격리** | `firebase_analytics` import는 `<core_root>/telemetry/` 안에서만 |
 
 ## 3. TDD — RED 증거가 없으면 미완
 
 ```mermaid
 flowchart LR
-    SC["scaffold<br/>new_feature.sh"] --> RED["1.4 수용조건을<br/>blocTest로 옮긴다"]
+    SC["scaffold<br/>tools.new_feature"] --> RED["1.4 수용조건을<br/>blocTest로 옮긴다"]
     RED --> RUN1["돌려서 빨간지 확인"]
     RUN1 --> EV["RED 증거 기록<br/>red_test_command / red_result"]
     EV --> IMPL["레이어 채우기"]
     IMPL --> GREEN["초록 확인"]
-    GREEN --> GATE["게이트 4종"]
+    GREEN --> GATE["게이트<br/>dlp gates"]
 
     style RED fill:#ffe0e0,stroke:#c00
     style EV fill:#fff4d0,stroke:#c90,stroke-width:2px
@@ -138,25 +142,33 @@ flowchart TD
 **키가 계약과 한 글자라도 다르면 P3 preflight FAIL.** 임의로 키를 발명하는 것이
 금지 대상이고, 반대로 leaf·장식에 키를 남발하는 것도 금지다(화면당 8~20개가 감각).
 
-## 5. 게이트 4종
+## 5. 게이트
+
+게이트 명령은 프로젝트가 정한다. `.dlp/config.json` 의 `gates` 목록을 순서대로 전부 통과해야 GREEN 이다.
+설정이 없으면 아래 세 개가 기본값이다. `custom_lint` 를 쓰는 프로젝트는 목록에 한 줄을 더한다.
 
 ```bash
-dart format . && flutter analyze && dart run custom_lint && flutter test
+python3 "$DLP" gates
+# dart format --set-exit-if-changed .
+# flutter analyze
+# flutter test
 ```
 
 ```mermaid
 flowchart LR
-    F["dart format"] --> A["flutter analyze"] --> C["dart run custom_lint"] --> T["flutter test"]
-    T --> G{"4개 전부 초록?"}
-    G -->|예| GR["gate = GREEN"]
+    G0["dlp gates"] --> G1["명령 1"] --> G2["명령 2"] --> GN["… 명령 N"]
+    GN --> G{"전부 초록?"}
+    G -->|예| GR["gate = GREEN@head"]
     G -->|아니오| RD["gate = RED<br/>→ P2 루프백"]
+    CI["ci.remote 있으면<br/>원격에서 같은 목록"] -.-> G0
 
     style GR fill:#e0f0e0,stroke:#0a0
     style RD fill:#ffe0e0,stroke:#c00
 ```
 
-`flutter analyze`와 `dart run custom_lint`는 **별개 단계**다. 하나만 돌리고 통과했다고
-보면 안 된다. `// ignore:`로 lint를 우회하는 것도 금지(사유 주석 단 정당한 port 예외만).
+`flutter analyze`와 `dart run custom_lint`를 함께 쓰는 프로젝트라면 둘은 **별개 단계**다. 하나만 돌리고
+통과했다고 보면 안 된다. `// ignore:`로 lint를 우회하는 것도 금지다(사유 주석 단 정당한 port 예외만).
+GREEN 은 커밋 sha 에 묶인다. 코드가 바뀌어 새 head 의 게이트를 적으면 P3~P6 통과가 무효가 된다.
 
 ## 6. QA — 4중 검증 구조
 
@@ -222,38 +234,36 @@ flowchart LR
 
 ## 7. 적대 검증 — 자기가 자기를 합격시키지 못한다
 
-세 스킬 모두 같은 블록쿼트를 머리에 달고 있다.
+단계 스킬은 모두 같은 정책 문장을 머리에 달고 있다.
 
-> 자기 작업을 자기가 "됐다" 판정 금지 — 검증은 격리 에이전트 2~3 + codex 다수결(자평 금지).
+> 자기 작업을 자기가 "됐다" 판정하지 않는다. 검증은 격리 검증자 다수결이다. 검증 정책 표지가 있는 새 리비전은
+> 라운드마다 2명, 표지가 없는 옛 리비전은 3명이다. 개발 루프에서는 Codex 를 부르지 않는다.
 
 ```mermaid
 sequenceDiagram
-    participant M as 메인 에이전트
-    participant V1 as 검증자 1
-    participant V2 as 검증자 2
-    participant V3 as 검증자 3
-    participant C as codex (보너스)
+    participant M as 본 세션
+    participant V1 as 검증자 1 (Opus)
+    participant V2 as 검증자 2 (Sonnet)
+    participant V3 as 검증자 3 (옛 리비전만)
 
     Note over M: 한 메시지에 병렬 스폰
     M->>V1: 같은 판정 기준 · 독립 컨텍스트
     M->>V2: 같은 판정 기준 · 독립 컨텍스트
-    M->>V3: 같은 판정 기준 · 독립 컨텍스트
-    M->>C: 4번째 표 (정족수에 안 셈)
+    M-->>V3: 같은 판정 기준 · 독립 컨텍스트
 
     Note over V1,V3: 서로의 결과를 보지 못한다
     V1-->>M: JSON 판정
     V2-->>M: JSON 판정
     V3-->>M: JSON 판정
-    C-->>M: (있으면) 판정
 
-    Note over M: 항목별 다수결<br/>동수·불확실 = 결함
+    Note over M: 항목별 다수결<br/>동수·불확실 = 결함<br/>HIGH 만 이번 라운드에 고친다
 ```
 
 검증자는 두 종류이고 권한이 다르다.
 
 | | `isolated-adversarial-verifier` | `runtime-qa-verifier` |
 |---|---|---|
-| 쓰는 곳 | P5 · P6 | P4 |
+| 쓰는 곳 | P1 계획 검증 · P3 · P5 · P6 · PR | P4 · P5 기기 레인 |
 | 권한 | **읽기 전용** (Read/Grep) | sim/MCP 구동, **Edit/Write 차단** |
 | 근거 | 파일:라인 필수 | 조작 → 관찰 → 판정 |
 
@@ -262,34 +272,49 @@ sequenceDiagram
 task 프롬프트로 넘긴다. 그래야 같은 검증자를 여러 Phase가 재사용할 수 있다.
 
 **축을 나눠 주지 않는다.** P4의 세 축(레이어·DS·계측)은 검증자 각자가 **전부** 본다.
-축을 한 명씩 나눠 주면 항목별 검증자가 1명이 되어 "≥3 다수결"이 성립하지 않는다.
+축을 한 명씩 나눠 주면 항목별 검증자가 1명이 되어 다수결이 성립하지 않는다.
 
 **한 명만 짚은 항목은 버리지 않는다** — 재확인 대상이고, 경험상 진짜 결함인 경우가 많다.
 
 ## 8. 수렴과 에스컬레이션
 
-```mermaid
-flowchart LR
-    R1["라운드 1<br/>발견 5"] --> R2["라운드 2<br/>발견 2"]
-    R2 --> R3["라운드 3<br/>발견 0 ①"]
-    R3 --> R4["라운드 4<br/>발견 0 ②"]
-    R4 --> CV["✅ 수렴<br/>clean_streak = 2"]
+라운드는 «HIGH 가 남았나» 만 본다. MED·LOW 는 라운드 도중에 고치지 않고, P3~P5 를 다 마친 뒤
+마무리 정리에서 한 번에 다룬다.
 
-    R3 -.->|"여기서 멈추면"| BAD["❌ 단발 수렴<br/>꼬리를 놓친다"]
+```mermaid
+flowchart TD
+    R1["라운드 1"] --> Q1{"HIGH 0?"}
+    Q1 -->|"예 + 1라운드 종료 표지"| CV["✅ 수렴"]
+    Q1 -->|"예, 표지 없음"| R2["라운드 2"]
+    Q1 -->|아니오| F1["HIGH 고치고"] --> R2
+    R2 --> Q2{"HIGH 0?"}
+    Q2 -->|예| CV
+    Q2 -->|아니오| F2["HIGH 고치고"] --> R3["라운드 3"]
+    R3 --> Q3{"HIGH 0?"}
+    Q3 -->|예| CV
+    Q3 -->|아니오| AN["STOP · 원인 분석 에이전트 1명<br/>정책 충돌이면 사람에게 질문"]
+    AN --> R4["라운드 4"]
+    R4 --> Q4{"HIGH 0?"}
+    Q4 -->|예| CV
+    Q4 -->|아니오| UR["STOP · 사용자 보고<br/>5라운드는 도구가 거부"]
+    CV --> TR["마무리 정리<br/>마지막 라운드 MED·LOW 를<br/>영향·난이도·시간으로 채점"]
 
     style CV fill:#e0f0e0,stroke:#0a0,stroke-width:2px
-    style BAD fill:#ffe0e0,stroke:#c00
+    style AN fill:#ffe0e0,stroke:#c00
+    style UR fill:#ffe0e0,stroke:#c00
 ```
 
 | 규칙 | 값 | 이유 |
 |---|---|---|
-| 정족수 | 독립 검증자 **≥3** 다수결 | 2명이면 동수가 자주 난다 |
+| 정족수 | 새 리비전 라운드마다 **2명**(Opus·Sonnet 한 명 이상씩), 옛 리비전 **3명**. `set-review-min` 으로 2~3 지정 | 동수는 결함으로 읽으므로 2명이면 한 명만 짚어도 결함이 된다 |
 | 동수·불확실 | **"결함" 기본값** | 놓치는 쪽보다 과검출이 안전 |
-| 수렴 | 새 발견 없는 라운드 **2연속** | 1회는 우연일 수 있다 |
-| 에스컬레이션 | 같은 루프 **3회** 초과 | 코드가 아니라 스펙·하네스 문제 신호 |
+| 수렴 | **최근 라운드 HIGH 0**. 1라운드 종료 표지가 있는 새 리비전은 1라운드부터, 표지가 없으면 2라운드 이상. 옛 리비전은 P3 1라운드·P5 2라운드 이상 | 같은 화면 코드에서 P3 을 두 번 돌려 같은 판정을 받던 낭비를 없앴다 |
+| 마무리 정리 | 영향·난이도·시간 H/M/L 합이 3~4 면 고치고, 5 이상이면 보고 | 싸게 고칠 수 있는 MED·LOW 만 이번에 닫는다 |
+| 에스컬레이션 | 3라운드 HIGH 는 원인 분석 STOP, 4라운드 HIGH 는 사용자 보고 | 같은 것을 세 번 고쳤는데 안 닫힌다면 대개 진단이 틀렸다 |
+| 반복 브레이크 | head 가 바뀌어도 지우지 않는 `loops.verify` 가 사람 확인 뒤 3회를 넘으면 STOP | 새 head 게이트가 라운드 수를 지워 브레이크가 안 걸리던 구멍을 막았다 |
 
 에스컬레이션이 뜨면 "더 열심히 고치기"가 아니라 **자동 반복을 멈추고 사람에게 올린다.**
-같은 것을 세 번 고쳤는데 안 닫힌다면 대개 진단이 틀렸다는 뜻이다.
+표지 없이 도는 옛 리비전은 «무발견 2연속» 과 «round > 3 STOP» 의 옛 규칙으로 읽힌다.
 
 ## 9. 메타 루프 — 같은 결함을 두 번 만나지 않기
 
@@ -304,7 +329,7 @@ flowchart TD
     D["결함 발견"] --> Q{"하네스가<br/>막을 수 있었나?"}
     Q -->|"못 막음"| N["none — 코드만 수정"]
     Q -->|"lint로 가능"| L["custom_lint 규칙 추가"]
-    Q -->|"템플릿으로 가능"| T["new_feature.sh 템플릿 보강"]
+    Q -->|"템플릿으로 가능"| T["tools.new_feature 템플릿 보강"]
     Q -->|"게이트로 가능"| G["게이트 단계 추가"]
     Q -->|"스킬로 가능"| S["Phase 스킬 절차 보강"]
 
