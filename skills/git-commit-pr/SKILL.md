@@ -77,6 +77,12 @@ git branch --show-current
 
 ## 4. PR
 
+> 레포에 자체 PR 규칙(`AGENTS.md`·`CLAUDE.md`·레포 안의 pr 스킬·PR 도구)이 있으면 그것이 이 절과
+> `references/pr-description.md` 보다 먼저다. 예를 들어 어떤 레포는 PR 을 `--draft` 로 열고, 게이트가
+> 초록인 sha 에서만 전용 도구로 ready 와 머지를 하며, 머지는 merge 커밋만 쓴다(직접 `gh pr ready·merge`
+> 는 훅이 막는다). 개발 루프 묶음을 쓰는 프로젝트는 `pr` 스킬과 `.dlp/config.json` 의 `pr.*`·`tools.pr_ready`
+> 가 그 규칙을 담는다.
+
 ```bash
 gh pr create --title "..." --body "..."
 ```
