@@ -1230,7 +1230,8 @@ def configure(tree=None, kv=None):
     """프로젝트 경로를 모듈 상수(LEDGER_FILES·RESULT_DIR·INPUT_DIR·TEST_ROOT·BROAD_ROOTS)에 옮긴다. kv 를 주면 그 값(시험)."""
     global LEDGER_FILES, RESULT_DIR, INPUT_DIR, TEST_ROOT, BROAD_ROOTS, CONFIG
     if kv is None:
-        kv = read_paths(tree) if tree else None
+        # DEV_BATCH_PATHS 는 트리 없이도 읽는다 — git 트리 밖(시험 임시 폴더 등)에서 부르면 설정이 통째로 빠졌다.
+        kv = read_paths(tree) if (tree or os.environ.get("DEV_BATCH_PATHS")) else None
         if kv is None:
             if tree:
                 eprint(f"⚠️ [round] 프로젝트 경로를 dlp.py paths 로 읽지 못했다({dlp_py(tree)}) — 기본값으로 간다")
