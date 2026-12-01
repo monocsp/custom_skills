@@ -1,0 +1,37 @@
+[
+  {
+    "case_id": "260906-mypage-typo",
+    "files": ["lib/feature/mypage/ui/mypage_page.dart"],
+    "oracle": "test",
+    "oracle_why": "문구는 위젯 테스트로 본다",
+    "confidence": "high",
+    "depends_on": ["260910-mypage-row-height"]
+  },
+  {
+    "case_id": "260907-mailbox-z-order",
+    "files": ["lib/feature/mailbox/ui/mailbox_page.dart"],
+    "oracle": "device",
+    "oracle_why": "z-order 는 렌더 결과라 위젯 트리 단언으로 못 본다",
+    "confidence": "high"
+  },
+  {
+    "case_id": "260908-notice-html-overflow",
+    "files": ["lib/feature/notice/ui/notice_detail_page.dart"],
+    "oracle": "test",
+    "oracle_why": "HtmlWidget 폭은 위젯 테스트로 잰다",
+    "confidence": "low"
+  },
+  {
+    "case_id": "260909-unknown-crash",
+    "oracle": "device",
+    "oracle_why": "스택트레이스가 없어 어디인지 못 좁혔다",
+    "confidence": "low"
+  },
+  {
+    "case_id": "260910-mypage-row-height",
+    "files": ["lib/feature/mypage/ui/widget/setting_row.dart"],
+    "oracle": "test",
+    "oracle_why": "행 높이는 위젯 테스트로 잰다",
+    "confidence": "high"
+  }
+]

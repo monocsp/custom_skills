@@ -1,0 +1,24 @@
+{
+  "_fixture": "합성 — orca 1.4.215 의 worker-start 도움말(«Failed or outcome_unknown exits 1 and JSON includes stage/failedStage, setup, effects, residualResources, and recovery commands»)을 따라 만든 실패 응답. 실제 실패 응답을 받으면 이 파일을 그것으로 갈아 끼운다.",
+  "id": "c0ffee00-0000-4000-8000-000000000001",
+  "ok": false,
+  "error": {
+    "code": "worker_start_failed",
+    "message": "agent terminal did not accept the dispatch input"
+  },
+  "result": {
+    "runId": "run_08e62ae65f27",
+    "taskId": "task_00000000aaaa",
+    "dispatchId": "ctx_00000000aaaa",
+    "state": "failed",
+    "stage": "dispatch_input",
+    "failedStage": "dispatch_input",
+    "residualResources": [
+      {"kind": "terminal", "role": "agent", "action": "created", "id": "term_00000000-0000-4000-8000-00000000aaaa", "surface": "visible"}
+    ],
+    "recovery": ["orca orchestration worker-show --dispatch ctx_00000000aaaa --json"]
+  },
+  "_meta": {
+    "runtimeId": "8341239c-2516-4a31-b2a8-f9fef60ec69d"
+  }
+}

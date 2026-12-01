@@ -1,0 +1,45 @@
+{
+  "id": "3741f557-5e44-4de6-baff-eab74640de07",
+  "ok": true,
+  "result": {
+    "runId": "run_08e62ae65f27",
+    "taskId": "task_b942c23f558a",
+    "dispatchId": "ctx_e58c2428c147",
+    "state": "ready",
+    "stage": "input_accepted",
+    "turnStart": "observed",
+    "setup": {
+      "requested": "not_applicable",
+      "effective": "not_applicable",
+      "source": "existing_worktree",
+      "hookFound": false,
+      "startupPolicy": "start-immediately",
+      "state": "not_applicable"
+    },
+    "launch": {
+      "requested": {"agent": "claude", "model": "claude-opus-5-5", "effort": "xhigh"},
+      "effective": {"agent": "claude", "model": "claude-opus-5-5", "effort": "xhigh"}
+    },
+    "mode": {
+      "mode": "terminal",
+      "preferred": "terminal",
+      "reason": "user_default",
+      "detail": "Started a terminal agent worker, the default for new agent tabs in your settings."
+    },
+    "timeoutMs": 60000,
+    "effects": [
+      {"kind": "worktree", "action": "reused", "id": "repo-id::/repo/my-app-qa-demo"},
+      {"kind": "setup", "action": "not_applicable", "state": "not_applicable"},
+      {"kind": "terminal", "role": "agent", "action": "created", "id": "term_c6a5b076-083a-4c9f-9f5f-96e19aa88f67", "surface": "visible"},
+      {"kind": "dispatch_input", "role": "agent", "id": "term_c6a5b076-083a-4c9f-9f5f-96e19aa88f67", "state": "accepted"}
+    ],
+    "residualResources": [],
+    "mutation": {
+      "requestId": "eff00abc-083c-4823-9fc7-fcf25450aa0b",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "8341239c-2516-4a31-b2a8-f9fef60ec69d"
+  }
+}

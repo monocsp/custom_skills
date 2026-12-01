@@ -1,0 +1,9 @@
+━━━ [remote_ci] Mac mini 큐에 넣는다 — 프리셋 gate · 브랜치 __BRANCH__ @ __SHA8__ · 요청자 selftest@fixture · scope=full
+submitted job #__JOB__ (gate · __BRANCH__ @__SRV_SHA7__) · http://127.0.0.1:8787/#/jobs/__JOB__
+#__JOB__ running · preparing workspace · elapsed 0s · eta 07:19
+#__JOB__ running · step 1/1+ pub get · elapsed 12s · eta 07:19
+#__JOB__ running · step 2/2+ analyze · elapsed 1m 40s · eta 07:19
+#__JOB__ succeeded · ALL GREEN
+
+━━━ [remote_ci] ✅ 게이트 통과 (Mac mini · __BRANCH__ @ __SHA8__ · scope=full)
+    잡: http://127.0.0.1:8787/#/jobs/__JOB__

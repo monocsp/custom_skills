@@ -1,0 +1,31 @@
+{
+  "_fixture": "Orca 1.4.224 번들 소스(app.asar 의 oKr → OB → sKr → readTerminal(t3o) — 살아 있는 워커에 세션이 없을 때 --source auto 가 넘어가는 터미널 출력)를 따라 만든 한 쪽. 실제 응답을 받은 것은 아니다. 커서 없이 읽으면 화면 버퍼의 «최근» 줄(--limit 줄, 최대 2000)을 주고, terminal.limited=true 는 그 앞부분이 빠졌다는 뜻이다. terminal.nextCursor 는 버퍼의 끝 위치(앞으로 생길 출력)를 가리키므로 따라가도 앞부분은 안 나온다. 대체 출력이라 fallbackReason 이 붙고 sourceExact·contentComplete 는 false, clipping 에 terminal_fallback 이 든다. 줄 내용·핸들·커서는 가짜다.",
+  "id": "7b1e9a40-1111-4222-8333-444455550021",
+  "ok": true,
+  "result": {
+    "dispatchId": "ctx_e58c2428c147",
+    "source": "terminal",
+    "sourceIdentity": "terminal:fake-0002",
+    "terminal": {
+      "handle": "term_c6a5b076-083a-4c9f-9f5f-96e19aa88f67",
+      "status": "running",
+      "tail": ["(가짜) 워커 화면의 마지막 줄들"],
+      "truncated": false,
+      "limited": true,
+      "oldestCursor": "0",
+      "nextCursor": "120",
+      "latestCursor": "120",
+      "returnedLineCount": 1
+    },
+    "cursor": "owr1_fakeTermLive1",
+    "status": {"worker": "ready", "terminal": "running", "liveness": "live"},
+    "fallbackReason": "session_not_reported",
+    "sourceExact": false,
+    "contentComplete": false,
+    "clipping": ["terminal_fallback"],
+    "warnings": []
+  },
+  "_meta": {
+    "runtimeId": "1d49c1e3-2609-4318-8ab8-e372ee0d0166"
+  }
+}

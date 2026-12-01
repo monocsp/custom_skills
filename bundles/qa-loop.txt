@@ -1,0 +1,34 @@
+# install.sh --project <경로> --bundle qa-loop 가 그 프로젝트의 .claude/ 에 링크할 QA 결함 루프 묶음.
+# 한 줄에 하나, 저장소 루트 기준 경로. # 은 주석. 프로젝트에는 .claude/skills/<이름> 으로 평평하게 놓인다.
+#
+# 이 묶음은 dev-loop 묶음 위에 얹는다. QA 스킬이 isolated-adversarial-verifier·runtime-qa-verifier·
+# regression-test-author 에이전트와 _shared/, visual-verify·figma-sync·pr 같은 개발 루프 스킬을 상대경로와
+# 이름으로 부르기 때문이다. 먼저 --bundle dev-loop 로 링크한 뒤 이 묶음을 링크한다.
+#
+# ⚠️ 2026-12-01 현재 이 묶음은 원본 앱 레포에서 개인 정보와 제품 식별자만 지우고 그대로 옮긴 판이다.
+# 게이트(rcm·remote_ci.sh·local_ci.sh), 원장 위치(docs/renew-guide/qa-cases/), 문서 경로가 원본 레포 구조를
+# 전제하므로 다른 프로젝트에서는 그대로 돌지 않는다. 일반화 작업 목록: flutter-dart/docs/QA-GENERALIZE.md
+
+# 진입점 — 여러 건 / 한 건
+flutter-dart/skills/qa-batch
+flutter-dart/skills/qa-defect-loop
+
+# 케이스 한 건의 단계(B1~B6)
+flutter-dart/skills/qa-defect-triage
+flutter-dart/skills/qa-defect-repro
+flutter-dart/skills/qa-defect-diagnose
+flutter-dart/skills/qa-defect-fix
+flutter-dart/skills/qa-defect-verify
+flutter-dart/skills/qa-defect-report
+
+# 기기·시뮬레이터 보조
+flutter-dart/skills/sim-scenario-batch
+flutter-dart/skills/sim-biometric
+flutter-dart/skills/sim-video-record
+flutter-dart/skills/device-capture
+flutter-dart/skills/worktree-teardown
+
+# 에이전트
+flutter-dart/agents/qa-batch-fixer.md
+flutter-dart/agents/qa-prescan.md
+flutter-dart/agents/qa-scenario-author.md

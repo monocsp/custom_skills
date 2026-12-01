@@ -1,0 +1,2869 @@
+{
+ "_doc": [
+  "qa-batch 스킬 문서(라우터 SKILL.md 와 references/*.md)의 규칙 앵커 매니페스트다. scripts/verify_skill_rules.py 가 이것과 문서를 대조한다.",
+  "규칙마다 anchor(그 규칙만 갖는 문장 조각)와 home(그 조각이 있어야 하는 문서)을 적는다. 문서를 옮기면 home 도 같이 고친다.",
+  "anchor 는 대조 전에 줄머리 인용 표시(>)·강조(**)·백틱을 지우고 공백을 한 칸으로 접는다. 그래서 여기에는 강조와 백틱 없이 적는다.",
+  "also 는 같은 규칙의 다른 조각이다. 약속으로만 지키는 규칙은 라우터의 한 줄과 reference 의 본문을 둘 다 잠근다.",
+  "enforced_by 가 «약속» 이면 코드가 막지 않는다는 뜻이다. 그런 규칙은 라우터에도 한 줄을 남긴다.",
+  "id 의 영문자는 묶음이다(K 불변식 · W 라우터 공통 · P preflight · I 접수 · A 선스캔 · B 묶음 · O Orca · D 진단·결정 · T 수정 · G 게이트 · S 기기 무대 · V 격리 검증 · M 머지 · E 증거 · R 보고서·정리 · H 손일 · X 사람으로 돌아가는 길 · N 상수). 경위 표지(incidents.md 의 G36 등)와는 다른 이름 공간이다. 경위 표지는 incident 칸에 적는다.",
+  "constants 는 qa_case.py 상수와 문서 문장 속 숫자의 대조다. in 이 skill 이면 라우터와 references(경위 문서 제외), 경로면 그 문서다. 패턴마다 문장을 하나 이상 찾아야 하고, 찾은 숫자는 전부 상수와 같아야 한다. kind=flag 는 상수가 참일 때만 그 문장이 있어야 한다."
+ ],
+ "schema_version": 1,
+ "router": "SKILL.md",
+ "references_dir": "references",
+ "history": [
+  "references/incidents.md"
+ ],
+ "rules": [
+  {
+   "id": "K1",
+   "rule": "원장은 오케스트레이터만 쓴다",
+   "anchor": "원장에 쓰는 것은 오케스트레이터 하나다",
+   "home": "router",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "원장은 오케스트레이터만 쓴다 | cases.json 은",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "K2",
+   "rule": "게이트 제출은 오케스트레이터만 한다",
+   "anchor": "게이트를 부르는 것도 오케스트레이터 하나다",
+   "home": "router",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "게이트는 에이전트가 못 부른다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "K3",
+   "rule": "남의 워크트리·시뮬레이터를 건드리지 않고 내가 만든 것만 지운다",
+   "anchor": "남의 워크트리·남의 시뮬레이터를 건드리지 않는다. 내가 만든 것만 지운다",
+   "home": "router",
+   "enforced_by": "장부 검사(worktree_registry.py · verify_stage.sh destroy)",
+   "incident": [
+    "run E",
+    "S0918-registry"
+   ],
+   "also": [
+    {
+     "anchor": "남의 워크트리는 건드리지 않는다 | 같은 형제 경로",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "K4",
+   "rule": "사용자가 콕 집은 현상·기대값을 혼자 정상으로 닫지 않고 ⛔BLOCK 으로 올린다",
+   "anchor": "사용자가 콕 집어 말한 현상·기대값을 혼자 \"정상이다\" 로 닫지 않는다",
+   "home": "router",
+   "enforced_by": "약속"
+  },
+  {
+   "id": "K5",
+   "rule": "경로를 받는 원장 명령은 묶음 워크트리의 스크립트로 부르고 원장은 --file 로 오케스트레이터 것을 준다",
+   "anchor": "경로를 받는 원장 명령은 전부 그렇다",
+   "home": "references/execution-contract.md",
+   "enforced_by": "source_digest 대조(qa_case.py set-phase B5·B6 pass)",
+   "also": [
+    {
+     "anchor": "스크립트는 워크트리 것, 원장은 --file 로 오케스트레이터 것",
+     "home": "references/execution-contract.md"
+    },
+    {
+     "anchor": "3·4·B5·6 의 원장 쓰기는 전부 그 묶음 워크트리의 스크립트로",
+     "home": "references/execution-contract.md"
+    },
+    {
+     "anchor": "그 묶음 워크트리의 스크립트로 부른다. 원장은 --file 로 오케스트레이터 것을 준다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "K5b",
+   "rule": "--file 은 전역 옵션이라 서브커맨드 앞에 온다",
+   "anchor": "--file 은 전역 옵션이라 서브커맨드 앞에 온다",
+   "home": "references/execution-contract.md",
+   "enforced_by": "qa_case.py argparse",
+   "also": [
+    {
+     "anchor": "--file 은 서브커맨드 앞에 둔다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "K5c",
+   "rule": "같은 축을 자리마다 손으로 판정하지 않고 묶음마다 qcw 를 한 번 정한다",
+   "anchor": "같은 축을 자리마다 손으로 판정하지 마라 — 하나는 반드시 갈린다",
+   "home": "references/execution-contract.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "묶음마다 워크트리 경로를 한 번 정해 두고 그 값으로 qcw 를 부른다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "K6",
+   "rule": "워크트리는 4.5 통과 전까지(실제로는 6 까지) 지우지 않는다",
+   "anchor": "워크트리는 4.5 통과 전까지 안 지운다",
+   "home": "router",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "워크트리는 6 이 끝날 때까지 살려 둔다",
+     "home": "references/execution-contract.md"
+    }
+   ]
+  },
+  {
+   "id": "K6b",
+   "rule": "워크트리는 레포의 형제 경로에 둔다",
+   "anchor": "워크트리는 레포의 형제 경로에",
+   "home": "router",
+   "enforced_by": "setup_worktree.sh"
+  },
+  {
+   "id": "K7",
+   "rule": "슬롯·동시성은 rcm 이 정한다",
+   "anchor": "슬롯·동시성은 rcm 소관",
+   "home": "router",
+   "enforced_by": "rcm 프리셋(concurrency_group)"
+  },
+  {
+   "id": "K8",
+   "rule": "gitignore 된 비밀·설정을 워크트리에 같이 복사한다",
+   "anchor": "gitignore 된 것을 같이 복사한다",
+   "home": "router",
+   "enforced_by": "setup_worktree.sh"
+  },
+  {
+   "id": "K9",
+   "rule": "set-gate GREEN 은 수정이 든 워크트리의 스크립트로 부른다",
+   "anchor": "set-gate GREEN 은 수정이 든 워크트리에서",
+   "home": "router",
+   "enforced_by": "source_digest(ROOT 가 스크립트 위치)"
+  },
+  {
+   "id": "W01",
+   "rule": "이 스킬은 라우터다. 케이스 절차는 qa-defect-* 가 갖는다",
+   "anchor": "절차를 여기 복붙하지 않는다",
+   "home": "router",
+   "enforced_by": "약속"
+  },
+  {
+   "id": "W02",
+   "rule": "케이스 단계 이름 B1~B6 을 바꾸지 않는다",
+   "anchor": "케이스 하나씩의 단계는 그대로 B1~B6 이고(그 이름을 바꾸지 않는다)",
+   "home": "router",
+   "enforced_by": "qa_case.py PHASES"
+  },
+  {
+   "id": "W03",
+   "rule": "경위를 읽기 전에 규칙을 바꾸거나 지우지 않는다",
+   "anchor": "규칙을 바꾸거나 지우기 전에 먼저 읽는다",
+   "home": "router",
+   "enforced_by": "약속"
+  },
+  {
+   "id": "W04",
+   "rule": "B5 를 빼면 케이스가 닫히지 않는다",
+   "anchor": "B5 를 빼면 케이스가 영영 안 닫힌다",
+   "home": "router",
+   "enforced_by": "qa_case.py _closure_errs · I-3 · I-6"
+  },
+  {
+   "id": "W05",
+   "rule": "4.5 를 건너뛰지 않는다",
+   "anchor": "4.5 를 «검증» 으로 착각해 건너뛰면 5·6 을 다 해 놓고 close 에서 막힌다",
+   "home": "router",
+   "enforced_by": "qa_case.py close"
+  },
+  {
+   "id": "W06",
+   "rule": "건수 경계: 한 건이면 qa-defect-loop, 여러 건이면 이 스킬",
+   "anchor": "경계는 건수다 — 한 건이면 defect 루프, 여러 건을 묶어 돌리면 이 스킬",
+   "home": "router",
+   "enforced_by": "약속(정책 문구)"
+  },
+  {
+   "id": "W07",
+   "rule": "신고 N건으로 들어와도 이 스킬이 입구다(0-pre)",
+   "anchor": "신고 N건으로 들어와도 이 스킬이 맞다",
+   "home": "router",
+   "enforced_by": "약속(정책 문구)"
+  },
+  {
+   "id": "W08",
+   "rule": "묶음을 다 닫고 재발 방지를 묻는다(메타 루프)",
+   "anchor": "이 N건이 애초에 안 나게 할 수 있었나?",
+   "home": "router",
+   "enforced_by": "약속"
+  },
+  {
+   "id": "P1",
+   "rule": "셸 변수에 명령을 담지 않는다(zsh)",
+   "anchor": "이 하네스의 셸은 zsh 다",
+   "home": "references/execution-contract.md",
+   "enforced_by": "env.sh 셸 함수",
+   "incident": [
+    "S0918-zsh"
+   ]
+  },
+  {
+   "id": "P2",
+   "rule": "기기는 부팅 수가 아니라 사람이 정한 UDID 로 센다",
+   "anchor": "기기는 「부팅됐나」가 아니라 「내 것인가」로 센다",
+   "home": "references/execution-contract.md",
+   "enforced_by": "env.sh qa_batch_env_check",
+   "incident": [
+    "S0918-udid"
+   ]
+  },
+  {
+   "id": "P2b",
+   "rule": "기기가 없으면 멈춘다. ⛔EXTERNAL 로 올리고 계속 가지 않는다",
+   "anchor": "EXTERNAL 로 올리고 계속 가는 것은 답이 아니다",
+   "home": "references/execution-contract.md",
+   "enforced_by": "env.sh qa_batch_env_check(UDID 빈 값 rc=1)",
+   "incident": [
+    "run F"
+   ],
+   "also": [
+    {
+     "anchor": "이 preflight 가 유일하게 이른 문이다",
+     "home": "references/execution-contract.md"
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "rule": "preflight 의 자기검증 호출을 지우지 않는다",
+   "anchor": "preflight.sh 의 검사 줄을 지우지 마라",
+   "home": "references/execution-contract.md",
+   "enforced_by": "preflight.sh --selftest [P1] 순서·[P6] 진입점 커버리지(게이트가 돌린다) · local_ci.sh",
+   "incident": [
+    "S0918-selftest"
+   ],
+   "also": [
+    {
+     "anchor": "qabsh preflight.sh # 11개 검사를 원래 순서로",
+     "home": "references/execution-contract.md"
+    },
+    {
+     "anchor": "preflight.sh 자기검증의 [P1]·[P6] 이 잠근다",
+     "home": "references/execution-contract.md"
+    }
+   ]
+  },
+  {
+   "id": "P4",
+   "rule": "대상은 batch-candidates 로 고르고 손으로 고르지 않는다",
+   "anchor": "대상은 손으로 고르지 말고 이 문을 지나게 한다",
+   "home": "references/execution-contract.md",
+   "enforced_by": "qa_case.py batch-candidates",
+   "incident": [
+    "S0918-candidates"
+   ]
+  },
+  {
+   "id": "P4b",
+   "rule": "batch-candidates 0건은 신고 회차면 0-pre 로 간다",
+   "anchor": "batch-candidates 가 0건을 내면 「할 일이 없다」가 아닐 수 있다",
+   "home": "references/execution-contract.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "그 0건은 할 일이 없다는 뜻이 아니므로 0-pre 로 간다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "P4c",
+   "rule": "조건을 손으로 훑으면 이미 고친 케이스가 통과한다",
+   "anchor": "조건을 손으로 훑으면 「이미 고친 케이스」가 그대로 통과한다",
+   "home": "references/execution-contract.md",
+   "enforced_by": "qa_case.py batch-candidates"
+  },
+  {
+   "id": "P4d",
+   "rule": "키가 있는지가 아니라 내용이 있는지로 센다",
+   "anchor": "키가 있는지가 아니라 내용이 있는지로 센다",
+   "home": "references/execution-contract.md",
+   "enforced_by": "qa_case.py batch-candidates",
+   "incident": [
+    "S0917-count"
+   ]
+  },
+  {
+   "id": "P5",
+   "rule": "route STOP 케이스는 묶음에 넣지 않고 사유를 사람에게 보인다",
+   "anchor": "STOP 케이스는 다음 중 하나로 처리한다",
+   "home": "references/failure-recovery.md",
+   "enforced_by": "qa_case.py route · batch-candidates",
+   "also": [
+    {
+     "anchor": "라우터가 혼자 뚫고 가지 않는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "P5b",
+   "rule": "에스컬레이션은 B5 라운드만 센다",
+   "anchor": "에스컬레이션이 세는 것은 B5 라운드뿐이다",
+   "home": "references/failure-recovery.md",
+   "enforced_by": "qa_case.py escalation_rounds"
+  },
+  {
+   "id": "P5c",
+   "rule": "route 는 --case 로 케이스를 준다",
+   "anchor": "위치인자가 아니라 --case 다",
+   "home": "references/failure-recovery.md",
+   "enforced_by": "qa_case.py argparse"
+  },
+  {
+   "id": "P6",
+   "rule": "회차 시작 시각을 started_at 에 남긴다",
+   "anchor": "preflight 전에 qab run_manifest.py init",
+   "home": "references/execution-contract.md",
+   "enforced_by": "약속(부르는 것) · 시각·세션 id 는 run_manifest.py init 이 적는다 · run_metrics.py 가 그 매니페스트로 잰다",
+   "also": [
+    {
+     "anchor": "회차를 시작할 때 run_manifest.py init 으로 매니페스트를 연다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "P7",
+   "rule": "위험한 환경변수와 이 회차가 소유한 기기를 같이 본다",
+   "anchor": "위험한 환경변수와 이 회차가 소유한 기기를 같이 본다",
+   "home": "references/execution-contract.md",
+   "enforced_by": "env.sh qa_batch_env_check(preflight.sh 10번 검사)",
+   "also": [
+    {
+     "anchor": "QA_BATCH_ROLES · QA_CASE_LOCK_DIR · QA_CASE_TEST_CRASH · QA_CASE_SEAL_BASE",
+     "home": "references/execution-contract.md"
+    }
+   ]
+  },
+  {
+   "id": "I1",
+   "rule": "신고 접수는 intake.py 로 하고 손으로 옮기지 않는다",
+   "anchor": "손으로 옮기지 마라 — intake.py 가 옮긴다",
+   "home": "references/intake.md",
+   "enforced_by": "intake.py",
+   "incident": [
+    "G1"
+   ],
+   "also": [
+    {
+     "anchor": "부분 실패는 정상 경로다",
+     "home": "references/intake.md"
+    }
+   ]
+  },
+  {
+   "id": "I2",
+   "rule": "종류(defect·change·asset)별 요구를 따른다",
+   "anchor": "모든 신고가 결함인 것은 아니다",
+   "home": "references/intake.md",
+   "enforced_by": "qa_case.py kind",
+   "incident": [
+    "G2"
+   ],
+   "also": [
+    {
+     "anchor": "--kind 를 빼면 defect 다",
+     "home": "references/intake.md"
+    },
+    {
+     "anchor": "대조군이 면제되지는 않는다",
+     "home": "references/intake.md"
+    }
+   ]
+  },
+  {
+   "id": "I3",
+   "rule": "접수 때 --branch 를 주지 않는다",
+   "anchor": "--branch 를 주지 마라",
+   "home": "references/intake.md",
+   "enforced_by": "qa_case.py 이름 검사",
+   "incident": [
+    "G8"
+   ],
+   "also": [
+    {
+     "anchor": "브랜치 자리표시자를 원장에 넣지 않는다",
+     "home": "references/intake.md"
+    },
+    {
+     "anchor": "이 완화는 조이는 쪽으로만 흐른다",
+     "home": "references/intake.md"
+    }
+   ]
+  },
+  {
+   "id": "I4",
+   "rule": "빌드 define 이 다르면 다른 빌드다",
+   "anchor": "빌드 define 이 갈리면 그건 한 빌드가 아니다",
+   "home": "references/intake.md",
+   "enforced_by": "intake.py --plan",
+   "incident": [
+    "G28"
+   ]
+  },
+  {
+   "id": "I5",
+   "rule": "서버 탓 판정은 기기 재현 대신 프로브로 닫는다",
+   "anchor": "서버 탓 판정은 기기 재현 대신 프로브다",
+   "home": "references/intake.md",
+   "enforced_by": "qa_case.py set-resolution · I-10",
+   "incident": [
+    "G43"
+   ]
+  },
+  {
+   "id": "I6",
+   "rule": "set-sim 을 빠뜨리면 B2 pass 가 I-1 로 막힌다",
+   "anchor": "set-sim 을 빠뜨리면 set-phase B2 pass 가 I-1 로 막힌다",
+   "home": "references/intake.md",
+   "enforced_by": "qa_case.py I-1"
+  },
+  {
+   "id": "I7",
+   "rule": "접수 표를 먼저 사람과 맞춘다",
+   "anchor": "접수 표를 먼저 사람과 맞춘다",
+   "home": "references/intake.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "0-pre 접수 표와 0b 배치 계획은 사람이 승인하기 전에",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "I8",
+   "rule": "접수 기기 순회는 한 빌드로 하고 케이스마다 빌드를 굽지 않는다",
+   "anchor": "케이스마다 빌드를 새로 굽지 않는다",
+   "home": "references/intake.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "케이스마다 빌드를 새로 굽지 않는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "A1",
+   "rule": "선스캔은 subagent_type: qa-prescan 으로만 띄운다",
+   "anchor": "subagent_type 을 빠뜨리면 general-purpose 가 뜨고",
+   "home": "references/batching.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "0a 선스캔은 subagent_type: qa-prescan 으로만 띄운다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "rule": "files: [] 와 files 없음은 다른 뜻이다",
+   "anchor": "files: [] 와 「files 가 없다」는 다른 뜻이다",
+   "home": "references/batching.md",
+   "enforced_by": "plan_batches.py",
+   "also": [
+    {
+     "anchor": "files 키가 없다 / \"files\": null | 「답을 못 냈다」",
+     "home": "references/batching.md"
+    }
+   ]
+  },
+  {
+   "id": "B1",
+   "rule": "계획은 plan_batches.py 가 낸 것만 쓰고 사람 승인 전에 1단계로 가지 않는다",
+   "anchor": "순서가 계약이다 — 승인 없이 1단계로 넘어가지 않는다",
+   "home": "references/batching.md",
+   "enforced_by": "약속 + plan_batches.py",
+   "also": [
+    {
+     "anchor": "다시 돌린다(계획 JSON 을 손으로 고치지 마라)",
+     "home": "references/batching.md"
+    },
+    {
+     "anchor": "어느 쪽이든 계획 JSON 을 손으로 고치지 마라",
+     "home": "references/batching.md"
+    },
+    {
+     "anchor": "0-pre 접수 표와 0b 배치 계획은 사람이 승인하기 전에 다음 단계로 넘기지 않는다",
+     "home": "router"
+    },
+    {
+     "anchor": "계획 JSON 은 손으로 고치지 않는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "rule": "테스트 경로 예산은 ci_guard classify 로 직접 센다",
+   "anchor": "plan_batches.py 가 계산해 주지 않는다",
+   "home": "references/batching.md",
+   "enforced_by": "약속",
+   "incident": [
+    "run C"
+   ],
+   "also": [
+    {
+     "anchor": "묶음 크기 — 테스트 경로 예산을 넘기지 마라",
+     "home": "references/batching.md"
+    },
+    {
+     "anchor": "ci_guard.py classify 로 직접 세서 0b 표 비고에 적는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "rule": "묶음 사이의 순서를 계획 파일 밖에 두지 않는다",
+   "anchor": "묶음 사이의 순서를 계획 파일 밖에 두지 않는다",
+   "home": "references/batching.md",
+   "enforced_by": "plan_batches.py --isolate",
+   "incident": [
+    "G34"
+   ]
+  },
+  {
+   "id": "B4",
+   "rule": "base 는 자르기 직전에 당긴다",
+   "anchor": "base 는 자르기 직전에 당긴다",
+   "home": "references/batching.md",
+   "enforced_by": "setup_worktree.sh fetch",
+   "incident": [
+    "G13"
+   ]
+  },
+  {
+   "id": "B5",
+   "rule": "needs_review 판정에는 bool 을 쓴다",
+   "anchor": "판정에는 bool 을 써라 — 빈 배열은 truthy 라",
+   "home": "references/batching.md",
+   "enforced_by": "plan_batches.py"
+  },
+  {
+   "id": "B6",
+   "rule": "unbatched 케이스는 사유와 함께 표 아래에 남긴다",
+   "anchor": "unbatched[] — 계획에 못 들어간 케이스와 why",
+   "home": "references/batching.md",
+   "enforced_by": "plan_batches.py"
+  },
+  {
+   "id": "B7",
+   "rule": "브랜치 이름은 plan_batches.py 가 낸 것을 그대로 쓴다(소문자 kebab)",
+   "anchor": "브랜치 이름의 대소문자 — plan_batches.py 가 낸 것을 그대로 쓴다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "plan_batches.py · setup_worktree.sh suffix_of",
+   "incident": [
+    "S0918-case"
+   ]
+  },
+  {
+   "id": "B8",
+   "rule": "워크트리는 setup_worktree.sh 로 세우고 set-branch 를 박는다",
+   "anchor": "WT=$(qabsh setup_worktree.sh <브랜치> --base origin/dev)",
+   "home": "references/batching.md",
+   "enforced_by": "setup_worktree.sh"
+  },
+  {
+   "id": "B9",
+   "rule": "base sha 줄을 0b 표 비고에 옮긴다",
+   "anchor": "그 줄을 §00 배치 계획 표의 비고에 그대로 옮겨라",
+   "home": "references/batching.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "setup_worktree.sh 가 찍은 base sha 줄도 그 비고에 옮긴다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "B10",
+   "rule": "파일이 겹치면 한 묶음이다(연결 성분)",
+   "anchor": "1. 기본 — 파일이 겹치면 한 묶음",
+   "home": "references/batching.md",
+   "enforced_by": "plan_batches.py"
+  },
+  {
+   "id": "B11",
+   "rule": "스크립트가 낸 묶음을 가르지 않는다",
+   "anchor": "스크립트가 낸 묶음을 가르는 것은 금지",
+   "home": "references/batching.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "스크립트가 낸 묶음은 가르지 않는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "B12",
+   "rule": "한 케이스는 정확히 한 묶음",
+   "anchor": "6. 한 케이스는 정확히 한 묶음",
+   "home": "references/batching.md",
+   "enforced_by": "plan_batches.py"
+  },
+  {
+   "id": "O1",
+   "rule": "1·3단계 묶음 담당은 인프로세스 Agent 가 아니라 Orca worker 로 띄운다",
+   "anchor": "인프로세스 Agent 가 아니라 Orca worker 로 띄운다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "incident": [
+    "S0919-orca"
+   ],
+   "also": [
+    {
+     "anchor": "1·3단계 묶음 담당은 인프로세스 Agent 가 아니라 Orca worker 로 띄운다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "O1b",
+   "rule": "워크트리는 setup_worktree.sh 가 만들고 Orca 의 new-top-level 을 쓰지 않는다",
+   "anchor": "워크트리는 여전히 setup_worktree.sh 가 만든다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "워크트리는 setup_worktree.sh 로만 만들고 Orca 의 --worktree new-top-level 을 쓰지 않는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "O2",
+   "rule": "Orca 명령은 orca_batch.py 로만 친다",
+   "anchor": "Run 만들기·워커 띄우기·기다리기·ack·회수(collect)·정리(release)·정산(settle)은 qab orca_batch.py 로만 한다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py(id 접두 검사)",
+   "incident": [
+    "G36",
+    "G37",
+    "G40",
+    "S1001-inbox"
+   ]
+  },
+  {
+   "id": "O3",
+   "rule": "spec 은 Write 툴로 파일에 쓴다",
+   "anchor": "spec 은 손으로 쓰지 않는다. 묶음마다 pack 과 spec 을 context_pack.py 가 파일로 만든다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "context_pack.py(pack·spec 을 파일로 쓴다 · orca_batch.py spec 검사를 먼저 탄다) · 손으로 쓰지 않는 것은 약속",
+   "incident": [
+    "G37"
+   ],
+   "also": [
+    {
+     "anchor": "1·3단계 spec 은 손으로 쓰지 않는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "O3b",
+   "rule": "run id 를 적어 둔다",
+   "anchor": "stdout 의 run id 를 적어 둬라",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "run-create 가 낸 run id 를 적어 두고 run_manifest.py run-id 로 매니페스트에 붙인다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "O3c",
+   "rule": "묶음을 다 띄운 직후 떠 있는 워커 수를 확인한다",
+   "anchor": "worker-count --run <run_…> --expect <묶음 수>",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py worker-count"
+  },
+  {
+   "id": "O3d",
+   "rule": "spec 머리의 워크트리 줄은 절대경로로 필수다",
+   "anchor": "워크트리 : <절대경로>",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py spec_problems"
+  },
+  {
+   "id": "O4",
+   "rule": "worker_done 은 check 하나로 판단하지 않는다",
+   "anchor": "끝났는지는 check 하나로 판단하지 마라",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py wait(HEAD·worker-list)",
+   "incident": [
+    "G40"
+   ]
+  },
+  {
+   "id": "O4b",
+   "rule": "release 전에 보고문을 회수한다",
+   "anchor": "release 는 collect 뒤에만 된다. 스크립트가 강제한다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py release(collect 기록이 없거나 워커가 끝나기 전이었거나 transcript 를 끝까지 못 읽은 collect 면 not_collected)",
+   "incident": [
+    "S0923-harvest"
+   ],
+   "also": [
+    {
+     "anchor": "release 는 collect 뒤에만 된다(스크립트가 막는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "O4c",
+   "rule": "check --wait 를 손으로 루프에 넣지 않는다",
+   "anchor": "check --wait 를 손으로 루프에 넣지 마라",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py wait",
+   "incident": [
+    "G36"
+   ]
+  },
+  {
+   "id": "O4d",
+   "rule": "orca terminal read --handle 은 없는 플래그다",
+   "anchor": "orca terminal read --handle … 은 없는 플래그다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca CLI(없는 플래그는 오류로 끝난다)",
+   "incident": [
+    "G41"
+   ]
+  },
+  {
+   "id": "O5",
+   "rule": "--role diagnose|fix(또는 --model 과 --effort)를 생략하지 않는다",
+   "anchor": "워커는 --role diagnose|fix 로 띄운다. 모델·effort 정본은 roles.json 이다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py worker-start(--role 이나 --model·--effort 필수 · roles.json 과 다른 값은 --experiment · 영수증의 실제 모델·effort 대조) · verify_roles.py",
+   "also": [
+    {
+     "anchor": "워커는 --role diagnose|fix 로 띄운다(",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "O5b",
+   "rule": "정의 frontmatter 와 Orca 플래그는 서로를 덮지 않는다",
+   "anchor": "두 자리가 서로를 안 덮는다는 걸 알아 둬라",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "설명(지키는 규칙은 O5 — 영수증 대조)"
+  },
+  {
+   "id": "O5c",
+   "rule": "--effort 는 --model 없이 못 쓴다",
+   "anchor": "--effort 는 --model 없이 못 쓴다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca CLI"
+  },
+  {
+   "id": "O5d",
+   "rule": "인프로세스 서브에이전트의 effort 결정 순서",
+   "anchor": "인프로세스 서브에이전트의 effort 는 이렇게 정해진다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "설명(실측 기록)"
+  },
+  {
+   "id": "O6",
+   "rule": "회차를 닫기 전에 reclaimable 0 건으로 정산한다",
+   "anchor": "정산을 빠뜨리지 마라",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속(부르는 것) · orca_batch.py settle 이 판정(남은 것이 있거나 대상이 0건이면 1)",
+   "also": [
+    {
+     "anchor": "회차를 닫기 전에는 settle 이 0 으로 끝나야 한다",
+     "home": "router"
+    },
+    {
+     "anchor": "qab orca_batch.py settle --run <run_…> # 0 이어야 닫는다",
+     "home": "references/worker-lifecycle.md"
+    }
+   ]
+  },
+  {
+   "id": "O6b",
+   "rule": "빈 결과·타임아웃은 체크포인트다",
+   "anchor": "빈 결과·타임아웃은 실패가 아니라 체크포인트다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py wait(rc 3)",
+   "also": [
+    {
+     "anchor": "실패가 아니라 체크포인트이므로 같은 명령을 다시 부른다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "O6c",
+   "rule": "토큰은 Orca 가 안 알려 준다 — Claude Code 기록으로 잰다",
+   "anchor": "토큰은 Orca 가 안 알려준다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "usage_report.py"
+  },
+  {
+   "id": "O7",
+   "rule": "1단계 뒤 wt_clean 으로 코드 변경이 없는지 확인한다",
+   "anchor": "subagent_type 의 도구 제한이 여기엔 안 걸린다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "env.sh wt_clean → orca_batch.py audit check --stage diagnose(HEAD=base·케이스 폴더만·원장 그대로) · 부르는 것은 약속",
+   "incident": [
+    "H1",
+    "M11"
+   ],
+   "also": [
+    {
+     "anchor": "wt_clean \"<그 묶음 워크트리 절대경로>\"",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "1단계 뒤에는 wt_clean 을",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "O7b",
+   "rule": "git -C \"$WT\" 를 손으로 치지 않는다",
+   "anchor": "git -C \"$WT\" status --porcelain 을 손으로 치지 마라",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "env.sh wt()",
+   "incident": [
+    "H1"
+   ]
+  },
+  {
+   "id": "O7c",
+   "rule": "1단계에 생긴 변경은 3단계 산출로 인정하지 않는다",
+   "anchor": "그 변경을 3단계 산출로 인정하지 마라",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "wt_clean 이 위반(1)으로 끝나면 그 묶음은 1단계를 다시 한다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "D1",
+   "rule": "진단 카드의 «결정» 행이 곧 2단계 ⛔ 다",
+   "anchor": "「결정」 행이 곧 2단계의 ⛔ 다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "진단 카드의 «결정» 행이 곧 2단계 ⛔ 다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "D1b",
+   "rule": "진단 카드 때문에 1단계가 기기를 쓴다",
+   "anchor": "이 카드 때문에 1단계가 기기를 쓴다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "설명(규칙은 단계 표의 «기기 직렬» 과 D1c 의 배분)"
+  },
+  {
+   "id": "D1c",
+   "rule": "기기는 오케스트레이터가 한 번에 한 묶음에만 배분한다",
+   "anchor": "기기는 에이전트가 못 잡는다 — 오케스트레이터가 배분한다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "읽기(코드 정독·원인 추적)는 병렬, 기기(빌드·설치·캡처)는 직렬",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "기기는 오케스트레이터가 한 번에 한 묶음에만 배분한다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "rule": "B3 pass 에는 cause·plan·annotated 셋이 든다",
+   "anchor": "annotated 를 빠뜨리지 마라",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "qa_case.py I-8"
+  },
+  {
+   "id": "D2b",
+   "rule": "진단 원장 명령은 그 묶음 워크트리의 스크립트로 부른다",
+   "anchor": "이 명령들은 «그 묶음 워크트리의» 스크립트로 부른다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "qa_case.py 경로 실재 검사"
+  },
+  {
+   "id": "D3",
+   "rule": "⛔ 는 한 번에 모아 올린다",
+   "anchor": "⛔ 를 한 번에 모아 올린다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "페이지를 낸 것은 해소가 아니고",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "⛔ 는 한 번에 모아 결정 페이지 하나로 올린다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "D3b",
+   "rule": "ask 로 끝낸 답도 원장에 남긴다",
+   "anchor": "ask 로 끝낸 답도 add-block + resolve-block 으로 적어라",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "ask·reply 로 끝낸 답도 원장에 남긴다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "D3c",
+   "rule": "⛔ 를 세우기 전에 Decision preflight 를 돌리고 태깅한다",
+   "anchor": "⛔ 를 세우기 전에 AGENTS.md 의 Decision preflight 를 돌린다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "Decision preflight 를 돌려 EXTERNAL·POLICY·RESOLVED 로 태깅한다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "D3d",
+   "rule": "답은 원문 그대로 resolve-block 한다",
+   "anchor": "resolve-block <case> BLK1 --answer \"<사용자 답변 원문>\"",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "qa_case.py resolve-block",
+   "also": [
+    {
+     "anchor": "답은 원문 그대로 resolve-block 한다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "D3e",
+   "rule": "⛔ 가 남은 묶음만 멈춘다",
+   "anchor": "⛔ 이 남은 묶음만 멈춘다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "⛔ 가 남은 묶음만 멈추고 나머지는 계속 간다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "T1",
+   "rule": "시나리오 저자는 수정 워커보다 먼저, 진단 회수 직후에 띄운다",
+   "anchor": "시나리오 저자는 수정 워커보다 먼저 띄운다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "incident": [
+    "G16",
+    "S1125-ask"
+   ],
+   "also": [
+    {
+     "anchor": "시나리오는 수정 diff 를 보기 «전»에 쓴다",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "수정 워커보다 먼저, 진단(1단계) 회수 직후에 케이스마다 띄운다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "T1b",
+   "rule": "시나리오 저자에게 수정이 든 워크트리를 읽히지 않는다",
+   "anchor": "수정이 든 워크트리는 금지다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "scenario_input.py build(수정 이전 base 사본·진단 카드 해시 대조) · qa_case.py set-scenarios --input(표지 케이스) · 경로를 주지 않는 것은 약속",
+   "also": [
+    {
+     "anchor": "저자에게 수정이 든 워크트리를 읽히지 않는다",
+     "home": "router"
+    },
+    {
+     "anchor": "가 만든 입력 폴더 하나다. 수정 워커를 띄우기 전에 만든다",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "저자에게는 그보다 먼저 scenario_input.py build 가 만든 입력 폴더를 준다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "T1c",
+   "rule": "사람 결정이 기본값과 반대면 저자에게 알린다",
+   "anchor": "사람 결정이 워커 기본값과 반대로 났으면",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "사람 결정이 워커 기본값과 반대로 났으면 그 사실을 저자에게 적어 준다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "T2",
+   "rule": "저자는 쓰기 도구가 없어 라우터가 시나리오를 저장한다",
+   "anchor": "라우터가 그 텍스트를 docs/renew-guide/qa-cases/<case>/scenarios.md 로 저장",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "agent 정의(tools)",
+   "incident": [
+    "G39"
+   ]
+  },
+  {
+   "id": "T3",
+   "rule": "3단계 전후 바깥 스냅샷을 대조한다",
+   "anchor": "3단계는 1단계와 달리 «고치는 게 정상» 이라 wt_clean 을 쓸 수 없다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "env.sh outside_snapshot·outside_unchanged → orca_batch.py audit(안쪽·바깥 대조) · 부르는 것은 약속",
+   "incident": [
+    "M10"
+   ],
+   "also": [
+    {
+     "anchor": "outside_snapshot \"<그 묶음 워크트리 절대경로>\"",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "「지금 남의 워크트리가 더러운가」로 보면 안 된다",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "3단계 전후에는 outside_snapshot 과 outside_unchanged 를 오케스트레이터가 직접 부른다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "T4",
+   "rule": "커밋은 워커가, push·게이트는 오케스트레이터가 한다",
+   "anchor": "에이전트는 커밋까지 한다. 푸시와 게이트 제출은 오케스트레이터",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "커밋은 워커가 한다. push 와 게이트 제출은 오케스트레이터가 한다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "T5",
+   "rule": "이 기계에서는 파일 하나짜리 테스트만 돌린다",
+   "anchor": "이 기계에서 도는 것은 파일 하나짜리 flutter test <파일> 뿐이다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "ci_guard 훅"
+  },
+  {
+   "id": "T6",
+   "rule": "B4 pass 의 전제 다섯 가운데 셋을 3단계 끝에 채운다",
+   "anchor": "set-phase B4 pass 는 다섯을 요구한다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "qa_case.py I-2",
+   "also": [
+    {
+     "anchor": "4단계 초록 직후 set-phase <case> B4 pass 를 찍어",
+     "home": "references/worker-lifecycle.md"
+    }
+   ]
+  },
+  {
+   "id": "G1",
+   "rule": "게이트는 gate_batch.py run 으로만 내고 cd \"$WT\" 를 치지 않는다",
+   "anchor": "게이트는 qab gate_batch.py run 으로만 낸다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "gate_batch.py run(경로 검증)",
+   "incident": [
+    "H2",
+    "run C",
+    "S0920-jobs"
+   ],
+   "also": [
+    {
+     "anchor": "cd \"$WT\" 를 손으로 치지 마라",
+     "home": "references/gate-and-verification.md"
+    }
+   ]
+  },
+  {
+   "id": "G1b",
+   "rule": "큐 화면으로 내 잡을 알아보지 않는다",
+   "anchor": "큐 화면(rcm jobs)으로 「내 잡」을 알아보지 마라",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "gate_batch.py last-job",
+   "incident": [
+    "S0920-jobs"
+   ]
+  },
+  {
+   "id": "G2",
+   "rule": "게이트 로그의 FAIL: 을 지우지 않는다",
+   "anchor": "본문의 FAIL: 을 손으로 지우지 마라",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py gate_log_verdict",
+   "incident": [
+    "G42"
+   ],
+   "also": [
+    {
+     "anchor": "gate_batch.py run 의 스트림 로그에는 이 줄이 없다",
+     "home": "references/gate-and-verification.md"
+    }
+   ]
+  },
+  {
+   "id": "G2b",
+   "rule": "로그 파일 없이 게이트를 돌리지 않는다",
+   "anchor": "로그 파일 없이 게이트를 돌리지 마라",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py set-gate --log 실재 검사"
+  },
+  {
+   "id": "G2c",
+   "rule": "--no-wait 로 냈으면 rcm wait 를 백그라운드로 건다",
+   "anchor": "그 자리에서 rcm wait --job <N> 을 백그라운드로 걸고",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "게이트를 --no-wait 로 냈으면 그 자리에서 rcm wait --job <N> 을 백그라운드로 건다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "G3",
+   "rule": "원장에 박히는 로그 경로는 케이스별 사본이다",
+   "anchor": "원장에 박히는 로그 경로는 --log 가 아니다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py set-gate(사본)",
+   "incident": [
+    "G22"
+   ]
+  },
+  {
+   "id": "G3b",
+   "rule": "게이트를 내기 전에 원장 스크립트 판을 맞춘다",
+   "anchor": "게이트를 내기 전에 원장 스크립트 판을 맞춘다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "gate_batch.py run(qa_case.py 대조)",
+   "incident": [
+    "G13"
+   ],
+   "also": [
+    {
+     "anchor": "경고만 찍고 게이트를 이어 붙이지 마라",
+     "home": "references/gate-and-verification.md"
+    }
+   ]
+  },
+  {
+   "id": "G4",
+   "rule": "스토어 탭 자기검증 flake 는 같은 sha 로 한 번만 재제출한다",
+   "anchor": "빨간 게이트는 flake 다 — 같은 sha 로 한 번 재제출한다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "약속(코드 강제 없음)",
+   "incident": [
+    "G45"
+   ],
+   "also": [
+    {
+     "anchor": "같은 sha 로 한 번만 다시 낸다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "G5",
+   "rule": "인프라 실패를 게이트 빨강으로 찍지 않는다",
+   "anchor": "인프라 실패는 게이트 빨강이 아니다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "gate_batch.py 분류(서버 결과 JSON) + qa_case.py I-2(RED 순서) · 원장을 건드리지 않는 것은 약속",
+   "also": [
+    {
+     "anchor": "빨강을 원장에 찍는 순서",
+     "home": "references/gate-and-verification.md"
+    },
+    {
+     "anchor": "요약 줄의 status 를 먼저 본다",
+     "home": "references/gate-and-verification.md"
+    },
+    {
+     "anchor": "infra·submit_error·cancelled·timeout 은 원장을 건드리지 않고 같은 sha 로 다시 낸다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "G6",
+   "rule": "빨강이면 그 묶음만 3 으로 되돌린다",
+   "anchor": "red 면 그 묶음만 3 으로 되돌리고",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "빨간 게이트는 그 묶음만 3 으로 되돌린다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "S1",
+   "rule": "4.5 무대의 --base 는 0b 와 같게 준다",
+   "anchor": "--base 를 0b 와 같은 값으로 주라",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "약속",
+   "incident": [
+    "run C"
+   ],
+   "also": [
+    {
+     "anchor": "--base <0b 와 같은 base>",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "S1b",
+   "rule": "검증 중 시뮬은 하나만 켠다",
+   "anchor": "시뮬은 하나만.",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "약속",
+   "incident": [
+    "S0917-load"
+   ],
+   "also": [
+    {
+     "anchor": "기기 검증 중에는 시뮬레이터를 하나만 켜 둔다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "S1c",
+   "rule": "무대 합치기 충돌은 묶기가 틀린 것이다",
+   "anchor": "합치다 충돌이 나면 그건 묶기가 틀린 것이다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "verify_stage.sh create(멈춤)"
+  },
+  {
+   "id": "S1d",
+   "rule": "무대는 dev 머지·게이트·push 를 하지 않는다",
+   "anchor": "dev 로 머지하지도, 게이트를 받지도, 원격에 push 하지도 않는다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "verify_stage.sh"
+  },
+  {
+   "id": "S1e",
+   "rule": "4.5 의 «전» 은 1단계 진단 카드 캡처를 재활용한다",
+   "anchor": "「전」은 1단계 진단 카드에서 이미 찍혔으니 재활용한다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "1단계 진단 카드 것을 다시 쓰고",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "S1f",
+   "rule": "렌더 경로를 건드린 케이스는 rebuildTally 를 비교한다",
+   "anchor": "다시 그려진 수(rebuilt)를 비교해 기록한다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "수정 전후 rebuildTally 를 비교해 기록한다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "S1g",
+   "rule": "무대는 다 쓰면 destroy 로 지운다",
+   "anchor": "verify_stage.sh destroy --name <이름>",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "verify_stage.sh destroy"
+  },
+  {
+   "id": "V1",
+   "rule": "B5 검증자는 라운드마다 ≥2 명을 직렬로 띄우고 자평하지 않는다",
+   "anchor": "검증자 ≥2 · 자평 금지",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py I-3(새 케이스는 B5 라운드마다, 옛 케이스는 마지막 라운드의 서로 다른 검증자 수) · 자평 금지와 앞 결과를 보여주지 않는 것은 약속",
+   "also": [
+    {
+     "anchor": "앞 검증자의 결과를 다음 검증자에게 보여주지 마라",
+     "home": "references/gate-and-verification.md"
+    },
+    {
+     "anchor": "고친 쪽은 자기 작업을 판정하지 않는다(자평 금지)",
+     "home": "router"
+    },
+    {
+     "anchor": "앞 검증자의 결과를 다음 검증자에게 보여주지 않는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "V1b",
+   "rule": "검증자 전후로 기기 상태 스냅샷을 찍게 한다",
+   "anchor": "기기 상태 스냅샷을 전/후로 찍게 한다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "B5 검증자는 시작 전과 끝에 기기의 content_size·appearance 를 읽어 적는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "V1c",
+   "rule": "한 라운드에 그 빌드에 든 케이스 전부를 돈다",
+   "anchor": "한 라운드에 그 빌드에 든 케이스 전부를 돈다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "한 빌드로 그 빌드에 든 케이스 전부를 돈다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "V1d",
+   "rule": "수렴은 HIGH 기준이고 심각도 정본은 isolated-adversarial-verifier 다",
+   "anchor": "수렴은 HIGH 기준",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py I-3",
+   "also": [
+    {
+     "anchor": "심각도와 고치는 범위의 정본",
+     "home": "references/gate-and-verification.md"
+    }
+   ]
+  },
+  {
+   "id": "V1e",
+   "rule": "MEDIUM·LOW 는 원장에 남고 보고서가 싣는다",
+   "anchor": "원장에 남고 6 의 보고서가 그대로 싣는다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py I-11 · R13"
+  },
+  {
+   "id": "V1f",
+   "rule": "B5 HIGH 가 나오면 그 묶음만 3 으로",
+   "anchor": "HIGH 가 나오면 그 묶음만 3 으로 되돌린다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py apply_verify_round"
+  },
+  {
+   "id": "V2",
+   "rule": "MEDIUM·LOW 개수는 --defer 와 1:1 로 적는다",
+   "anchor": "개수만 적으면 안 된다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py I-11(마지막 라운드) · 표지 케이스는 set-verify 가 입력 때 거부",
+   "also": [
+    {
+     "anchor": "표지 케이스는 set-verify 가 적는 그 자리에서 거부한다",
+     "home": "references/gate-and-verification.md"
+    }
+   ]
+  },
+  {
+   "id": "V2b",
+   "rule": "다음 라운드에 개수를 0 으로 적어 빠져나가지 않는다",
+   "anchor": "다음 라운드에 개수를 0 으로 적어 빠져나가지 마라",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py set-verify(표지 케이스 — 넘어온 지적 대조 · resolve-finding) · 옛 케이스는 약속",
+   "also": [
+    {
+     "anchor": "고치지 않았으면 다음 라운드에도 같은 개수로 적고 0 으로 적어 빠져나가지 않는다",
+     "home": "router"
+    },
+    {
+     "anchor": "사라진 지적은 다음 라운드를 적기 전에",
+     "home": "references/gate-and-verification.md"
+    },
+    {
+     "anchor": "표지 케이스는 원장이 그 자리에서 막는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "M1",
+   "rule": "머지는 order 순서, 뒤 묶음은 dev 를 머지하고 게이트를 다시 받는다",
+   "anchor": "앞 묶음이 dev 에 들어가면 뒤 묶음은 dev 를 머지하고 게이트를 다시 받는다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "약속 + 봉인(source_digest)",
+   "also": [
+    {
+     "anchor": "dev 를 머지했으면 봉인을 다시 찍어라",
+     "home": "references/gate-and-verification.md"
+    },
+    {
+     "anchor": "머지는 계획의 order 순서로 한다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "rule": "초록이면 그 자리에서 머지하고 dev 배포 여부를 한 번 묻는다",
+   "anchor": "게이트가 초록이면 그 자리에서 order 순서대로 머지한다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "Firebase App Distribution 으로 dev 배포할까요?",
+     "home": "references/gate-and-verification.md"
+    },
+    {
+     "anchor": "머지가 끝나면 dev 배포 여부를 한 번 묻는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "rule": "PR 은 /pr 스킬로 draft 로 열고 초록 sha 에서만 ready",
+   "anchor": "PR 은 /pr 스킬로 — draft 로 열고 초록인 sha 에서만 ready",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "scripts/pr_ready.py"
+  },
+  {
+   "id": "E1",
+   "rule": "증거 수집은 해시 맞는 것만 옮기고 덮지 않고 원장을 쓰지 않는다",
+   "anchor": "해시가 맞는 것만 옮긴다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "collect_evidence.py",
+   "incident": [
+    "G23"
+   ],
+   "also": [
+    {
+     "anchor": "이미 있는 것은 절대 덮지 않는다",
+     "home": "references/evidence-contract.md"
+    },
+    {
+     "anchor": "원장을 쓰지 않는다 | 경로는 그대로 두고",
+     "home": "references/evidence-contract.md"
+    }
+   ]
+  },
+  {
+   "id": "E1b",
+   "rule": "5.5 가 없으면 B6 는 구조적으로 못 닫힌다",
+   "anchor": "이 단계가 없으면 B6 은 구조적으로 못 닫힌다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "5.5 를 건너뛰면 B6 가 닫히지 않는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "E1c",
+   "rule": "게이트 로그는 git 에서 안 나오니 워크트리를 지우기 전에 모은다",
+   "anchor": "게이트 로그는 gitignore 라 ③ 에서 안 나온다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "증거가 워크트리와 함께 사라지기 때문이다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "E2",
+   "rule": "plan 증거 conflict 는 정상이고 supersede-evidence 로 닫는다",
+   "anchor": "plan 증거(case.md)의 conflict 는 정상 경로다 — 멈추지 마라",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "qa_case.py supersede-evidence",
+   "incident": [
+    "G46"
+   ],
+   "also": [
+    {
+     "anchor": "표지 케이스는 여기서 교체하지 않는다",
+     "home": "references/evidence-contract.md"
+    },
+    {
+     "anchor": "①′ ① 이 plan(진단 카드)을 conflict 로 내면 이 워크트리의 스크립트로 교체를 적는다",
+     "home": "references/evidence-contract.md"
+    }
+   ]
+  },
+  {
+   "id": "E3",
+   "rule": "missing·conflict 가 남으면 지어내지 않는다",
+   "anchor": "missing·conflict 가 남으면 지어내지 마라",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "plan 증거의 conflict 는 그 자리에서 supersede 한다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "R1",
+   "rule": "보고서 제목은 신고 원문, «전» 은 재활용, «후» 는 무조건 찍는다",
+   "anchor": "QA 가 보고한 원문 그대로.",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "qa-defect-report 증거 게이트",
+   "also": [
+    {
+     "anchor": "1단계 진단 카드의 그 캡처를 재활용한다",
+     "home": "references/evidence-contract.md"
+    },
+    {
+     "anchor": "무조건 찍는다.",
+     "home": "references/evidence-contract.md"
+    },
+    {
+     "anchor": "6 의 «전» 캡처는 1단계 진단 카드 것을 다시 쓰고 «후» 는 무조건 찍는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "rule": "캡처 표시는 annotate.py 로 한다",
+   "anchor": "annotate.py 로 한다 — 손으로 그리지 않는다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "약속",
+   "incident": [
+    "S0918-annotate"
+   ],
+   "also": [
+    {
+     "anchor": "캡처 표시는 annotate.py 로 한다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "rule": "닫기 순서: report 증거 → B6 → set-resolution → close",
+   "anchor": "close 전에 set-resolution 이 필요하고, fixed 는 B1~B6 전부 pass 를 요구한다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "qa_case.py close"
+  },
+  {
+   "id": "R3b",
+   "rule": "증거 파일이 다시 바뀌면 supersede-evidence 로 사유를 남긴다",
+   "anchor": "증거 파일이 다시 바뀌면 supersede-evidence 로 사유를 남긴다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "qa-defect-report R08",
+   "incident": [
+    "S0918-supersede"
+   ]
+  },
+  {
+   "id": "R4",
+   "rule": "보고서 담당은 등록된 경로에 쓰지 않는다",
+   "anchor": "보고서 담당은 원장에 등록된 경로에 쓰지 않는다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "qa-defect-report R08(등록된 경로에 쓰면 해시 불일치로 막힌다) · 지시서에 넣는 것은 약속",
+   "incident": [
+    "G25"
+   ],
+   "also": [
+    {
+     "anchor": "이 문장을 B6 를 띄우는 프롬프트에 그대로 박아라",
+     "home": "references/evidence-contract.md"
+    },
+    {
+     "anchor": "지시서에는 «보고서 담당은 원장에 등록된 경로에 쓰지 않는다» 를 글자 그대로 넣는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "R5",
+   "rule": "증거는 워크트리와 함께 사라지니 정리 전에 모으고 사용량도 정리 전에 잰다",
+   "anchor": "증거는 워크트리와 함께 사라진다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "사용량 — 정리 전에 잰다",
+     "home": "references/evidence-contract.md"
+    },
+    {
+     "anchor": "증거 수집(5.5)과 사용량 측정은 워크트리를 정리하기 전에 한다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "R5b",
+   "rule": "사용량은 run_metrics.py(회차 매니페스트), 매니페스트가 없는 옛 회차는 usage_report.py --qa-run 으로 기준값과 대조한다",
+   "anchor": "usage_report.py --qa-run <run_…>",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "run_metrics.py · usage_report.py",
+   "also": [
+    {
+     "anchor": "qab run_metrics.py --round-dir <회차 폴더> --baseline",
+     "home": "references/evidence-contract.md"
+    }
+   ]
+  },
+  {
+   "id": "R6",
+   "rule": "정리는 장부에 적힌 것만 건드린다",
+   "anchor": "정리는 이 다음이고, 장부에 적힌 것만 건드린다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "verify_stage.sh destroy",
+   "incident": [
+    "run E"
+   ],
+   "also": [
+    {
+     "anchor": "장부 전부다 — 「내 것」이 아니다",
+     "home": "references/evidence-contract.md"
+    }
+   ]
+  },
+  {
+   "id": "R6b",
+   "rule": "fix 워크트리는 워크트리만 지우고 브랜치는 남긴다",
+   "anchor": "워크트리만. 브랜치는 남긴다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "verify_stage.sh destroy"
+  },
+  {
+   "id": "R6c",
+   "rule": "fix 워크트리는 6 이 끝난 뒤에만 지운다",
+   "anchor": "단, 6 이 끝난 뒤",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "실제로는 6 까지 살려 둔다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "R6d",
+   "rule": "DerivedData 와 시뮬레이터는 손으로 지우지 않는다",
+   "anchor": "DerivedData 와 시뮬레이터는 손으로 지우지 않는다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "worktree_teardown.py apply"
+  },
+  {
+   "id": "R6e",
+   "rule": "회차 기기는 sim-create 로 만든다",
+   "anchor": "xcrun simctl create 대신 sim-create 를 쓴다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "worktree_teardown.py sim-create"
+  },
+  {
+   "id": "R7",
+   "rule": "QA_BATCH_REGISTRY_DIR 이 켜져 있으면 정리가 막힌다",
+   "anchor": "QA_BATCH_REGISTRY_DIR 이 세션에 켜져 있으면 그 회차 워크트리가 통째로 장부 밖으로 나간다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "env.sh qa_batch_env_check",
+   "incident": [
+    "S0918-registry"
+   ]
+  },
+  {
+   "id": "R8",
+   "rule": "사람에게 건네는 한 장은 Artifact 로 발행한다",
+   "anchor": "Artifact 로 발행한다(URL 은 장식 없이 한 줄로)",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "사람에게 건네는 보고서는 Artifact 로 발행하고 URL 은 장식 없이 한 줄로 준다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "H1",
+   "rule": "판정 없는 손일은 일반 에이전트에 Sonnet·medium 로 맡긴다",
+   "anchor": "손일은 일반 에이전트(Sonnet medium)에 맡긴다",
+   "home": "references/delegation.md",
+   "enforced_by": "usage_report.py 사후 집계 · verify_roles.py usage(손일 규칙 대조)",
+   "also": [
+    {
+     "anchor": "판정은 오케스트레이터가 한다",
+     "home": "references/delegation.md"
+    },
+    {
+     "anchor": "기기를 만지는 에이전트는 한 번에 하나다",
+     "home": "references/delegation.md"
+    },
+    {
+     "anchor": "표에 없는 손일은 그대로 오케스트레이터가 한다",
+     "home": "references/delegation.md"
+    },
+    {
+     "anchor": "판정 없는 손일은 일반 에이전트에 model: \"sonnet\", effort: \"medium\" 로 맡긴다",
+     "home": "router"
+    },
+    {
+     "anchor": "주고(roles.json 의 handwork)",
+     "home": "references/delegation.md"
+    }
+   ]
+  },
+  {
+   "id": "H1b",
+   "rule": "지시서의 «하지 말 것» 을 글자 그대로 옮긴다",
+   "anchor": "하지 말 것(지시서에 글자 그대로 옮긴다)",
+   "home": "references/delegation.md",
+   "enforced_by": "약속",
+   "incident": [
+    "G25"
+   ],
+   "also": [
+    {
+     "anchor": "원장 쓰기(qa_case.py), 게이트(remote_ci.sh·gate_batch.py), Orca, push.",
+     "home": "references/delegation.md"
+    },
+    {
+     "anchor": "build/gate.log·build/gate-summary.json 을 고치거나 덮어쓰기(봉인 증거다)",
+     "home": "references/delegation.md"
+    },
+    {
+     "anchor": "B5 라운드 중에는 어떤 코드 변경이든 그 라운드를 무효로 만든다",
+     "home": "references/delegation.md"
+    },
+    {
+     "anchor": "파괴적 액션(회원탈퇴 최종 제출·전체 삭제)",
+     "home": "references/delegation.md"
+    },
+    {
+     "anchor": "지시서의 «등록된 증거 경로» 에 쓰기와 이미 있는 파일 덮어쓰기",
+     "home": "references/delegation.md"
+    },
+    {
+     "anchor": "배분받은 UDID 밖의 기기 쓰기(남의 세션 기기다)",
+     "home": "references/delegation.md"
+    },
+    {
+     "anchor": "기기 설정이나 앱 안 상태를 바꾼 채 끝내기",
+     "home": "references/delegation.md"
+    },
+    {
+     "anchor": "지시서에는 «하지 말 것» 목록을 글자 그대로 옮긴다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "H1c",
+   "rule": "에이전트가 돌아오면 트리 status 와 기기 상태를 다시 본다",
+   "anchor": "끝난 뒤 확인:",
+   "home": "references/delegation.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "에이전트가 돌아오면 지시서에 적은 트리의 git status 가 비었는지와 기기 상태가 그대로인지를 다시 본다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "H1d",
+   "rule": "정의가 있는 에이전트는 각자 정의의 model·effort 로 뜬다",
+   "anchor": "격리 검증자·선스캔·시나리오 저자·회귀 테스트 작성은 각자 정의의 모델과 effort 로 뜬다",
+   "home": "references/delegation.md",
+   "enforced_by": "agent 정의 frontmatter"
+  },
+  {
+   "id": "X1",
+   "rule": "3·4·4.5 에서 결정이 생기면 혼자 지나가지 않고 ⛔ 로 올린다",
+   "anchor": "사람으로 돌아가는 길은 2단계 하나가 아니다",
+   "home": "references/failure-recovery.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "혼자 판단해 지나가지 마라",
+     "home": "references/failure-recovery.md"
+    },
+    {
+     "anchor": "테스트를 고쳐서 통과시키지 마라",
+     "home": "references/failure-recovery.md"
+    },
+    {
+     "anchor": "「이미 정상 ✅」으로 조용히 닫지 않는다",
+     "home": "references/failure-recovery.md"
+    },
+    {
+     "anchor": "3·4·4.5 에서 사람이 정할 것이 생기면 혼자 지나가지 않고 add-block 으로 올린다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "X2",
+   "rule": "Explicit user request contract 가 이 스킬에도 걸린다",
+   "anchor": "Explicit user request contract 가 여기에도 그대로 걸린다",
+   "home": "references/failure-recovery.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "로 닫지 않는다 — ⛔BLOCK 으로 올린다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "O8",
+   "rule": "worker-start 가 실패하면 같은 명령을 다시 치지 않고 worker-show 결과와 영수증을 사람에게 올린다(스크립트는 다시 치는 것을 막지 않는다)",
+   "anchor": "실패해도 이 호출 안에서는 다시 띄우지 않는다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속(다시 치지 않는 것) · orca_batch.py worker-start 는 한 호출 안에서 다시 띄우지 않고 실패하면 worker-show 를 안내한다",
+   "also": [
+    {
+     "anchor": "스크립트는 한 번의 호출 안에서 다시 띄우지 않을 뿐이고 같은 명령을 다시 치는 것은 막지 않는다",
+     "home": "router"
+    },
+    {
+     "anchor": "같은 명령을 다시 치는 것까지 막지는 않으니 오케스트레이터가 다시 치지 않는다",
+     "home": "references/worker-lifecycle.md"
+    }
+   ]
+  },
+  {
+   "id": "O9",
+   "rule": "wait 가 1 로 끝나도 워커를 재시작하지 않고 사람에게 알린다",
+   "anchor": "연락이 끊긴 것은 워커가 죽은 것이 아니다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "워커가 죽은 것이 아니므로 재시작하지 않고 사람에게 알린다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "W09",
+   "rule": "단계에 들어가기 전에 그 단계의 reference 를 먼저 읽는다",
+   "anchor": "단계에 들어가기 전에 아래 단계 표의 «먼저 읽는다» 칸에 적힌 문서를 Read 로 연다",
+   "home": "router",
+   "enforced_by": "약속",
+   "also": [
+    {
+     "anchor": "문맥이 압축된 뒤에는 지금 단계의 문서만 다시 연다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "W11",
+   "rule": "단계 표의 모델·effort 칸은 roles 표지 구간 안에 둔다(verify_roles.py 가 읽는다)",
+   "anchor": "<!-- roles:begin -->",
+   "home": "router",
+   "enforced_by": "verify_roles.py table(게이트가 돌린다) + 이 매니페스트",
+   "also": [
+    {
+     "anchor": "<!-- roles:end -->",
+     "home": "router"
+    },
+    {
+     "anchor": "모델·effort 의 정본은 roles.json 이고 qab verify_roles.py 가 이 표와 대조한다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "K10",
+   "rule": "원장 명령이 종료코드 75 로 끝나면 BLOCK 이다. 다른 쓰기가 끝난 뒤 같은 명령을 다시 치고 재시도 루프로 감싸지 않는다",
+   "anchor": "원장 명령이 종료코드 75 로 끝나면 BLOCK 이다",
+   "home": "router",
+   "enforced_by": "qa_case.py 락·원자적 교체(종료코드 75) · 재시도 루프 금지는 약속",
+   "also": [
+    {
+     "anchor": "재시도 루프로 감싸지 않는다",
+     "home": "router"
+    },
+    {
+     "anchor": "원장 명령이 75 로 끝났다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "G9",
+   "rule": "표지 케이스의 set-gate GREEN 은 지금 HEAD 의 full 게이트 기록에 묶여야 하고 미커밋 변경이 있으면 거부된다",
+   "anchor": "지금 HEAD 의 full 게이트일 때만 초록을 받는다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py set-gate(게이트 기록 결합 · --unbound-why · 미커밋 변경 거부)",
+   "also": [
+    {
+     "anchor": "원장 폴더 밖 추적 파일에 커밋하지 않은 변경이 있으면 거부한다",
+     "home": "references/gate-and-verification.md"
+    }
+   ]
+  },
+  {
+   "id": "G10",
+   "rule": "표지 케이스는 B4 wip·set-gate RED 가 수정 회차를 올려 새 수정 후 캡처와 새 게이트가 필요하다",
+   "anchor": "set-gate RED 가 수정 회차를 올린다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py fix_epoch"
+  },
+  {
+   "id": "S2",
+   "rule": "4.5 무대 매니페스트가 무대 git 디렉터리에 남고 --stage 로 증거에 복사된다",
+   "anchor": "qa-batch-stage.json(브랜치 끝·base·무대 HEAD)이 남는다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "verify_stage.sh create · qa_case.py add-evidence --stage(옛 케이스는 기록만 · 표지 케이스는 무대 출처 지문)"
+  },
+  {
+   "id": "S3",
+   "rule": "표지 케이스는 B4 통과 뒤 «전» 증거를 새로 걸 때 사유가 필요하다",
+   "anchor": "B4 통과 뒤 «전» 증거를 새로 걸면 --late-before-why",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py add-evidence(표지 케이스)"
+  },
+  {
+   "id": "M4",
+   "rule": "표지 케이스의 B5 통과 뒤 재봉인은 수정 내용 지문(맥락 줄 없는 diff 본문의 sha256)이 B5 봉인과 같을 때만 받는다",
+   "anchor": "B5 봉인과 같을 때만 받고 reseals 에 남긴다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py set-gate(b5_seal 수정 내용 지문 u0-sha256-v2 · reseals)",
+   "also": [
+    {
+     "anchor": "set-gate GREEN 이 «수정 내용이 B5 검증 뒤에 바뀌었다» 로 거부했다",
+     "home": "router"
+    },
+    {
+     "anchor": "그래서 dev 가 수정 hunk 옆 줄만 바꾼 머지는 받는다",
+     "home": "references/gate-and-verification.md"
+    }
+   ]
+  },
+  {
+   "id": "R10",
+   "rule": "표지 케이스는 resolve-finding 으로 닫은 지적도 해소 근거와 함께 보고서에 싣는다",
+   "anchor": "resolve-finding 으로 닫은 지적도 해소 근거와 함께 싣는다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "qa-defect-report R13(표지 케이스) · qa_case.py B6·close 경고"
+  },
+  {
+   "id": "P8",
+   "rule": "단계를 시작할 때마다 run_manifest.py stage 로 단계 경계를 적고 0b 뒤 batches 를 부른다",
+   "anchor": "단계를 시작할 때마다 qab run_manifest.py stage",
+   "home": "router",
+   "enforced_by": "약속(부르는 것) · run_manifest.py 가 단계 이름을 13개로 거른다",
+   "also": [
+    {
+     "anchor": "워크트리를 다 세웠으면 qab run_manifest.py batches",
+     "home": "references/batching.md"
+    }
+   ]
+  },
+  {
+   "id": "G11",
+   "rule": "게이트 결과는 요약 줄(::qa-batch::gate-summary::)로 읽고 green 일 때만 set-gate GREEN 을 부른다",
+   "anchor": "끝날 때 화면 마지막 줄에 ::qa-batch::gate-summary::<json> 을 내고",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "gate_batch.py run(요약 줄·build/gate-summary.json) · qa_case.py set-gate(요약: status=green·source_sha=HEAD·잡·로그 sha256 · 표지 케이스는 --summary 없이도 읽는다) · 부르는 것은 약속",
+   "also": [
+    {
+     "anchor": "요약 줄의 status 가 green 일 때만",
+     "home": "references/gate-and-verification.md"
+    },
+    {
+     "anchor": "qab run_manifest.py gate --round-dir <회차 폴더> --from-summary",
+     "home": "references/gate-and-verification.md"
+    }
+   ]
+  },
+  {
+   "id": "G12",
+   "rule": "qa 갈래 게이트는 시작·끝 HEAD 와 서버 sha 가 어긋나면 0 을 받아도 1 이고 full 기록을 남기지 않는다(넷째 칸에 그 status 를 적는다)",
+   "anchor": "0 을 받아도 1 이고 full 게이트 기록을 남기지 않는다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "gate_batch.py run(시작·끝 HEAD·서버 sha·잡 기록 대조 · 검증된 초록이 아니면 넷째 칸에 status)"
+  },
+  {
+   "id": "T7",
+   "rule": "scenarios.md 첫 줄은 build 가 낸 표지이고 set-scenarios 전에 scenario_input.py check 가 0, 표지 케이스는 --input 필수",
+   "anchor": "set-scenarios 전에 qab scenario_input.py check --input <폴더> --scenarios <scenarios.md> 가 0 이어야 한다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "scenario_input.py check · qa_case.py set-scenarios(표지 케이스는 --input 필수·표지 대조)",
+   "also": [
+    {
+     "anchor": "표지 케이스는 --input 이 없으면 거부된다",
+     "home": "references/worker-lifecycle.md"
+    }
+   ]
+  },
+  {
+   "id": "O10",
+   "rule": "워커 결과 JSON 은 collect 가 worker_result.py validate 로 검사하고 거부면 release 하지 않고 reply 로 돌려준다",
+   "anchor": "collect 가 worker_result.py validate 를 부르고",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py collect(worker_result.py validate · 거부면 1)",
+   "also": [
+    {
+     "anchor": "거부 사유를 reply 로 그 워커에게 돌려준다",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "collect 가 1 로 끝났다(결과 JSON 검증 거부)",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "O11",
+   "rule": "Orca 상태 파일은 락 안에서 최신 파일을 다시 읽어 병합 저장한다",
+   "anchor": "<run>.json.lock 락 안에서 최신 파일을 다시 읽어 병합 저장한다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py(상태 파일 flock 병합 저장)"
+  },
+  {
+   "id": "O12",
+   "rule": "outside_unchanged 는 안쪽(미커밋·원장·base 후손)도 보고, 오케스트레이터 원장 쓰기와 같은 회차 묶음은 허용으로 통과한다",
+   "anchor": "outside_unchanged 는 안쪽도 본다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py audit check --stage fix",
+   "also": [
+    {
+     "anchor": "«허용» 으로 보고하고 통과한다",
+     "home": "references/worker-lifecycle.md"
+    }
+   ]
+  },
+  {
+   "id": "O13",
+   "rule": "worker-start 는 영수증의 워크트리를 spec 과 realpath 로 대조하고 역할과 spec 단계가 갈리면 띄우지 않는다",
+   "anchor": "영수증의 worktree 효과가 spec 의 워크트리와 realpath 로 다르면 거부한다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py worker-start(영수증 대조 · 역할·단계 대조)",
+   "also": [
+    {
+     "anchor": "역할과 spec 의 «단계» 가 갈리면 띄우지 않는다",
+     "home": "references/worker-lifecycle.md"
+    }
+   ]
+  },
+  {
+   "id": "O14",
+   "rule": "wt_clean·outside_unchanged 는 원장의 set-branch 로 케이스를 끌어오므로 그것이 없으면 2 로 멈춘다",
+   "anchor": "0b 의 set-branch 를 빠뜨리면 2 로 멈춘다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py audit check(케이스를 못 끌어오면 2)",
+   "also": [
+    {
+     "anchor": "wt_clean·outside_unchanged 가 2 로 끝났다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "O15",
+   "rule": "모델·effort 값의 정본은 roles.json 이고 바꿀 때 frontmatter·단계 표를 같이 고쳐 verify_roles.py 로 맞춘다",
+   "anchor": "값의 정본은 roles.json 이다. 바꿀 때는 roles.json, 에이전트 frontmatter, 단계 표를 같이 고치고",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "verify_roles.py(frontmatter·table·pairing·usage·calls 대조) · 값 변경은 측정과 사용자 승인 뒤"
+  },
+  {
+   "id": "O16",
+   "rule": "spec 에 SKILL.md 를 읽으라는 말을 넣지 않고 워커는 정의와 pack 만 읽는다",
+   "anchor": "spec 에 SKILL.md 를 읽으라는 말을 넣지 않는다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "context_pack.py spec(SKILL.md 가 들어가면 거부)"
+  },
+  {
+   "id": "O17",
+   "rule": "release·settle·collect 거부를 STOP 표의 처방대로 다룬다",
+   "anchor": "release 가 not_collected 로 거부했다",
+   "home": "router",
+   "enforced_by": "orca_batch.py release·settle",
+   "also": [
+    {
+     "anchor": "settle 이 1 로 끝났다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "D4",
+   "rule": "1단계 원장 기록의 인자는 collect 가 검사를 통과시킨 결과 JSON 에서 옮긴다",
+   "anchor": "인자는 collect 가 검사를 통과시킨 결과 JSON 에서 옮긴다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속(옮기는 것) · worker_result.py validate 가 원인 파일·줄·캡처 해시를 검사",
+   "also": [
+    {
+     "anchor": "1단계 원장 기록의 인자",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "D5",
+   "rule": "1단계(진단) 워커는 로컬에서 테스트·분석·빌드를 돌리지 않고, 실행이 필요하면 ask 로 요청해 오케스트레이터가 rcm 에서 돌린다",
+   "anchor": "1단계 워커는 로컬에서 테스트·분석·빌드를 돌리지 않는다(2026-10-18 사용자 지시 «진단단계에서 그렇게 하지 않도록 스킬까지 수정해서 머지해놔»)",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속(context_pack.py STAGE_LINE 의 진단 단계 줄 · qa-batch-fixer.md 불변 행동)",
+   "also": [
+    {
+     "anchor": "1단계 워커는 로컬에서 테스트·분석·빌드를 돌리지 않는다(2026-10-18 사용자 지시). 실행이 필요하면 ask 로 오고",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "T8",
+   "rule": "3단계 pack 과 spec 도 --stage fix 로 만들고 미해소 ⛔ 가 있으면 pack 이 안 만들어진다",
+   "anchor": "3단계 pack 과 spec 도 --stage fix 로",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "context_pack.py pack(3단계는 미해소 ⛔ 면 거부)"
+  },
+  {
+   "id": "G13",
+   "rule": "qa 갈래 게이트 기록은 부르기 전에 running 으로 덮어쓰고 검증된 초록일 때만 full 로 바꾼다 · last-job 은 full 이 아닌 기록을 거부한다",
+   "anchor": "qa-batch-gate-job 을 0 <브랜치> <시작 HEAD> running 으로 덮어쓴다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "gate_batch.py run(write_gate_marker·write_gate_record) · last-job(넷째 칸이 full 이 아니면 거부) · qa_case.py gate_binding(넷째 칸 full 만 묶는다)",
+   "also": [
+    {
+     "anchor": "검증된 초록이 아닌 run 의 기록은 넷째 칸이 full 이 아니라서 거부한다",
+     "home": "references/gate-and-verification.md"
+    }
+   ]
+  },
+  {
+   "id": "G14",
+   "rule": "--no-wait 게이트로는 봉인하지 않는다 · 봉인할 게이트는 기다리는 gate_batch.py run 으로 낸다",
+   "anchor": "봉인할 게이트는 처음부터 기다리는 gate_batch.py run 으로 낸다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "gate_batch.py run(--no-wait 는 full 기록을 안 남긴다) · qa_case.py set-gate(표지 케이스는 요약이 정본이라 not_waited 를 거부) · 옛 케이스는 약속",
+   "also": [
+    {
+     "anchor": "--no-wait 게이트는 기록이 full 이 되지 않아 봉인에 쓰지 못하니",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "P9",
+   "rule": "preflight 11번 검사는 «이미 dev 에 있다» 케이스를 상한 없이 전부 내고 제외 사유를 덧붙인다",
+   "anchor": "«이미 dev 에 있다» 케이스를 전부 덧붙인다",
+   "home": "references/execution-contract.md",
+   "enforced_by": "preflight.sh 11번 candidates(자기검증 [P7])"
+  },
+  {
+   "id": "R11",
+   "rule": "run_metrics 의 metrics_catalog 는 measured·partial·unavailable 로 덜 센 값을 밝히고, 게이트마다 run_manifest gate 를 불러야 ci_reruns 가 measured 다",
+   "anchor": "metrics_catalog 는 지표마다 measured·partial·unavailable 가운데 하나를 적는다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "run_metrics.py(catalog·partial·경고 · 자기검증) · 게이트마다 부르는 것은 약속",
+   "also": [
+    {
+     "anchor": "게이트마다 run_manifest.py gate --from-summary 를 부르지 않으면 ci_reruns 가 partial 이 된다",
+     "home": "references/evidence-contract.md"
+    }
+   ]
+  },
+  {
+   "id": "G15",
+   "rule": "표지 케이스의 set-gate GREEN 은 그 트리의 gate-summary.json 을 정본으로 읽어 green·HEAD·잡·원본 로그가 맞을 때만 받는다",
+   "anchor": "--summary 를 안 줘도 그것을 정본으로 읽는다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py set-gate(표지 케이스는 요약을 자동으로 읽는다 · green·HEAD·잡·원본 로그 sha256 · 로그 안 결과 JSON 대조)",
+   "also": [
+    {
+     "anchor": "요약의 status 가 green 이 아니면 기록과 상관없이 거부한다",
+     "home": "references/gate-and-verification.md"
+    }
+   ]
+  },
+  {
+   "id": "T9",
+   "rule": "표지 케이스는 앞 회차와 같은 내용이거나 회차 시작 전 시각의 파일을 수정 후 캡처로 받지 않는다(--reuse-why)",
+   "anchor": "앞 회차 수정 후 캡처와 내용이 같거나 파일 시각이 지금 수정 회차 시작보다 이른 파일을 수정 후 캡처로 받지 않는다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "qa_case.py add-evidence·supersede-evidence(stale_after_problems 앞 회차·회차 시작 전·다른 지문 · --reuse-why)",
+   "also": [
+    {
+     "anchor": "수정 후 캡처를 교체할 때도 같은 규칙을 따른다",
+     "home": "references/evidence-contract.md"
+    },
+    {
+     "anchor": "다른 지문으로 건 캡처와 같은 내용의 파일을 다시 걸 때도 --reuse-why 가 필요하다",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "교체한 캡처는 교체한 때의 수정 내용 지문으로 묶이고",
+     "home": "references/evidence-contract.md"
+    }
+   ]
+  },
+  {
+   "id": "O18",
+   "rule": "collect 가 transcript 를 끝까지 못 읽으면 release 하지 않고 --max-pages 를 올려 다시 회수한다(전사본 한 쪽이 50행이라 --limit 은 소용없다)",
+   "anchor": "더 읽으려면 --limit 이 아니라 --max-pages 를 올린다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py collect(끝까지 못 읽으면 1 · transcript_incomplete · 50행 쪽 안전망) · release(그 회수 뒤면 not_collected) · 다시 회수하는 것은 약속",
+   "incident": [
+    "S0923-harvest"
+   ],
+   "also": [
+    {
+     "anchor": "collect 가 transcript_incomplete 로 1 이다(transcript 를 끝까지 못 읽었다)",
+     "home": "router"
+    },
+    {
+     "anchor": "먼저 쪽 수를 올려 다시 회수한다",
+     "home": "references/worker-lifecycle.md"
+    }
+   ]
+  },
+  {
+   "id": "O19",
+   "rule": "pack 은 회차 원본과 묶음 워크트리의 사본에 같은 바이트로 쓰이고, 워커가 사본을 읽는 동안에는 다시 만들지 않는다",
+   "anchor": "워커가 그 사본을 읽는 동안에는 pack 을 다시 만들지 않는다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "context_pack.py pack(두 자리에 같은 바이트 · 사본은 --replace-copy 없이 안 덮는다) · 읽는 동안 안 바꾸는 것은 약속"
+  },
+  {
+   "id": "O20",
+   "rule": "워커는 워크트리 안 pack 사본을 읽고, 워크트리 밖은 pack 이 가리키는 입력만 읽기로 연다",
+   "anchor": "이것이 qa-batch-fixer 불변 행동의 유일한 예외다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속(qa-batch-fixer.md 불변 행동) · context_pack.py spec(«읽을 것» 이 워크트리 안 사본이고 --pack 과 바이트가 같아야 만든다) · context_pack.py 자기검증이 정의의 예외 문장을 본다",
+   "also": [
+    {
+     "anchor": "읽을 것: <절대경로>/build/qa-batch/pack-diagnose.json",
+     "home": "references/worker-lifecycle.md"
+    }
+   ]
+  },
+  {
+   "id": "P10",
+   "rule": "회차 폴더는 오케스트레이터 트리의 docs/designs/handoff/qa-round-<날짜>/ 이고 명령에는 절대경로로 주며 묶음 워크트리 안에 두지 않는다",
+   "anchor": "회차 폴더는 오케스트레이터 트리의 docs/designs/handoff/qa-round-<날짜>/ 다",
+   "home": "references/execution-contract.md",
+   "enforced_by": "run_manifest.py(--round-dir 절대경로) · orca_batch.py collect(--out 절대경로 · 묶음 워크트리 안 거부) · context_pack.py pack(--out 은 회차 폴더 안) · 자리는 약속",
+   "also": [
+    {
+     "anchor": "회차 폴더를 묶음 워크트리 안에 두지 않는다",
+     "home": "references/execution-contract.md"
+    },
+    {
+     "anchor": "명령에는 절대경로로 주고 묶음 워크트리 안에 두지 않는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "W12",
+   "rule": "표지 케이스는 지금 판 qa_case.py new 로 만든 케이스이고 evidence_rev·findings_rev 표지로 가린다",
+   "anchor": "표지 케이스는 지금 판 qa_case.py new 로 만든 케이스다",
+   "home": "references/execution-contract.md",
+   "enforced_by": "qa_case.py new(_stamp_new_case) · is_evidence_case·is_findings_case",
+   "also": [
+    {
+     "anchor": "지금 판 qa_case.py new 로 만든 케이스이고 evidence_rev·findings_rev 표지로 가린다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "O21",
+   "rule": "collect 는 transcript 로 못 얻으면 auto 로 처음부터 한 번 더 읽고 요청·받은 source 와 오류를 회수 기록에 남긴다",
+   "anchor": "못 얻으면(transcript_required 등) --source auto 로 처음부터 한 번 더 읽는다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py collect(_read_worker_output transcript 다음 auto · transcript_source·transcript_sources·transcript_error)"
+  },
+  {
+   "id": "O22",
+   "rule": "transcript 를 끝까지 못 읽은 회수는 사람이 확인하고 사유를 적는 release --accept-incomplete --why 로만 정리한다",
+   "anchor": "release --run <run_…> --dispatch <ctx_…> --accept-incomplete --why",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "orca_batch.py release(--why 필수 · 빈 사유 거부 · 워커가 끝난 뒤의 collect 기록 필요 · accepted_incomplete 기록) · 사람이 확인하는 것은 약속",
+   "incident": [
+    "S0923-harvest"
+   ],
+   "also": [
+    {
+     "anchor": "탈출구는 워커가 끝난 뒤의 collect 시도 기록이 있어야 쓸 수 있다",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "그래도 못 읽으면 사람이 확인한 사유로 release --accept-incomplete --why '<사유>' 를 쓴다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "T10",
+   "rule": "표지 케이스의 B4 통과에는 지금 수정 내용 지문과 같은 수정 후 캡처가 있어야 하고, 캡처는 수정을 커밋한 뒤 그 묶음 워크트리에서 건다",
+   "anchor": "그 캡처 가운데 지금 수정 내용 지문과 같은 것이 있어야 한다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py set-phase B4 pass(_check_fix_current) · add-evidence(registration_fix 미커밋 변경 거부)",
+   "also": [
+    {
+     "anchor": "표지 케이스의 수정 후 캡처는 그 묶음 워크트리에서 수정을 커밋한 뒤 건다",
+     "home": "references/worker-lifecycle.md"
+    }
+   ]
+  },
+  {
+   "id": "K11",
+   "rule": "표지 케이스는 그 트리의 브랜치가 케이스 브랜치와 다르면 set-gate GREEN·B4|B5 pass·수정 후 캡처·검증자 표 등록을 거부한다",
+   "anchor": "그 트리의 브랜치가 케이스 브랜치와 다르면",
+   "home": "router",
+   "enforced_by": "qa_case.py branch_check(set-gate GREEN · set-phase B4·B5 pass · add-evidence after_capture·verifier · supersede-evidence)",
+   "also": [
+    {
+     "anchor": "그 트리가 케이스 브랜치에 서 있지 않으면 set-gate GREEN 과 B4 통과를 거부한다",
+     "home": "references/gate-and-verification.md"
+    },
+    {
+     "anchor": "표지 케이스의 표는 수정을 커밋한 뒤 그 묶음 워크트리의 스크립트로 건다",
+     "home": "references/gate-and-verification.md"
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "rule": "표지 케이스의 무대 출처 증거는 무대가 구운 그 케이스 브랜치 끝의 수정 내용 지문을 적고 무대에 그 브랜치가 없으면 거부한다",
+   "anchor": "무대가 구운 그 케이스 브랜치 끝으로 수정 내용 지문을 적고",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py add-evidence --stage(registration_fix 무대 출처 · 브랜치 없으면 거부 · 지문이 다르면 경고)"
+  },
+  {
+   "id": "V4",
+   "rule": "같은 묶음의 다른 케이스 재수정 커밋 뒤에는 수정 후 캡처를 다시 찍고 새 라운드를 돌아야 B5 를 통과한다",
+   "anchor": "재수정 커밋 뒤에는 수정 후 캡처를 다시 찍고 새 라운드를 돌아야 B5 를 통과한다",
+   "home": "references/gate-and-verification.md",
+   "enforced_by": "qa_case.py set-phase B5 pass(_check_fix_current · human_covers_round)",
+   "also": [
+    {
+     "anchor": "라운드면 표 대조만 그 판단이 대신한다",
+     "home": "references/gate-and-verification.md"
+    }
+   ]
+  },
+  {
+   "id": "R12",
+   "rule": "표지 케이스의 B6 는 그 케이스의 묶음 워크트리에서 그 트리의 검증기와 원장 스크립트로 닫고, 닫기 전에 그 워크트리를 정리하거나 pull 하지 않는다",
+   "anchor": "표지 케이스의 B6 는 그 케이스의 묶음 워크트리에서 그 트리의 스크립트로 닫는다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "qa_case.py set-phase B6 pass(source_digest 대조 · 그 트리의 .report-receipt.json) · set-gate GREEN(branch_check) · 정리·pull 하지 않는 것은 약속",
+   "also": [
+    {
+     "anchor": "그 워크트리는 B6 를 닫기 전에 정리하지 않는다",
+     "home": "references/evidence-contract.md"
+    },
+    {
+     "anchor": "PR 이 머지된 뒤에도 그 워크트리를 pull 하지 않는다",
+     "home": "references/evidence-contract.md"
+    },
+    {
+     "anchor": "qa-defect-report/scripts/validate_report_evidence.py\" --case <case> --cases \"$LEDGER\"",
+     "home": "references/evidence-contract.md"
+    },
+    {
+     "anchor": "표지 없는 옛 케이스는 예전 방식도 된다",
+     "home": "references/evidence-contract.md"
+    },
+    {
+     "anchor": "그 트리의 검증기와 원장 스크립트로 닫는다",
+     "home": "router"
+    },
+    {
+     "anchor": "B6 를 닫기 전에는 그 워크트리를 정리하지 않는다",
+     "home": "router"
+    },
+    {
+     "anchor": "PR 머지 뒤에도 그 워크트리를 pull 하지 않는다",
+     "home": "router"
+    },
+    {
+     "anchor": "머지한 뒤 그 묶음의 B6 를 닫을 때까지 메인 레포에서 scripts/dev_sync.sh 와 git pull 을 하지 않는다",
+     "home": "references/evidence-contract.md"
+    },
+    {
+     "anchor": "DOLO_SKIP_MERGED_CLEANUP=1 git -C <메인 레포> pull --ff-only origin dev",
+     "home": "references/evidence-contract.md"
+    }
+   ]
+  },
+  {
+   "id": "E4",
+   "rule": "표지 케이스는 다른 트리에만 있는 증거를 그 묶음 워크트리로 모으고, 닫은 뒤 정리하기 전에 회차 트리로 한 번 더 모은다",
+   "anchor": "다른 트리에만 있는 증거는 --into \"<그 묶음 워크트리>\" 로 그 워크트리에 모은다",
+   "home": "references/evidence-contract.md",
+   "enforced_by": "collect_evidence.py(--into · 원장에 등록된 report 까지 모은다 · 덮지 않는다) · 돌리는 것과 gitignore 밖 파일 확인은 약속",
+   "also": [
+    {
+     "anchor": "정리하기 전에 5.5 와 같은 명령으로 회차 트리에 한 번 더 모은다",
+     "home": "references/evidence-contract.md"
+    },
+    {
+     "anchor": "gitignore 밖에 생기는 것이 있으면 봉인 지문이 바뀌어 B6 통과가 거부된다",
+     "home": "references/evidence-contract.md"
+    }
+   ]
+  },
+  {
+   "id": "O23",
+   "rule": "같은 사건이 다시 나오면 사건 종류별 기준(메시지 id · d=+상태 · d=+sha)으로 거르고, 미확인배달·시간초과·오류·연락끊김은 중복으로 보지 않고 매번 그 행동을 한다",
+   "anchor": "같은 사건이 다시 나올 때(중복 처리 표)",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속(orca_batch.py wait 는 출력한 뒤에 저장해 끊긴 사건을 다시 낸다 — 거르는 쪽은 오케스트레이터)",
+   "also": [
+    {
+     "anchor": "같은 d= + 같은 sha=",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "같은 메시지 id(메시지=)",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "같은 d= + 같은 이전=→현재= 상태",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "중복으로 보지 않는다",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "같은 사건이 다시 나올 때는 references/worker-lifecycle.md",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "O24",
+   "rule": "질문을 사람에게 올린 직후 그 배달을 ack 하고 바로 같은 wait 를 다시 건다 · 답은 따로 reply 한다",
+   "anchor": "바로 같은 wait 를 다시 건다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속(안 하면 다음 wait 이 같은 배달을 미확인배달로 되풀이해 rc 4 로 끝난다)",
+   "also": [
+    {
+     "anchor": "질문을 사람에게 올린 뒤에는 ack 하고 바로 wait 를 다시 건다",
+     "home": "router"
+    },
+    {
+     "anchor": "답은 사람에게서 받았을 때 orca orchestration reply",
+     "home": "references/worker-lifecycle.md"
+    }
+   ]
+  },
+  {
+   "id": "D6",
+   "rule": "사람 결정은 질문 창(AskUserQuestion)으로 나눠 묻지 않고 결정 페이지 하나로 모은다 — 질문 창은 훅이 세션의 두 번째 호출부터 막고 «간단 확인» 한 문항만 예외다",
+   "anchor": "질문 창(AskUserQuestion)으로 나눠 묻지 않는다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "scripts/ask_question_guard.py(PreToolUse 훅 — 세션의 두 번째 질문 창부터 deny · 같은 파일의 --selftest 가 게이트에서 잠근다)",
+   "incident": [
+    "S1125-ask"
+   ],
+   "also": [
+    {
+     "anchor": "질문 창(AskUserQuestion)으로 사람 결정을 나눠 묻지 않는다",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "D7",
+   "rule": "시나리오 저자의 POLICY 질문은 진단 ⛔ 와 같은 결정 페이지에 싣고, 저자 입력은 진단 ⛔ 를 add-block 하기 전에 만든다",
+   "anchor": "시나리오 저자는 진단(1단계) 회수 직후에 띄워 그 POLICY 질문도 같은 결정 페이지에 싣는다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속(scenario_input.py build 가 미해소 ⛔ 를 거부해 add-block 전에 만들게 강제한다)",
+   "incident": [
+    "S1125-ask"
+   ],
+   "also": [
+    {
+     "anchor": "시나리오 저자 입력(scenario_input.py build)은 진단 ⛔ 를 add-block 하기 전에 만든다",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "저자의 POLICY 질문은 진단 ⛔ 와 같은 결정 페이지에 올리고",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "T11",
+   "rule": "결정 뒤에 새로 생긴 POLICY 경계 질문은 사람에게 다시 올리지 않고 추천값으로 진행하며 «추천값으로 정한 것» 절에 모은다(사용자가 콕 집은 요청과 부딪히면 ⛔)",
+   "anchor": "결정 뒤에 새로 생긴 경계 질문은 사람에게 다시 올리지 않는다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "incident": [
+    "S1125-ask"
+   ],
+   "also": [
+    {
+     "anchor": "워커에게는 pack 을 만들 때 --override 로 그 회차에만 지시한다",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "2단계 사람 답이 난 뒤 수정 워커·시나리오 저자가 새로 낸 POLICY 경계 질문은 사람에게 다시 올리지 않고 추천값으로 진행한다",
+     "home": "router"
+    },
+    {
+     "anchor": "케이스 보고서의 «추천값으로 정한 것» 절에 모아 싣는다",
+     "home": "references/evidence-contract.md"
+    }
+   ]
+  },
+  {
+   "id": "I9",
+   "rule": "0-pre 접수 표 승인과 0b 계획 승인은 예/아니오 한 문항이면 «간단 확인» 으로 물어도 되고, 한 번에 물을 수 있으면 한 번에 묻는다",
+   "anchor": "접수 표 승인이 «이대로 접수해도 되나» 하나뿐이면",
+   "home": "references/intake.md",
+   "enforced_by": "약속(질문 창 훅이 header «간단 확인» 한 문항만 세지 않고 통과시킨다)",
+   "incident": [
+    "S1125-ask"
+   ],
+   "also": [
+    {
+     "anchor": "물을 것이 «이 계획대로 진행해도 되나» 하나뿐이면",
+     "home": "references/batching.md"
+    },
+    {
+     "anchor": "0-pre 접수 표 승인과 0b 배치 계획 승인은 예/아니오 한 문항이면",
+     "home": "router"
+    }
+   ]
+  },
+  {
+   "id": "O25",
+   "rule": "오케스트레이터 세션이 바뀌면 run-use 로 코디네이터를 다시 붙이고, 같은 일이 두 번 나면 수정 워커를 같은 정의의 인프로세스 Agent 로 띄운다",
+   "anchor": "오케스트레이터 세션이 바뀌면 orca orchestration run-use --id <run_…> 으로 코디네이터를 다시 붙여야 wait 가 산다",
+   "home": "references/worker-lifecycle.md",
+   "enforced_by": "약속",
+   "incident": [
+    "S1125-session"
+   ],
+   "also": [
+    {
+     "anchor": "같은 일이 두 번 나면 같은 역할 정의(qa-batch-fixer)를 인프로세스 Agent 로 띄운다",
+     "home": "references/worker-lifecycle.md"
+    },
+    {
+     "anchor": "오케스트레이터 세션이 바뀌면 orca orchestration run-use --id <run_…> 으로 코디네이터를 다시 붙인다",
+     "home": "router"
+    },
+    {
+     "anchor": "세션을 바꾼 뒤 wait·check 가 «no coordinator» 로 실패했다",
+     "home": "router"
+    }
+   ]
+  }
+ ],
+ "constants": [
+  {
+   "id": "N1",
+   "name": "REQUIRED_VERIFIERS",
+   "source": "../qa-defect-loop/scripts/qa_case.py",
+   "kind": "int",
+   "patterns": [
+    {
+     "re": "서로 다른 검증자 ≥\\s*(\\d+)",
+     "in": "skill"
+    },
+    {
+     "re": "검증자 ≥\\s*(\\d+) · 자평 금지",
+     "in": "skill"
+    },
+    {
+     "re": "runtime-qa-verifier ≥\\s*(\\d+)",
+     "in": "skill"
+    },
+    {
+     "re": "격리 검증자 증거 (\\d+)명",
+     "in": "skill"
+    },
+    {
+     "re": "격리 검증자 (\\d+)명\\(codex 표 제외\\)",
+     "in": "skill"
+    },
+    {
+     "re": "격리 에이전트 ≥\\s*(\\d+) 다수결",
+     "in": "../qa-defect-loop/SKILL.md"
+    },
+    {
+     "re": "격리 검증자 ≥\\s*(\\d+)\\(REQUIRED_VERIFIERS",
+     "in": "../qa-defect-loop/SKILL.md"
+    },
+    {
+     "re": "라운드마다 격리 검증자 (\\d+)명 · 마지막 라운드",
+     "in": "../qa-defect-loop/SKILL.md"
+    },
+    {
+     "re": "격리 검증자 (\\d+)명·최대",
+     "in": "../qa-defect-loop/SKILL.md"
+    },
+    {
+     "re": "라운드마다 격리 검증자 (\\d+)명 이상",
+     "in": "../qa-defect-verify/SKILL.md"
+    },
+    {
+     "re": "마지막 라운드 검증자 (\\d+)명과",
+     "in": "../qa-defect-verify/SKILL.md"
+    },
+    {
+     "re": "격리 검증자 ≥\\s*(\\d+) 을 한 명씩",
+     "in": "../qa-defect-verify/SKILL.md"
+    },
+    {
+     "re": "서로 다른 격리 검증자 ≥\\s*(\\d+)\\(qa_case.py",
+     "in": "../qa-defect-verify/SKILL.md"
+    },
+    {
+     "re": "B5 라운드마다 (\\d+)명이어야",
+     "in": "../qa-defect-verify/SKILL.md"
+    },
+    {
+     "re": "라운드 1 은 실빌드 기기 검증자 (\\d+)명",
+     "in": "../qa-defect-verify/SKILL.md"
+    },
+    {
+     "re": "정독하는 (\\d+)명으로 채운다",
+     "in": "../qa-defect-verify/SKILL.md"
+    },
+    {
+     "re": "검증자 <(\\d+)\\(새 케이스는",
+     "in": "../qa-defect-verify/SKILL.md"
+    },
+    {
+     "re": "옛 케이스는 마지막 라운드 격리 검증자 ≥\\s*(\\d+) 과",
+     "in": "../qa-defect-loop/SKILL.md"
+    },
+    {
+     "re": "검증자 (\\d+)명은 서로 다른 id",
+     "in": "../qa-defect-loop/SKILL.md"
+    },
+    {
+     "re": "라운드마다 서로 다른 격리 검증자 (\\d+)명이며",
+     "in": "../qa-defect-loop/scripts/qa_case_verifier_policy.md"
+    },
+    {
+     "re": "QA 결함 루프의 B5 는 라운드마다 격리 검증자 (\\d+)명 이상",
+     "in": "../../agents/isolated-adversarial-verifier.md"
+    },
+    {
+     "re": "QA 결함 루프의 B5 는 라운드마다 격리 검증자 (\\d+)명 이상",
+     "in": "../../agents/runtime-qa-verifier.md"
+    }
+   ]
+  },
+  {
+   "id": "N2",
+   "name": "REQUIRED_CLEAN_STREAK",
+   "source": "../qa-defect-loop/scripts/qa_case.py",
+   "kind": "int",
+   "patterns": [
+    {
+     "re": "HIGH 0 인 라운드 (\\d+)연속",
+     "in": "skill"
+    },
+    {
+     "re": "HIGH 0 인 라운드가 (\\d+)연속이면",
+     "in": "skill"
+    },
+    {
+     "re": "HIGH 0 (\\d+)연속",
+     "in": "../qa-defect-loop/SKILL.md"
+    },
+    {
+     "re": "HIGH 발견 없는 라운드 (\\d+)연속\\(REQUIRED_CLEAN_STREAK\\)",
+     "in": "../qa-defect-loop/SKILL.md"
+    },
+    {
+     "re": "HIGH 발견 없는 라운드 (\\d+)연속으로 통과",
+     "in": "../qa-defect-verify/SKILL.md"
+    },
+    {
+     "re": "REQUIRED_CLEAN_STREAK, 지금 (\\d+)",
+     "in": "../qa-defect-verify/SKILL.md"
+    }
+   ]
+  },
+  {
+   "id": "N3",
+   "name": "MIN_B5_ROUNDS",
+   "source": "../qa-defect-loop/scripts/qa_case.py",
+   "kind": "int",
+   "patterns": [
+    {
+     "re": "B5 (\\d+)라운드 이상",
+     "in": "skill"
+    },
+    {
+     "re": "B5 (\\d+)라운드 이상",
+     "in": "../qa-defect-loop/SKILL.md"
+    },
+    {
+     "re": "B5 (\\d+)라운드 이상",
+     "in": "../qa-defect-verify/SKILL.md"
+    }
+   ]
+  },
+  {
+   "id": "N4",
+   "name": "MAX_VERIFY_ROUNDS",
+   "source": "../qa-defect-loop/scripts/qa_case.py",
+   "kind": "int",
+   "patterns": [
+    {
+     "re": "상한\\((\\d+)\\)에 닿았고",
+     "in": "skill"
+    },
+    {
+     "re": "(\\d+)라운드에 못 채우면",
+     "in": "skill"
+    },
+    {
+     "re": "최대 (\\d+)라운드\\)",
+     "in": "../qa-defect-loop/SKILL.md"
+    },
+    {
+     "re": "B5 (\\d+)라운드 상한",
+     "in": "../qa-defect-loop/SKILL.md"
+    },
+    {
+     "re": "최대 (\\d+)라운드이고",
+     "in": "../qa-defect-verify/SKILL.md"
+    },
+    {
+     "re": "(\\d+)라운드 상한 · 사람 판단 종료",
+     "in": "../qa-defect-verify/SKILL.md"
+    }
+   ]
+  },
+  {
+   "id": "N5",
+   "name": "REQUIRED_REPRO_SUCCESSES",
+   "source": "../qa-defect-loop/scripts/qa_case.py",
+   "kind": "int",
+   "patterns": [
+    {
+     "re": "repro_run 성공 (\\d+)회와 실제 이미지 대조군",
+     "in": "skill"
+    },
+    {
+     "re": "repro_run 성공 (\\d+)회 · 대조군은 실제 이미지",
+     "in": "skill"
+    },
+    {
+     "re": "defect 는 재현 성공 (\\d+)회",
+     "in": "../qa-defect-loop/SKILL.md"
+    }
+   ]
+  },
+  {
+   "id": "N6",
+   "name": "REQUIRE_DEVICE_AFTER_FIX",
+   "source": "../qa-defect-loop/scripts/qa_case.py",
+   "kind": "flag",
+   "patterns": [
+    {
+     "re": "고친 뒤 기기 라운드",
+     "in": "skill"
+    },
+    {
+     "re": "고친 뒤 기기 라운드",
+     "in": "../qa-defect-loop/SKILL.md"
+    },
+    {
+     "re": "고친 뒤 기기 라운드",
+     "in": "../qa-defect-verify/SKILL.md"
+    }
+   ]
+  },
+  {
+   "id": "N7",
+   "name": "MAX_VERIFIERS",
+   "source": "../qa-defect-loop/scripts/qa_case.py",
+   "kind": "int",
+   "patterns": [
+    {
+     "re": "--min-verifiers는 정수 1\\.\\.(\\d+)",
+     "in": "../qa-defect-loop/scripts/qa_case_verifier_policy.md"
+    },
+    {
+     "re": "--minimum 도 정수 1\\.\\.(\\d+)",
+     "in": "../qa-defect-loop/scripts/qa_case_verifier_policy.md"
+    },
+    {
+     "re": "상한 (\\d+)은 기본 인원과 따로",
+     "in": "../qa-defect-loop/scripts/qa_case_verifier_policy.md"
+    },
+    {
+     "re": "verify-policy --minimum (\\d+) 으로 올린다",
+     "in": "../qa-defect-verify/SKILL.md"
+    }
+   ]
+  }
+ ]
+}

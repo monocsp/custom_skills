@@ -1,0 +1,5 @@
+━━━ [remote_ci] Mac mini 큐에 넣는다 — 프리셋 gate · 브랜치 __BRANCH__ @ __SHA8__ · 요청자 selftest@fixture · scope=full
+rcm: submit failed: cannot reach http://127.0.0.1:8787 (Connection refused)
+
+━━━ [remote_ci] ⛔ 게이트를 돌리지 못했다 (rcm 종료코드 2) — 위 메시지 참고. 진단: rcm check · 큐: scripts/remote_ci.sh --status
+    서버에 못 닿았다 — Tailscale 켜졌나(tailscale status) · Mac mini 서버 살아 있나. 진단: rcm check

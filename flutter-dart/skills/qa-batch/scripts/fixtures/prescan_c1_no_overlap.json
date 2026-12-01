@@ -1,0 +1,23 @@
+[
+  {
+    "case_id": "260901-mypage-typography-annotations",
+    "files": ["lib/feature/mypage/ui/mypage_page.dart"],
+    "oracle": "test",
+    "oracle_why": "글자 크기는 위젯 트리 단언으로 본다",
+    "confidence": "high"
+  },
+  {
+    "case_id": "260902-mailbox-illustration-z-order",
+    "files": ["lib/feature/mailbox/ui/mailbox_page.dart"],
+    "oracle": "device",
+    "oracle_why": "z-order 는 렌더 결과라 위젯 트리 단언으로 못 본다",
+    "confidence": "high"
+  },
+  {
+    "case_id": "260903-notice-list-empty-state",
+    "files": ["lib/feature/notice/ui/notice_page.dart", "lib/feature/notice/cubit/notice_cubit.dart"],
+    "oracle": "test",
+    "oracle_why": "빈 상태는 cubit 상태로 재현된다",
+    "confidence": "high"
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "id": "b1dd65a6-7421-4d49-b512-af2b73173db6",
+  "ok": true,
+  "result": {
+    "run": {
+      "id": "run_08e62ae65f27",
+      "objective": "QA 일괄 수정 — 261001 묶음 1개",
+      "coordinator_handle": "term_29437358-0dcc-4675-a4cb-5952945ef3e1",
+      "consumer_generation": 1,
+      "legacy": 0,
+      "created_at": "2026-10-01T00:09:30Z",
+      "updated_at": "2026-10-01T00:09:30Z"
+    },
+    "mutation": {
+      "requestId": "05f53c64-e3d9-41d2-9cb9-d49f1c2340a4",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "1d49c1e3-2609-4318-8ab8-e372ee0d0166"
+  }
+}

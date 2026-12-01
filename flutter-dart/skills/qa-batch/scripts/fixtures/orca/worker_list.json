@@ -1,0 +1,64 @@
+{
+  "id": "5d1b2c3e-1111-4222-8333-444455556666",
+  "ok": true,
+  "result": {
+    "workers": [
+      {
+        "dispatchId": "ctx_e58c2428c147",
+        "taskId": "task_b942c23f558a",
+        "runId": "run_08e62ae65f27",
+        "workerState": "ready",
+        "dispatchStatus": "dispatched",
+        "agentTerminalHandle": "term_c6a5b076-083a-4c9f-9f5f-96e19aa88f67",
+        "terminalState": "active",
+        "resource": {
+          "id": "wtr_764f9d7e17e8",
+          "ownershipState": "owned",
+          "releaseState": "not_requested",
+          "terminalHandle": "term_c6a5b076-083a-4c9f-9f5f-96e19aa88f67",
+          "worktreeId": "repo-id::/repo/my-app-qa-demo"
+        },
+        "projection": {
+          "id": "ctx_e58c2428c147",
+          "dispatchId": "ctx_e58c2428c147",
+          "taskId": "task_b942c23f558a",
+          "runId": "run_08e62ae65f27",
+          "role": "worker",
+          "parent": null,
+          "provider": {"id": "claude", "model": null},
+          "host": {"kind": "local", "id": "local"},
+          "workspace": {"id": "repo-id::/repo/my-app-qa-demo", "kind": "folder_or_worktree"},
+          "stage": {"worker": "ready"}
+        }
+      },
+      {
+        "dispatchId": "ctx_719933e190cc",
+        "taskId": "task_c050275094ef",
+        "runId": "run_08e62ae65f27",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_71dd9640-dd62-4234-a6ac-161da2527ba9",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_1a2b3c4d5e6f",
+          "ownershipState": "owned",
+          "releaseState": "released",
+          "terminalHandle": "term_71dd9640-dd62-4234-a6ac-161da2527ba9",
+          "worktreeId": "repo-id::/repo/my-app-qa-other"
+        },
+        "projection": {
+          "id": "ctx_719933e190cc",
+          "dispatchId": "ctx_719933e190cc",
+          "runId": "run_08e62ae65f27",
+          "role": "worker",
+          "stage": {"worker": "succeeded"}
+        }
+      }
+    ],
+    "page": {"hasMore": false, "nextCursor": null},
+    "scope": {"source": "flag", "runId": "run_08e62ae65f27"}
+  },
+  "_meta": {
+    "runtimeId": "1d49c1e3-2609-4318-8ab8-e372ee0d0166"
+  }
+}

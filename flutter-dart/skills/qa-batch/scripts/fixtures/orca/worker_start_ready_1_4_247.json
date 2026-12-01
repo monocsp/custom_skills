@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "result": {
+    "dispatchId": "ctx_8e28abf5ebbd",
+    "taskId": "task_0c8788545110",
+    "runId": "run_465b4e6e9e50",
+    "state": "ready",
+    "agent": "claude",
+    "model": "claude-sonnet-5-5",
+    "effort": "low",
+    "mode": "terminal",
+    "terminal": "term_ec6721d5-a309-463b-b378-0f2fa84f7c48",
+    "workspace": "c6572f47-de4c-4d2c-9017-a77ee1e6808d::/repo/my-app-qa-demo",
+    "next": "Orca wakes you when workers report; end your turn when you're done."
+  }
+}

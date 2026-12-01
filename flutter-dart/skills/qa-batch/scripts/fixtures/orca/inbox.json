@@ -1,0 +1,81 @@
+{
+  "_fixture": "inbox 응답의 실제 모양(2026-10-01). check 에는 heartbeat 만 나오는데 inbox 에는 워커의 question 이 있던 회차(261001 팻말)를 본떴다. 다른 Run 의 메시지와 이미 본 worker_done 이 섞여 있다.",
+  "id": "5a0405b8-c76e-49a8-9dce-1a9662178328",
+  "ok": true,
+  "result": {
+    "messages": [
+      {
+        "id": "msg_a7a424e96cea",
+        "run_id": "run_08e62ae65f27",
+        "from_handle": "term_92397263-d71a-45d8-aaef-6b87881691fb",
+        "to_handle": "run:run_08e62ae65f27",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_39efe2198d8e\",\"dispatchId\":\"ctx_f15d90bb5f9a\",\"phase\":\"waiting\"}",
+        "read": 0,
+        "sequence": 419,
+        "created_at": "2026-10-01T02:34:41Z",
+        "delivered_at": null,
+        "delivery_contract": "current_delivery"
+      },
+      {
+        "id": "msg_6ffa34958444",
+        "run_id": "run_08e62ae65f27",
+        "from_handle": "term_29437358-0dcc-4675-a4cb-5952945ef3e1",
+        "to_handle": "dispatch:ctx_f15d90bb5f9a",
+        "subject": "참고: dev 에 기능 간 로직 import 금지 lint 머지",
+        "body": "오케스트레이터가 워커에게 보낸 안내다. 받는 쪽이 run 이 아니라 dispatch 라 사건이 아니다.",
+        "type": "status",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": null,
+        "read": 0,
+        "sequence": 418,
+        "created_at": "2026-10-01T02:26:01Z",
+        "delivered_at": null,
+        "delivery_contract": "current_delivery"
+      },
+      {
+        "id": "msg_003bde1de10e",
+        "run_id": "run_08e62ae65f27",
+        "from_handle": "term_92397263-d71a-45d8-aaef-6b87881691fb",
+        "to_handle": "run:run_08e62ae65f27",
+        "subject": "붙여넣기 툴바 결정이 필요하다",
+        "body": "툴바를 없앨지 사람 결정을 기다린다. 기본값은 «툴바 유지» 다.",
+        "type": "question",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_39efe2198d8e\",\"dispatchId\":\"ctx_f15d90bb5f9a\"}",
+        "read": 1,
+        "sequence": 417,
+        "created_at": "2026-10-01T02:04:41Z",
+        "delivered_at": "2026-10-01T02:04:42Z",
+        "delivery_contract": "current_delivery"
+      },
+      {
+        "id": "msg_14ed064aff29",
+        "run_id": "run_a9361cc360da",
+        "from_handle": "term_f5827769-8044-4c46-b422-42041c6cc3d3",
+        "to_handle": "run:run_a9361cc360da",
+        "subject": "다른 회차의 3단계 완료",
+        "body": "다른 Run 의 메시지다. 이 회차의 사건이 아니다.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"dispatchId\":\"ctx_aaaabbbbcccc\",\"outcome\":\"succeeded\"}",
+        "read": 1,
+        "sequence": 416,
+        "created_at": "2026-10-01T01:18:32Z",
+        "delivered_at": "2026-10-01T01:18:32Z",
+        "delivery_contract": "current_delivery"
+      }
+    ],
+    "count": 4
+  },
+  "_meta": {
+    "runtimeId": "1d49c1e3-2609-4318-8ab8-e372ee0d0166"
+  }
+}

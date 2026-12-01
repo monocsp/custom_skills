@@ -1,0 +1,37 @@
+{
+  "_fixture": "2026-10-17 실제 응답(orca 1.4.224 · 끝난 워커 하나를 `worker-read --dispatch … --source transcript --limit 3 --json` 으로 읽음)의 칸 구조를 본떴다. 메시지 내용·id·커서·시각은 가짜다. 실제 응답에서 값이 «…» 로만 전해진 칸(sourceExact·sourceIdentity·provider·status·projection·fallbackReason)은 꼴만 맞췄다. hasMore 칸은 실제로 없다 — 다음 쪽 표지는 transcript.limited 와 transcript.nextCursor 이고, 행은 transcript.messages 다. contentComplete·clipping·warnings 는 Orca 보관본이 오래된 메시지를 덜어 냈다는 표지다(우리가 더 읽을 수 없다).",
+  "id": "7b1e9a40-1111-4222-8333-444455550010",
+  "ok": true,
+  "result": {
+    "source": "transcript",
+    "sourceExact": true,
+    "sourceIdentity": "transcript:fake-session-0001",
+    "provider": "claude",
+    "dispatchId": "ctx_e58c2428c147",
+    "archived": true,
+    "contentComplete": false,
+    "clipping": ["message_limit", "message_limit_or_scan_window", "transcript_payload"],
+    "warnings": ["Oversized transcript text was clipped.", "Oversized tool input was clipped.",
+                 "Older transcript messages were omitted from the bounded archive."],
+    "cursor": "owr1_fake0000",
+    "transcript": {
+      "messages": [
+        {"id": "msg-fake-0001", "role": "user", "source": "transcript", "timestamp": "2026-10-17T01:00:00Z",
+         "blocks": [{"type": "text", "text": "너는 QA 일괄 수정의 묶음 담당이다(가짜 spec)."}]},
+        {"id": "msg-fake-0002", "role": "assistant", "source": "transcript", "timestamp": "2026-10-17T01:00:05Z",
+         "blocks": [{"type": "text", "text": "에이전트 정의부터 읽는다(가짜)."}]},
+        {"id": "msg-fake-0003", "role": "assistant", "source": "transcript", "timestamp": "2026-10-17T01:00:09Z",
+         "blocks": [{"type": "tool_use", "name": "Read", "input": {"file_path": "/abs/wt/.claude/agents/qa-batch-fixer.md"}}]}
+      ],
+      "nextCursor": "owr1_fake0001",
+      "limited": true,
+      "returnedMessageCount": 3
+    },
+    "status": {"liveness": "exited", "terminal": "released", "worker": "succeeded"},
+    "projection": {"id": "ctx_e58c2428c147", "stage": {"worker": "succeeded"}},
+    "fallbackReason": null
+  },
+  "_meta": {
+    "runtimeId": "1d49c1e3-2609-4318-8ab8-e372ee0d0166"
+  }
+}

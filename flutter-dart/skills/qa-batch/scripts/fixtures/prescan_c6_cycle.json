@@ -1,0 +1,16 @@
+[
+  {
+    "case_id": "260901-home-token",
+    "files": ["lib/feature/home/ui/home_page.dart"],
+    "oracle": "test",
+    "confidence": "high",
+    "depends_on": ["260902-bag-token"]
+  },
+  {
+    "case_id": "260902-bag-token",
+    "files": ["lib/feature/bag/ui/bag_page.dart"],
+    "oracle": "test",
+    "confidence": "high",
+    "depends_on": ["260901-home-token"]
+  }
+]

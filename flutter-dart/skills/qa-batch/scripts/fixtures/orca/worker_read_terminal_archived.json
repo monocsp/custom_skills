@@ -1,0 +1,28 @@
+{
+  "_fixture": "Orca 1.4.224 번들 소스(app.asar 의 lUr — 해제된 워커의 터미널 보관본 읽기)를 따라 만든 한 쪽. 실제 응답을 받은 것은 아니다. 처음부터 읽고, 한 쪽은 --limit 줄(기본 2000·최대 10000)이며, 남은 줄이 있을 때만 terminal.nextCursor 와 cursor 를 준다(끝이면 null). limited·hasMore 칸은 없다. contentComplete 는 늘 false 이고 archived 는 true 다. 줄 내용·핸들·커서는 가짜다.",
+  "id": "7b1e9a40-1111-4222-8333-444455550020",
+  "ok": true,
+  "result": {
+    "dispatchId": "ctx_e58c2428c147",
+    "source": "terminal",
+    "sourceIdentity": "released-terminal:fake-0001",
+    "terminal": {
+      "handle": "term_c6a5b076-083a-4c9f-9f5f-96e19aa88f67",
+      "status": "exited",
+      "tail": ["$ claude (가짜)", "1단계 진단을 시작한다(가짜)"],
+      "truncated": false,
+      "nextCursor": "owr1_fakeTermArchive1",
+      "returnedLineCount": 2
+    },
+    "cursor": "owr1_fakeTermArchive1",
+    "status": {"worker": "succeeded", "terminal": "exited", "liveness": "exited"},
+    "fallbackReason": null,
+    "sourceExact": false,
+    "contentComplete": false,
+    "warnings": [],
+    "archived": true
+  },
+  "_meta": {
+    "runtimeId": "1d49c1e3-2609-4318-8ab8-e372ee0d0166"
+  }
+}
