@@ -75,7 +75,10 @@ bash scripts/install.sh --project ~/work/my-app --uninstall # 이 저장소를 �
 ```
 
 - 링크할 목록은 `bundles/<이름>.txt` 가 정한다. 기본 묶음은 `dev-loop`([목록](../bundles/dev-loop.txt))이고 `--bundle` 로 바꾼다.
+  QA 결함 루프는 `--bundle qa-loop`([목록](../bundles/qa-loop.txt))이고 dev-loop 위에 얹는다.
   프로젝트 모드에서는 `.installignore` 를 보지 않는다.
+- 묶음 항목은 저장소에서 `flutter-dart/skills/<이름>` 처럼 폴더 아래에 있어도, 프로젝트에는 `.claude/skills/<이름>`,
+  `.claude/agents/<이름>.md` 로 평평하게 링크된다. 전역 설치는 루트의 `skills/`·`agents/` 만 훑으므로 `flutter-dart/` 는 전역에 링크되지 않는다.
 - 묶음은 한 벌로 링크해야 한다. 스킬끼리 `../_shared/`, `../develop-looping-process/scripts/dlp.py`, `../../agents/` 를
   상대경로로 부르기 때문이다.
 - 충돌 처리는 전역 모드와 같다. 프로젝트에 같은 이름의 실체 폴더가 있으면 건드리지 않고 건너뛴 뒤 종료 코드 `1` 을 낸다.
@@ -83,7 +86,7 @@ bash scripts/install.sh --project ~/work/my-app --uninstall # 이 저장소를 �
 - 이 저장소 자신을 대상으로 주면 거부한다.
 - 링크 뒤에는 프로젝트 루트에서 `python3 .claude/skills/develop-looping-process/scripts/dlp.py paths` 로 경로를 확인한다.
   설정 파일(`.dlp/config.json`)이 없어도 기본값으로 돈다. 스키마는
-  [`project-config.md`](../skills/develop-looping-process/references/project-config.md).
+  [`project-config.md`](../flutter-dart/skills/develop-looping-process/references/project-config.md).
 - 링크는 이 머신의 절대경로를 가리키므로, 그 프로젝트에서 `.claude/skills` 를 커밋할지는 프로젝트가 정한다.
 
 ## 설치 검증

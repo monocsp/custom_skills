@@ -31,14 +31,17 @@ description: >
 | `git-commit-pr` | skill | 커밋 메시지 작성, 푸시, PR 생성 |
 | `humanize-korean` | skill | AI가 쓴 한글의 "AI 티" 탐지·윤문 |
 | 에이전트 12개 | agents | `humanize-korean` 파이프라인 소속 |
-| 개발 루프 13개 + `_shared` | skills | `develop-lite`·`develop-looping-process`·`develop-batch` 와 단계·보조 스킬 — **전역 설치 금지, 프로젝트에만** |
-| 개발 루프 에이전트 8개 | agents | 단계 담당(`plan-lead`·`build-lead`·`develop-batch-worker`), 손일 셋, 검증자 둘 |
+| `flutter-dart/` 개발 루프 13개 + `_shared` | skills | `develop-lite`·`develop-looping-process`·`develop-batch` 와 단계·보조 스킬 — **전역 설치 금지, 프로젝트에만** |
+| `flutter-dart/` 개발 루프 에이전트 8개 | agents | 단계 담당(`plan-lead`·`build-lead`·`develop-batch-worker`), 손일 셋, 검증자 둘 |
+| `flutter-dart/` QA 결함 루프 13개 + 에이전트 3개 | skills·agents | `qa-batch`·`qa-defect-loop` 와 B1~B6 단계, 시뮬레이터 보조 — 원본 레포 구조를 아직 전제한다(일반화 전) |
 
-**개발 루프 파이프라인은 전역에 링크하지 않는다.** 트리거가 넓어서 Flutter 와 무관한 작업에서도
-발동하기 때문이다. 쓰려는 프로젝트에 `bash scripts/install.sh --project <경로>` 로 붙인다(목록은
-`bundles/dev-loop.txt`). 프로젝트별 경로·게이트는 그 프로젝트의 `.dlp/config.json` 이 정한다.
-구조를 물으면 `docs/DEV-PIPELINE.md`(구현 도식)와
-`skills/develop-looping-process/references/loop-overview.md`(루프 개관)로 안내한다.
+**Flutter 개발 루프와 QA 결함 루프는 `flutter-dart/` 아래에 있고 전역에 링크하지 않는다.** 트리거가 넓어서
+Flutter 와 무관한 작업에서도 발동하기 때문이다. 전역 설치기는 루트의 `skills/`·`agents/` 만 훑는다.
+쓰려는 프로젝트에 `bash scripts/install.sh --project <경로>` 로 붙이고(목록은 `bundles/dev-loop.txt`),
+QA 결함 루프는 그 위에 `--bundle qa-loop` 로 얹는다. 프로젝트별 경로·게이트는 그 프로젝트의 `.dlp/config.json` 이 정한다.
+카탈로그와 테스트 순서는 `flutter-dart/README.md`, 구조는 `flutter-dart/docs/DEV-PIPELINE.md`(구현 도식)와
+`flutter-dart/skills/develop-looping-process/references/loop-overview.md`(루프 개관)로 안내한다.
+QA 묶음을 다른 프로젝트에 맞추는 작업 목록은 `flutter-dart/docs/QA-GENERALIZE.md` 다.
 
 `~/.claude` 에는 이 레포가 관리하지 않는 스킬도 함께 있다(`skill-creator`, `md-to-pdf`,
 `orca-cli` 등). 링크가 아니라 실체이거나 다른 저장소를 가리키는 항목이며,
