@@ -1,0 +1,12 @@
+{
+  "_fixture": "합성 — orca 1.4.224 worker-release 도움말(«Idempotent: repeating the call reports already_released. Only release_unknown exits 1; retained, release_pending, and already_released exit 0.»)을 따라 만든 모양. 결과 낱말이 어느 칸에 오는지는 재지 못했다 — release 는 result.release·result.outcome·result.releaseState·result.resource.releaseState·result.state 를 차례로 본다. 실제 응답을 받으면 이 파일을 그것으로 갈아 끼운다.",
+  "id": "6c0e5b2a-1111-4222-8333-444455550003",
+  "ok": true,
+  "result": {
+    "dispatchId": "ctx_e58c2428c147",
+    "release": "released"
+  },
+  "_meta": {
+    "runtimeId": "1d49c1e3-2609-4318-8ab8-e372ee0d0166"
+  }
+}

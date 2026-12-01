@@ -1,0 +1,272 @@
+{
+ "note": "qa-batch 회차 261010 자유대화 UI 9건 · 손일 위임 규칙(2026-10-14) 전 · usage_report.py --qa-run run_d97e20b8ee64 --since 2026-10-10T15:10:00Z --until 2026-10-11T02:15:00Z --cases 9 (2026-10-14 후속 PR 에서 general_agents_off_rule·off_rule_agents 를 더해 다시 만들었다)",
+ "round": "run_d97e20b8ee64",
+ "kind": "qa",
+ "window": {
+  "since": "2026-10-10T15:10:00+00:00",
+  "until": "2026-10-11T02:15:00+00:00"
+ },
+ "off_rule_agents": [
+  {
+   "launcher": "오케스트레이터",
+   "description": "Review case 2 diff and tests",
+   "model": "claude-sonnet-5-5",
+   "effort": "max"
+  },
+  {
+   "launcher": "오케스트레이터",
+   "description": "Recompute device curves case 3",
+   "model": "claude-sonnet-5-5",
+   "effort": "max"
+  },
+  {
+   "launcher": "오케스트레이터",
+   "description": "Case 3 code and scenario review",
+   "model": "claude-sonnet-5-5",
+   "effort": "max"
+  }
+ ],
+ "warnings": [],
+ "roles": {
+  "오케스트레이터: 그 밖": {
+   "responses": 1486,
+   "output": 1290284,
+   "input": 3104,
+   "cache_read": 802384991,
+   "cache_write_5m": 0,
+   "cache_write_1h": 3042172,
+   "usd": 210.63,
+   "agents": 0,
+   "lost": 0,
+   "models": {
+    "claude-opus-5-5·max": 1486
+   },
+   "share": 0.2879,
+   "ctx_median": 522784
+  },
+  "B5 기기 검증": {
+   "responses": 1459,
+   "output": 1313809,
+   "input": 2920,
+   "cache_read": 596474871,
+   "cache_write_5m": 4377597,
+   "cache_write_1h": 0,
+   "usd": 143.38,
+   "agents": 6,
+   "lost": 0,
+   "models": {
+    "claude-sonnet-5-5·max": 1459
+   },
+   "share": 0.196,
+   "ctx_median": 371092
+  },
+  "회귀 테스트 작성": {
+   "responses": 1268,
+   "output": 2782336,
+   "input": 2546,
+   "cache_read": 245030652,
+   "cache_write_5m": 6489997,
+   "cache_write_1h": 0,
+   "usd": 137.11,
+   "agents": 24,
+   "lost": 0,
+   "models": {
+    "claude-opus-5-5·max": 1268
+   },
+   "share": 0.1874,
+   "ctx_median": 182636
+  },
+  "3단계 워커": {
+   "responses": 617,
+   "output": 827005,
+   "input": 1294,
+   "cache_read": 166966745,
+   "cache_write_5m": 0,
+   "cache_write_1h": 2717322,
+   "usd": 71.68,
+   "agents": 0,
+   "lost": 0,
+   "models": {
+    "claude-opus-5-5·xhigh": 617
+   },
+   "share": 0.098,
+   "ctx_median": 245566
+  },
+  "격리 검증(정독)": {
+   "responses": 381,
+   "output": 585946,
+   "input": 762,
+   "cache_read": 185839759,
+   "cache_write_5m": 2362325,
+   "cache_write_1h": 0,
+   "usd": 48.93,
+   "agents": 3,
+   "lost": 0,
+   "models": {
+    "claude-sonnet-5-5·max": 381
+   },
+   "share": 0.0669,
+   "ctx_median": 506658
+  },
+  "1단계 워커": {
+   "responses": 336,
+   "output": 440939,
+   "input": 676,
+   "cache_read": 78745571,
+   "cache_write_5m": 0,
+   "cache_write_1h": 1547244,
+   "usd": 36.95,
+   "agents": 0,
+   "lost": 0,
+   "models": {
+    "claude-opus-5-5·xhigh": 336
+   },
+   "share": 0.0505,
+   "ctx_median": 242634
+  },
+  "B1 분류": {
+   "responses": 281,
+   "output": 419265,
+   "input": 562,
+   "cache_read": 59057197,
+   "cache_write_5m": 1062239,
+   "cache_write_1h": 0,
+   "usd": 25.51,
+   "agents": 3,
+   "lost": 0,
+   "models": {
+    "claude-opus-5-5·max": 281
+   },
+   "share": 0.0349,
+   "ctx_median": 225152
+  },
+  "시나리오 작성": {
+   "responses": 27,
+   "output": 1421840,
+   "input": 68,
+   "cache_read": 806659,
+   "cache_write_5m": 1685773,
+   "cache_write_1h": 0,
+   "usd": 18.59,
+   "agents": 9,
+   "lost": 0,
+   "models": {
+    "claude-sonnet-5-5·max": 27
+   },
+   "share": 0.0254,
+   "ctx_median": 61295
+  },
+  "일반 에이전트": {
+   "responses": 312,
+   "output": 315540,
+   "input": 630,
+   "cache_read": 58624883,
+   "cache_write_5m": 963539,
+   "cache_write_1h": 0,
+   "usd": 17.29,
+   "agents": 3,
+   "lost": 0,
+   "models": {
+    "claude-sonnet-5-5·max": 312
+   },
+   "share": 0.0236,
+   "ctx_median": 179345
+  },
+  "0a 선스캔": {
+   "responses": 186,
+   "output": 362430,
+   "input": 372,
+   "cache_read": 24236779,
+   "cache_write_5m": 1648166,
+   "cache_write_1h": 0,
+   "usd": 12.59,
+   "agents": 9,
+   "lost": 0,
+   "models": {
+    "claude-sonnet-5-5·max": 186
+   },
+   "share": 0.0172,
+   "ctx_median": 135828
+  },
+  "글쓰기": {
+   "responses": 52,
+   "output": 150456,
+   "input": 104,
+   "cache_read": 3855946,
+   "cache_write_5m": 735330,
+   "cache_write_1h": 0,
+   "usd": 7.46,
+   "agents": 7,
+   "lost": 0,
+   "models": {
+    "claude-opus-5-5·high": 52
+   },
+   "share": 0.0102,
+   "ctx_median": 78608
+  },
+  "오케스트레이터: 생존 신호 대기": {
+   "responses": 15,
+   "output": 4163,
+   "input": 30,
+   "cache_read": 6117310,
+   "cache_write_5m": 0,
+   "cache_write_1h": 6790,
+   "usd": 1.36,
+   "agents": 0,
+   "lost": 0,
+   "models": {
+    "claude-opus-5-5·max": 15
+   },
+   "share": 0.0019,
+   "ctx_median": 466262
+  }
+ },
+ "totals": {
+  "responses": 6420,
+  "output": 9914013,
+  "input": 13068,
+  "cache_read": 2228141363,
+  "cache_write_5m": 19324966,
+  "cache_write_1h": 7313528,
+  "agents": 64,
+  "lost": 0,
+  "usd": 731.48
+ },
+ "units": {
+  "heartbeat_wakes": 5,
+  "heartbeat_responses": 15,
+  "heartbeat_cache_read": 6117310,
+  "component_reviews": 0,
+  "re_reviews": 0,
+  "lost_agents": 0,
+  "general_agents": 3,
+  "general_agents_opus": 0,
+  "general_agents_off_rule": 3,
+  "usd_per_component_review": 0.0,
+  "cases": 9,
+  "usd_per_case": 81.28,
+  "orchestrator_share": 0.2898,
+  "orchestrator_responses": 1486,
+  "orchestrator_ctx_median": 522784,
+  "verifiers": 9,
+  "usd_per_verifier": 21.368,
+  "regression_runs": 24,
+  "usd_per_regression_run": 5.713,
+  "general_agents_share": 0.0236
+ },
+ "agents_by_role": {
+  "0a 선스캔": 9,
+  "B5 기기 검증": 6,
+  "시나리오 작성": 9,
+  "격리 검증(정독)": 3,
+  "B1 분류": 3,
+  "글쓰기": 7,
+  "일반 에이전트": 3,
+  "회귀 테스트 작성": 24
+ },
+ "cost_share_by_kind": {
+  "cache_read": 0.6092,
+  "output": 0.2164,
+  "cache_write": 0.1744
+ }
+}

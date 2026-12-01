@@ -1,0 +1,6 @@
+[
+  {"case_id": "260917-glob-a", "files": ["lib/feature/mailbox/**"],
+   "oracle": "test", "oracle_why": "글롭 거부 픽스처", "confidence": "high"},
+  {"case_id": "260917-glob-b", "files": ["lib/feature/mailbox/ui/mailbox_page.dart"],
+   "oracle": "test", "oracle_why": "같은 파일을 만진다", "confidence": "high"}
+]

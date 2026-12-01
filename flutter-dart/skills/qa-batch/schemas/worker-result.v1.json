@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "qa-batch-worker-result/1",
+  "title": "qa-batch 묶음 담당 결과(스키마 v1)",
+  "description": "1단계 진단·3단계 수정 묶음 담당이 끝낼 때 <워크트리>/build/qa-batch/result-<stage>.json 에 쓰는 결과다. 오케스트레이터는 긴 보고문 대신 이 파일을 scripts/worker_result.py validate 로 검사한 뒤 원장에 옮긴다. 경로는 워크트리 기준 상대경로로 쓴다. 이 문서는 칸의 뜻을 적은 것이고, 실제 거부 규칙(git·파일·해시 대조 포함)은 worker_result.py 가 정본이다. worker_result.py 자기검증이 이 문서의 칸·허용 값이 코드와 같은지 대조한다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "stage", "status", "batch", "worktree", "base_sha", "head_sha", "case_ids", "cases",
+               "blocking_decisions", "new_case_candidates", "prescan_corrections", "rcm_test_paths", "next_action", "logs"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "stage": {"enum": ["diagnose", "fix"], "description": "pack 의 stage 그대로"},
+    "status": {"enum": ["ok", "blocked", "failed"],
+               "description": "ok = 이 단계 일을 끝냈다(진단은 ⛔ 가 남아도 ok). blocked = 사람 결정 없이는 못 나아간다. failed = 못 끝냈다"},
+    "run_id": {"type": ["string", "null"], "description": "pack 의 run_id 그대로(run_… 꼴). pack 에 없으면 null"},
+    "dispatch_id": {"type": ["string", "null"], "description": "아는 경우만(ctx_… 꼴). 모르면 null"},
+    "batch": {"type": "string", "description": "묶음 브랜치. 워크트리가 서 있는 브랜치와 같아야 한다"},
+    "worktree": {"type": "string", "description": "워크트리 절대경로(pack 의 worktree 그대로)"},
+    "base_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$", "description": "pack 의 base_sha 그대로"},
+    "head_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$",
+                 "description": "끝낼 때의 git HEAD. 진단은 base_sha 와 같아야 한다(커밋 금지)"},
+    "case_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1,
+                 "description": "배정받은 케이스 id 전부. cases[].case_id 집합·pack 의 케이스 집합과 같아야 한다"},
+    "cases": {"type": "array", "minItems": 1,
+              "description": "케이스마다 하나. stage 가 diagnose 면 $defs.diagnose_case, fix 면 $defs.fix_case 꼴",
+              "items": {"oneOf": [{"$ref": "#/$defs/diagnose_case"}, {"$ref": "#/$defs/fix_case"}]}},
+    "blocking_decisions": {"type": "array", "items": {"$ref": "#/$defs/decision"},
+                           "description": "차단질문 ⛔. AGENTS.md Decision preflight 의 태그를 단다. 없으면 빈 배열"},
+    "new_case_candidates": {"type": "array", "items": {"$ref": "#/$defs/new_case"},
+                            "description": "범위 밖에서 본 곁가지 결함(고치지 않고 적기만). 없으면 빈 배열"},
+    "prescan_corrections": {"type": "array", "items": {"$ref": "#/$defs/prescan_correction"},
+                            "description": "선스캔 §1-1 정정. 키를 더하거나 빼지 않는다. 없으면 빈 배열"},
+    "rcm_test_paths": {"type": "array", "items": {"type": "string"},
+                       "description": "오케스트레이터가 rcm 으로 돌려야 할 테스트 경로(test/ 아래). 없으면 빈 배열"},
+    "next_action": {"enum": ["await_decision", "ready_for_fix", "ready_for_gate", "needs_replan", "human"],
+                    "description": "diagnose 는 await_decision·ready_for_fix·needs_replan·human, fix 는 ready_for_gate·await_decision·needs_replan·human. 막는 ⛔ 가 있으면 await_decision, 선스캔 정정으로 묶음을 다시 짜야 하면 needs_replan"},
+    "logs": {"type": "array", "items": {"$ref": "#/$defs/log"},
+             "description": "남긴 로그(build/qa-batch/ 아래 권장). red_check·green_check·mutation_checks 의 log_path 는 전부 여기 있어야 한다"},
+    "notes": {"type": "string", "description": "사람이 읽을 메모(선택)"}
+  },
+  "$defs": {
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["case_id", "id", "tag", "question", "default", "evidence_ref", "blocking"],
+      "properties": {
+        "case_id": {"type": "string"},
+        "id": {"type": "string", "description": "케이스 안에서 겹치지 않는 이름(Q1 등). 원장 BLK 번호는 오케스트레이터가 붙인다"},
+        "tag": {"enum": ["EXTERNAL", "POLICY", "RESOLVED"]},
+        "question": {"type": "string", "description": "화면에 보이는 말로 쓴 질문"},
+        "default": {"type": ["string", "null"], "description": "POLICY 면 필수(기본값·추천)"},
+        "evidence_ref": {"type": ["string", "null"], "description": "RESOLVED 면 필수 — 이미 답이 있는 자리 파일:라인"},
+        "blocking": {"type": "boolean", "description": "POLICY 는 true, RESOLVED 는 false, EXTERNAL 은 차단 여부를 적는다"}
+      }
+    },
+    "new_case": {
+      "type": "object", "additionalProperties": false, "required": ["title", "why"],
+      "properties": {"title": {"type": "string"}, "why": {"type": "string"}}
+    },
+    "prescan_correction": {
+      "type": "object", "additionalProperties": false, "required": ["case_id", "oracle", "confidence"],
+      "properties": {
+        "case_id": {"type": "string"},
+        "files": {"type": ["array", "null"], "items": {"type": "string"},
+                  "description": "빈 배열 = 건드릴 파일 없음. 모르면 키를 뺀다(null 도 «모름»)"},
+        "oracle": {"enum": ["test", "device"]},
+        "oracle_why": {"type": "string"},
+        "confidence": {"enum": ["high", "low"]}
+      }
+    },
+    "log": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "path", "sha256"],
+      "properties": {"kind": {"type": "string"}, "path": {"type": "string"},
+                     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+    },
+    "file_ref": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "path", "sha256"],
+      "properties": {"kind": {"type": "string"}, "path": {"type": "string"},
+                     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                     "src": {"type": "string", "description": "kind 가 annotated 면 필수 — 표시를 얹은 원본 캡처"},
+                     "note": {"type": "string"}}
+    },
+    "check_run": {
+      "type": "object", "additionalProperties": false, "required": ["cmd", "exit_code", "log_path"],
+      "properties": {"cmd": {"type": "string"}, "exit_code": {"type": "integer"}, "log_path": {"type": "string"}}
+    },
+    "mutation": {
+      "type": "object", "additionalProperties": false, "required": ["expected", "observed", "log_path"],
+      "properties": {"expected": {"enum": ["green", "red"]}, "observed": {"enum": ["green", "red"]},
+                     "log_path": {"type": "string"}}
+    },
+    "diagnose_case": {
+      "type": "object", "additionalProperties": false,
+      "required": ["case_id", "root_cause", "affected_files", "cause_layer", "layer_evidence", "proposed_changes",
+                   "regression_plan", "other_screens_impact", "capture_refs", "card_path"],
+      "properties": {
+        "case_id": {"type": "string"},
+        "root_cause": {
+          "type": ["object", "null"], "additionalProperties": false,
+          "required": ["summary", "verified", "verification_note"],
+          "properties": {"summary": {"type": "string"},
+                         "verified": {"enum": ["reversed-repro", "hypothesis"],
+                                      "description": "뒤집으면 증상이 재현되는가로 실증했으면 reversed-repro, 못 했으면 hypothesis"},
+                         "verification_note": {"type": "string"}}
+        },
+        "affected_files": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["path", "line_start", "line_end"],
+          "properties": {"path": {"type": "string"}, "line_start": {"type": "integer", "minimum": 1},
+                         "line_end": {"type": "integer", "minimum": 1}}}},
+        "cause_layer": {"enum": ["ui", "cubit", "domain", "repository", "provider", "model", "core", "design_system",
+                                 "app", "asset", "platform", "build", "server", null],
+                        "description": "qa_case.py CAUSE_LAYERS 와 같다. 서버 탓이면 server"},
+        "layer_evidence": {"type": ["string", "null"], "description": "그 층을 고른 근거 파일:라인"},
+        "proposed_changes": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["path", "change"],
+          "properties": {"path": {"type": "string"}, "change": {"type": "string"}}}},
+        "regression_plan": {
+          "type": ["object", "null"], "additionalProperties": false,
+          "required": ["test_path", "assertion", "red_expected", "fail_open_check"],
+          "properties": {"test_path": {"type": "string"}, "assertion": {"type": "string"},
+                         "red_expected": {"type": "string"}, "fail_open_check": {"type": "string"}}
+        },
+        "other_screens_impact": {
+          "type": ["object", "null"], "additionalProperties": false, "required": ["none", "evidence"],
+          "properties": {"none": {"type": "boolean"}, "evidence": {"type": "string"}}
+        },
+        "capture_refs": {"type": "array", "items": {"$ref": "#/$defs/file_ref"}},
+        "card_path": {"type": "string", "description": "docs/renew-guide/qa-cases/<case_id>/ 아래 진단 카드(case.md)"},
+        "notes": {"type": "string"}
+      }
+    },
+    "fix_case": {
+      "type": "object", "additionalProperties": false,
+      "required": ["case_id", "changed_files", "test_files", "red_check", "green_check", "mutation_checks",
+                   "commit_sha", "leftover"],
+      "properties": {
+        "case_id": {"type": "string"},
+        "changed_files": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["path", "change"],
+          "properties": {"path": {"type": "string"}, "change": {"enum": ["A", "M", "D"]}}}},
+        "test_files": {"type": "array", "items": {"type": "string"}, "description": "회귀 테스트 파일(test/ 아래)"},
+        "red_check": {"oneOf": [{"$ref": "#/$defs/check_run"}, {"type": "null"}],
+                      "description": "수정 전 코드에서 빨간 실행(exit_code 가 0 이 아니어야 한다)"},
+        "green_check": {"oneOf": [{"$ref": "#/$defs/check_run"}, {"type": "null"}],
+                        "description": "수정 뒤 초록 실행(exit_code 0)"},
+        "mutation_checks": {
+          "type": ["object", "null"], "additionalProperties": false,
+          "required": ["equivalent_refactor", "defect_in_refactor", "target_deleted"],
+          "properties": {"equivalent_refactor": {"$ref": "#/$defs/mutation"},
+                         "defect_in_refactor": {"$ref": "#/$defs/mutation"},
+                         "target_deleted": {"$ref": "#/$defs/mutation"}},
+          "description": "기대 색은 고정이다 — 동치 리팩터 green, 그 리팩터에 넣은 결함 red, 검사 대상 삭제 red"
+        },
+        "commit_sha": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$",
+                       "description": "이 케이스의 수정이 든 커밋. base_sha 의 후손이고 head_sha 의 조상(또는 같음)"},
+        "leftover": {"type": "array", "items": {"type": "string"}, "description": "남은 것. 없으면 빈 배열"},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "case_id": "260901-dialog-title",
+    "files": ["lib/design_system/components/dialog/app_alert_dialog.dart"],
+    "oracle": "test",
+    "oracle_why": "문구는 위젯 테스트로 본다",
+    "confidence": "high"
+  },
+  {
+    "case_id": "260902-dialog-button",
+    "files": [
+      "lib/design_system/components/dialog/app_alert_dialog.dart",
+      "lib/design_system/components/button/app_bottom_button.dart"
+    ],
+    "oracle": "test",
+    "oracle_why": "버튼 배치는 위젯 테스트로 본다",
+    "confidence": "high"
+  },
+  {
+    "case_id": "260903-home-header",
+    "files": ["lib/feature/home/ui/home_page.dart"],
+    "oracle": "device",
+    "oracle_why": "헤더는 세이프에어리어가 걸려 실기에서만 보인다",
+    "confidence": "high"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "result": {
+    "workers": [
+      {
+        "dispatchId": "ctx_ac02127573a7",
+        "taskId": "task_e64364b2c4d8",
+        "state": "succeeded",
+        "liveness": "live",
+        "agent": "claude",
+        "terminal": "term_4fa94f64-58d7-4faa-a037-30dad20ddc4d",
+        "terminalState": "reclaimable",
+        "workspace": "c6572f47-de4c-4d2c-9017-a77ee1e6808d::/repo/my-app-qa-demo",
+        "host": "local",
+        "autoReleaseAt": "2026-11-05T10:10:31Z"
+      }
+    ],
+    "page": {
+      "hasMore": false,
+      "nextCursor": null
+    }
+  }
+}

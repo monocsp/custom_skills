@@ -1,0 +1,38 @@
+{
+  "id": "f6266a55-e55c-440e-a2da-3990b4923ac7",
+  "ok": true,
+  "result": {
+    "runId": "run_08e62ae65f27",
+    "deliveryId": "delivery_542b4aa89be0",
+    "messages": [
+      {
+        "id": "msg_1a415968a23a",
+        "run_id": "run_08e62ae65f27",
+        "from_handle": "term_c6a5b076-083a-4c9f-9f5f-96e19aa88f67",
+        "to_handle": "run:run_08e62ae65f27",
+        "subject": "alive",
+        "body": "",
+        "type": "heartbeat",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_b942c23f558a\",\"dispatchId\":\"ctx_e58c2428c147\",\"phase\":\"investigating\"}",
+        "created_at": "2026-09-30T03:09:32Z",
+        "delivered_at": null,
+        "delivery_contract": "current_delivery"
+      }
+    ],
+    "count": 1,
+    "replayed": false,
+    "acknowledged": null,
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "3cba5e1f-aeeb-4d8c-a3be-e66a9bd50568",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "1d49c1e3-2609-4318-8ab8-e372ee0d0166"
+  }
+}

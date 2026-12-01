@@ -1,0 +1,38 @@
+{
+  "id": "0f9e8d7c-6b5a-4938-8271-605f4e3d2c1b",
+  "ok": true,
+  "result": {
+    "runId": "run_08e62ae65f27",
+    "deliveryId": "delivery_7b7f0347bfb0",
+    "messages": [
+      {
+        "id": "msg_1e0b90d08565",
+        "run_id": "run_08e62ae65f27",
+        "from_handle": "term_71dd9640-dd62-4234-a6ac-161da2527ba9",
+        "to_handle": "run:run_08e62ae65f27",
+        "subject": "261001-signpost-riv-replace 1단계 진단 완료 — ⛔1개(대체 그림)",
+        "body": "코드는 고치지 않고 진단만 했다. 직접 원인은 signpost_prop.dart:60-64 가 밤에도 낮 PNG 를 돌려주는 것이다.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_c050275094ef\",\"dispatchId\":\"ctx_e58c2428c147\",\"outcome\":\"succeeded\",\"filesModified\":[\"docs/renew-guide/qa-cases/261001-signpost-riv-replace/case.md\"],\"reportPath\":\"docs/renew-guide/qa-cases/261001-signpost-riv-replace/case.md\"}",
+        "created_at": "2026-10-01T01:40:12Z",
+        "delivered_at": null,
+        "delivery_contract": "current_delivery"
+      }
+    ],
+    "count": 1,
+    "replayed": false,
+    "acknowledged": null,
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "9a8b7c6d-5e4f-4321-8765-0fedcba98765",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "1d49c1e3-2609-4318-8ab8-e372ee0d0166"
+  }
+}

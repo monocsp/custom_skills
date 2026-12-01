@@ -1,0 +1,11 @@
+━━━ [remote_ci] Mac mini 큐에 넣는다 — 프리셋 gate · 브랜치 __BRANCH__ @ __SHA8__ · 요청자 selftest@fixture · scope=full
+submitted job #__JOB__ (gate · __BRANCH__ @__SRV_SHA7__) · http://127.0.0.1:8787/#/jobs/__JOB__
+#__JOB__ running · preparing workspace · elapsed 0s · eta 07:19
+#__JOB__ running · step 1/1+ pub get · elapsed 12s · eta 07:19
+#__JOB__ running · step 2/2+ analyze · elapsed 1m 40s · eta 07:19
+#__JOB__ timed_out · after 3600s
+rcm: log: rcm logs __JOB__ · http://127.0.0.1:8787/#/jobs/__JOB__
+{"pool":"default","id":__JOB__,"preset":"gate","key":"gate","inputs":{},"requester":{"name":"selftest","label":"selftest@fixture"},"joiners":[],"state":"timed_out","exit_code":143,"job_seconds":1707.9,"waited_seconds":0.0,"created_at":"2026-10-13T22:02:37Z","started_at":"2026-10-13T22:02:37Z","finished_at":"2026-10-13T22:31:05Z","summary":"timed out","summary_code":"timeout","summary_args":null,"failed_step":null,"last_step":"test","cancelled_by":null,"timeout_seconds":3600,"source":{"mode":"git_ref","repo":"my-app","ref":"__BRANCH__","sha":"__SRV_SHA__"},"url":"http://127.0.0.1:8787/#/jobs/__JOB__","step_timeline":{"timing":"as_received","steps_total":2,"steps_total_partial":false,"steps":[{"index":1,"name":"pub get","seconds":1.0,"ok":true},{"index":2,"name":"test","seconds":1.0,"ok":false}]},"job_id":__JOB__,"wait_exit_code":2,"failures":[],"failures_truncated":false}
+::local_ci::test::partial
+
+━━━ [remote_ci] ⛔ 게이트를 돌리지 못했다 (rcm 종료코드 2) — 위 메시지 참고. 진단: rcm check · 큐: scripts/remote_ci.sh --status

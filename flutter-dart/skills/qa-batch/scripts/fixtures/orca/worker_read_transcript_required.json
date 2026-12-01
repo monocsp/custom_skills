@@ -1,0 +1,13 @@
+{
+  "_fixture": "Orca 1.4.224 번들 소스를 따라 만든 오류 응답(종료코드 1). --source transcript 로 읽을 때 세션이 붙어 있지 않거나(GHr «its session is not attached»), 전사본 파일을 못 읽거나(OB → uKr «Structured output is unavailable for Dispatch …: <사유>»), 해제된 워커의 보관본이 터미널 출력뿐이면(sUr) 이 오류가 난다. --source auto 는 같은 자리에서 터미널 출력으로 넘어간다. 오류 꼴({ok:false, error:{code, message}})은 지난 회차 기록의 invalid_argument 응답과 같다. 실제로 받은 응답은 아니다.",
+  "id": "local",
+  "ok": false,
+  "error": {
+    "code": "transcript_required",
+    "message": "Structured output is unavailable for Dispatch ctx_e58c2428c147: session_not_reported.",
+    "data": {"reason": "session_not_reported"}
+  },
+  "_meta": {
+    "runtimeId": null
+  }
+}
