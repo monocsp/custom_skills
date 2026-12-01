@@ -17,6 +17,13 @@ custom_skills/
 │   └── <name>.md
 ├── commands/
 │   └── <name>.md
+├── flutter-dart/          # Flutter 프로젝트 전용 묶음 (전역 설치 안 함)
+│   ├── README.md
+│   ├── docs/
+│   ├── skills/<name>/
+│   └── agents/<name>.md
+├── bundles/
+│   └── <name>.txt
 └── scripts/
     └── install.sh
 ```
@@ -29,7 +36,8 @@ custom_skills/
 | `skills/<name>/references/` | 본문에서 필요할 때 선택적으로 읽을 상세 설명, 규격, 예시, 정책. `SKILL.md`에서 파일과 읽어야 할 조건을 직접 안내한다. |
 | `skills/<name>/scripts/` | 반복 실행하거나 결과의 일관성이 중요한 작업을 위한 보조 스크립트. 추가한 스크립트는 대표 입력으로 실제 실행해 검증한다. |
 | `agents/<name>.md` | 독립된 컨텍스트와 역할로 위임할 서브에이전트 정의. Claude Code가 로드하려면 `~/.claude/agents/*.md`에 평평하게 있어야 한다. 스킬 폴더 안에 두지 않는다. |
-| `skills/_shared/` | 여러 스킬이 함께 읽는 공용 문서 폴더. `SKILL.md` 가 없어서 스킬로 로드되지 않는다. 스킬은 `../_shared/<문서>.md` 로 가리키므로 그 스킬들과 한 벌로 설치한다. 전역 설치에서는 `.installignore` 로 뺀다. |
+| `flutter-dart/` | Flutter 프로젝트에만 붙이는 스킬 묶음(개발 루프, QA 결함 루프). 안을 `.claude/` 와 같은 꼴(`skills/<name>/`, `agents/<name>.md`, `docs/`)로 두어 스킬 사이의 상대경로(`../_shared/`, `../../agents/`)가 저장소와 프로젝트 양쪽에서 맞는다. 전역 설치기는 이 폴더를 훑지 않고, `install.sh --project` 가 `bundles/*.txt` 목록대로 프로젝트의 `.claude/skills/<name>` 에 평평하게 링크한다. 카테고리 폴더 금지 규칙의 예외는 이 폴더 하나다. |
+| `flutter-dart/skills/_shared/` | 여러 스킬이 함께 읽는 공용 문서 폴더. `SKILL.md` 가 없어서 스킬로 로드되지 않는다. 스킬은 `../_shared/<문서>.md` 로 가리키므로 그 스킬들과 한 벌로 설치한다. |
 | `commands/<name>.md` | 사용자가 명시적으로 호출하는 슬래시 커맨드 정의. 평평한 파일 목록으로 관리한다. |
 | `bundles/<name>.txt` | `install.sh --project` 가 특정 프로젝트의 `.claude/` 에 링크할 항목 목록. 서로 상대경로로 부르는 스킬·에이전트를 한 벌로 묶는다. |
 | `scripts/install.sh` | 저장소 항목을 `~/.claude/`(또는 `--project` 의 `.claude/`)에 심볼릭 링크하는 설치 도구. 저장소가 원본이므로 파일을 복사하지 않는다. |

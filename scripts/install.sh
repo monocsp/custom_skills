@@ -5,7 +5,7 @@
 #   ./scripts/install.sh              링크 걸기
 #   ./scripts/install.sh --dry-run    무엇을 할지만 출력하고 아무것도 바꾸지 않음
 #   ./scripts/install.sh --uninstall  이 저장소를 가리키는 링크만 제거
-#   ./scripts/install.sh --project <경로> [--bundle dev-loop]
+#   ./scripts/install.sh --project <경로> [--bundle dev-loop|qa-loop]
 #                                     묶음 하나를 그 프로젝트의 .claude/ 에만 링크 (--dry-run·--uninstall 과 함께 쓴다)
 #
 # 원칙 (docs/INSTALL.md 의 설치 인터페이스 명세를 따른다):
@@ -175,7 +175,17 @@ if [ -n "$PROJECT" ]; then
       say "  ?  $line — 저장소에 없음, 건너뜀"
       MISSING=$((MISSING + 1)); continue
     fi
-    dest="$TARGET/$line"
+    # 저장소 안에서는 flutter-dart/skills/<이름> 처럼 묶음 폴더 아래에 있어도, 프로젝트에는
+    # Claude Code 가 찾는 자리(.claude/skills/<이름>, .claude/agents/<이름>.md)에 평평하게 놓는다.
+    case "$line" in
+      skills/*|agents/*|commands/*) rel="$line" ;;
+      */skills/*)   rel="skills/${line##*/skills/}" ;;
+      */agents/*)   rel="agents/${line##*/agents/}" ;;
+      */commands/*) rel="commands/${line##*/commands/}" ;;
+      *) say "  ?  $line — skills/·agents/·commands/ 아래가 아니라 놓을 자리를 모름, 건너뜀"
+         MISSING=$((MISSING + 1)); continue ;;
+    esac
+    dest="$TARGET/$rel"
     if [ "$UNINSTALL" -eq 1 ]; then
       unlink_one "$src" "$dest"
     else
@@ -195,7 +205,7 @@ if [ -n "$PROJECT" ]; then
   fi
   say "완료. 프로젝트 루트에서 경로가 의도대로 나오는지 확인하세요:"
   say "  cd \"$PROJECT\" && python3 .claude/skills/develop-looping-process/scripts/dlp.py paths"
-  say "설정 스키마: $REPO/skills/develop-looping-process/references/project-config.md"
+  say "설정 스키마: $REPO/flutter-dart/skills/develop-looping-process/references/project-config.md"
   say "링크한 .claude/skills·.claude/agents 를 커밋할지는 그 프로젝트가 정합니다(링크는 이 머신 경로를 가리킵니다)."
   exit 0
 fi
