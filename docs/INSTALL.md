@@ -10,7 +10,7 @@
 저장소 루트에서 실행한다. 처음이라면 `--dry-run`으로 무엇을 바꿀지 먼저 확인한다.
 
 ```bash
-cd /Users/pcs/Documents/GitHub/custom_skills
+cd ~/Documents/GitHub/custom_skills   # 저장소를 클론한 경로
 bash scripts/install.sh --dry-run   # 계획만 출력하고 아무것도 바꾸지 않는다
 bash scripts/install.sh             # 실제 링크 생성
 ```
@@ -55,7 +55,7 @@ skills/ — .installignore 로 제외 11건: designer-handoff-report develop-loo
 
 ```text
   !  git-commit-pr — 실체 항목이 이미 있어 건너뜀
-      경로: /Users/pcs/.claude/skills/git-commit-pr
+      경로: ~/.claude/skills/git-commit-pr
       docs/INSTALL.md 의 '같은 이름의 실체 폴더 마이그레이션' 절차를 따른 뒤 다시 실행하세요.
 
 충돌 1 건 — 위 항목은 연결되지 않았습니다. 데이터는 그대로입니다.
@@ -102,7 +102,7 @@ ls -la ~/.claude/commands
 각 스킬은 다음 형태로 보여야 한다.
 
 ```text
-<name> -> /Users/pcs/Documents/GitHub/custom_skills/skills/<name>
+<name> -> <저장소 경로>/skills/<name>
 ```
 
 개별 링크와 필수 파일을 추가로 검증한다.
@@ -135,7 +135,7 @@ python3 ~/.claude/skills/<name>/scripts/<script>.py --help
 
 ```bash
 skill_name='your-skill-name'
-repo_root='/Users/pcs/Documents/GitHub/custom_skills'
+repo_root="$HOME/Documents/GitHub/custom_skills"   # 저장소를 클론한 경로
 source_path="$HOME/.claude/skills/$skill_name"
 repo_path="$repo_root/skills/$skill_name"
 
@@ -190,7 +190,7 @@ diff -qr "$backup_path" "$repo_path"
 ### 4. 링크 설치 및 확인
 
 ```bash
-cd /Users/pcs/Documents/GitHub/custom_skills
+cd ~/Documents/GitHub/custom_skills   # 저장소를 클론한 경로
 bash scripts/install.sh
 ls -la ~/.claude/skills
 test -L "$HOME/.claude/skills/$skill_name"
@@ -226,7 +226,7 @@ diff -qr "$backup_root/agents" "$repo_root/agents" --exclude=.gitkeep
 전체 해제는 저장소 루트에서 다음 인터페이스를 사용한다.
 
 ```bash
-cd /Users/pcs/Documents/GitHub/custom_skills
+cd ~/Documents/GitHub/custom_skills   # 저장소를 클론한 경로
 bash scripts/install.sh --uninstall
 ```
 
