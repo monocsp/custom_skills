@@ -136,7 +136,7 @@ flowchart LR
 
 ## 2. 프로젝트에 붙는 방식
 
-묶음은 전역이 아니라 프로젝트 하나에 링크한다. `install.sh --project` 는 `bundles/dev-loop.txt` 의 목록을 그 프로젝트의 `.claude/skills` 와 `.claude/agents` 에 한 벌로 링크한다. 스킬끼리 `../_shared/`, `../develop-looping-process/scripts/dlp.py`, `../../agents/` 를 상대경로로 부르기 때문에 일부만 링크하면 깨진다.
+묶음은 전역이 아니라 프로젝트 하나에 링크한다. `install.sh --project` 는 `bundles/dev-loop.txt` 의 목록을 그 프로젝트의 `.claude/skills` 와 `.claude/agents` 에 한 벌로 링크한다. 저장소에서는 `flutter-dart/skills/<이름>` 에 있어도 프로젝트에는 `.claude/skills/<이름>` 으로 평평하게 놓인다. 스킬끼리 `../_shared/`, `../develop-looping-process/scripts/dlp.py`, `../../agents/` 를 상대경로로 부르기 때문에 일부만 링크하면 깨진다.
 
 ```bash
 bash scripts/install.sh --project ~/work/my-app --dry-run   # 계획만 출력
@@ -820,4 +820,4 @@ PR 설정은 `pr.base`, `pr.release_base`, `pr.draft`, `pr.merge_method` 가 정
 - **develop-batch 의 Orca.** 워커 파동 전부가 `orca` CLI 에 기대므로 Orca 가 없으면 `develop-batch` 를 쓰지 않는다. 그 밖에 git 원격과 push 권한, 통합 브랜치, gitignore 된 `<private>` 폴더, Claude Code 세션 기록 위치(`usage_report.py` 가 읽는다)가 필요하다.
 - **Claude Code 기능.** Skill 툴로 단계 스킬을 호출하고, 에이전트마다 모델과 effort 가 정해져 있다. 결정 페이지는 Artifact 로 발행해 사람의 답을 읽는다. 스킬 본문과 산출물은 한국어 기준이다.
 
-전역 설치는 일부러 막았다. 개발 루프 묶음은 «구현해줘», «QA 리뷰» 처럼 트리거가 넓어서 `~/.claude` 에 두면 Flutter 와 무관한 작업에서도 발동한다. 그래서 `.installignore` 가 전역 설치에서 이 묶음을 빼고, `install.sh --project` 가 쓰려는 프로젝트의 `.claude/` 에만 링크한다. 링크는 이 머신의 절대경로를 가리키므로 `.claude/skills` 를 프로젝트에 커밋할지는 프로젝트가 정한다.
+전역 설치는 일부러 막았다. 개발 루프 묶음은 «구현해줘», «QA 리뷰» 처럼 트리거가 넓어서 `~/.claude` 에 두면 Flutter 와 무관한 작업에서도 발동한다. 그래서 묶음을 저장소 루트가 아닌 `flutter-dart/` 아래에 두어 전역 설치기가 훑지 않게 했고, `install.sh --project` 가 쓰려는 프로젝트의 `.claude/` 에만 링크한다. 링크는 이 머신의 절대경로를 가리키므로 `.claude/skills` 를 프로젝트에 커밋할지는 프로젝트가 정한다.
