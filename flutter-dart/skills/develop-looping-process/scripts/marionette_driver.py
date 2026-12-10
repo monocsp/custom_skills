@@ -270,4 +270,3 @@ class MarionetteDriver:
                 p.wait()
             except Exception:
                 pass
-
