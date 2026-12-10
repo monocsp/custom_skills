@@ -151,6 +151,8 @@ python3 .claude/skills/qa-defect-loop/scripts/qa_case.py add-evidence <id> --kin
 
 ## 3) 게이트 — 초록은 **자기신고로 못 만든다**
 
+호환 원격 게이트를 `ci.remote` 에 설정한 프로젝트에서는 오케스트레이터가 `python3 .claude/skills/develop-looping-process/scripts/gate_cycle.py run --qa <id> --log build/gate-<id>-r<N>.log --brief` 로 base 병합·푸시·전체 게이트·`set-gate` 를 묶는다. 라운드별 로그를 유지한다. 다른 게이트는 아래 절차를 따른다. [스크립트 사용법](../develop-looping-process/references/workflow-scripts.md)
+
 출력을 파일로 남겨서 그 로그를 증거로 건다.
 
 ```bash

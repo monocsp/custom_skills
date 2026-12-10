@@ -70,6 +70,8 @@ YAML 행을 `tool.sim_drive` 로 돌린다(없으면 오케스트레이터가 io
 증거 묶음은 `<docs>/<feature>-p4/r<N>/` 에 둔다. 아래 «적대 서브에이전트» 의 검증자는
 이 묶음과 diff 를 판정하고, «기기 직접» 행만 직접 몬다. 직접 몰 때 도구는 성격에 맞게 고른다.
 
+키와 조작 순서가 정해진 행은 `sim_steps.py` 로 한 번에 실행할 수 있다. 결과 JSON 과 실패 캡처를 증거 묶음에 넣고, 판정에 필요한 로그는 기기 도구로 채운다. [스크립트 사용법](../develop-looping-process/references/workflow-scripts.md)
+
 - **ios-simulator MCP** — 좌표 탭·스와이프·스크린샷·요소조회 = 블랙박스 관찰. Xcode 27 맥북에서는 탭·스와이프가 idb_companion 1.7.8 을
   먼저 띄워야 되고(옛 1.1.8 이 붙어 있으면 rc 성공인데 입력이 버려진다), 탭 뒤에는 rc 가 아니라 qa 키·스크린샷으로 확인한다.
   준비와 실측 = [`sim-input-xcode27.md`](../_shared/sim-input-xcode27.md).
@@ -109,6 +111,7 @@ YAML 행을 `tool.sim_drive` 로 돌린다(없으면 오케스트레이터가 io
 - **메타 루프(§12) 기록.** 잡은 결함마다 `harness_feedback: none|lint|template|gate|skill` 한 줄을 §QA-P4 에 남긴다(하네스가 막을 수 있었나). 누락 시 handoff 하지 않는다.
 - 한국어 산출물(문서 append·보고)은 `korean-writing` 규칙으로 쓴다.
 - **진행판 기록**(`dlp` 뮤테이션 — status.md 는 생성 뷰라 손으로 고치지 않는다):
+  - 같은 항목 ID 의 검증표 JSON 을 받으면 `python3 .claude/skills/develop-looping-process/scripts/ledger_apply.py tally <A.json> <B.json> --dlp <t> <rev> --phase P4 --out <계획.json>` 으로 센다. 한 표뿐인 지적을 재확인하고 리뷰 증거를 계획에 더한 뒤 `ledger_apply.py run <계획.json>` 으로 기록한다. 옛 리비전에는 `tally --legacy` 를 붙인다. [스크립트 사용법](../develop-looping-process/references/workflow-scripts.md)
   - **검증 정책 리비전**이면 라운드마다 `dlp add-cycle <t> <rev> --phase P4 --high <n> --medium <n> --low <n> --verifier-count <격리 검증자 수>` 를 적는다. 최근 HIGH 0 으로 검증을 마치면(1라운드 종료 표지가 없으면 2라운드 이상) 리뷰 증거와 `set-phase P4 pass` 를 적는다. 마지막 라운드의 MED·LOW 는 P3~P5 를 모두 마친 뒤 마무리 정리(`dlp add-triage … --phase P4`)에서 다룬다. 3라운드 HIGH STOP 과 원인 분석(`ack-analysis`)은 develop-looping-process «검증 정책 리비전» 을 따른다. 아래 add-deferred 문장은 옛 리비전에만 해당한다.
   - (옛 리비전) P4 pass 는 **HIGH 가 0 일 때만** 적는다. MED·LOW 는 고치지 않고 `dlp add-deferred <t> <rev> --desc "medium: <무엇이 남았나>" --reason followup`(LOW 면 `low: …`) 으로 적는다(정본, 2026-10-01 사용자 결정 — 전부 고치게 했더니 고치는 동안 새 지적이 생겨 루프가 끝나지 않았다). 순서는 `dlp add-evidence <t> <rev> review --phase P4 --verdict SOUND --verifier-count <격리 검증자 수> --head-commit <sha>` 다음에 `dlp set-phase <t> <rev> P4 pass` 다. 리뷰 증거 없이 pass 를 적으면 validate 가 거부한다(`I-Q`). 정족수는 `--verifier-count` 로 적고, `--codex` 로 채우지 않는다.
   - HIGH 가 남으면 `dlp set-phase <t> <rev> P4 wip` 로 두고 HIGH 를 고친 뒤 6.1 부터 재검한다. 되돌리지 말고 상태 그대로 두고 보고. 고쳐서 코드가 바뀌면 리뷰 증거의 `--head-commit` 도 바뀐 head 로 적는다. 완료 판정은 P2 게이트와 P3~P5 리뷰가 같은 head 를 가리켜야 통과한다(`dlp.py` R3).

@@ -108,7 +108,8 @@ python3 "$DLP" gates                         # 게이트 명령, 한 줄에 하�
 6b. **수용조건 대조(2026-11-20 사용자 결정, 표지 리비전).** 테스트를 다 쓰고, 게이트를 걸 커밋을 만든 뒤 두 가지를 한다(7단계 게이트도 푸시된 커밋만 보므로 이 커밋은 어차피 만든다. 원장을 그 뒤에 따로 커밋해도 된다). 정본 = [`_shared/ac-trace.md`](../_shared/ac-trace.md).
    - 기계 대조: `python3 "$AC_TRACE" check --spec <specs>/<feature>.md` 가 0 으로 끝나야 한다. 테스트가 없는 조건·스펙에 없는 태그·접두어 충돌을 고친다.
    - 계획-테스트 대조 검증: 구현 코드를 뺀 스냅숏(승인 스펙 + 태그가 달린 테스트 파일 + 층 대응 칸)을 만들어 `isolated-adversarial-verifier` 1명에게 준다(Agent 호출에 `model: "opus"`, `effort: "high"`). 프롬프트는 정본의 «대조 검증자 프롬프트» 다. 조건마다 COVERED·WEAK·MISSING 을 받고, 전부 COVERED(기기 조건은 DEVICE_OK)일 때만 SOUND 다. UNSOUND 면 테스트를 고쳐 다시 받는다. 두 번째부터는 정본 «다시 받는 검토» 대로 받고(앞 검토 원문과 `"$AC_TRACE" delta` 결과를 함께 준다), 같은 조건이 «안 닫힘» 을 두 번 연달아 받았거나 다섯 번째도 UNSOUND 일 때만 멈추고 사람에게 올린다. 올리는 글은 정본 «사람에게 말할 때 쓰는 단어» 로 쓴다. WEAK·MISSING 은 HIGH 정의와 별개로 P2 의 완료 조건이다. 모델은 develop-looping-process «역할별 모델·effort» 표의 «P2 계획-테스트 대조» 행을 따른다.
-7. **배선 후 게이트.** `<f>_module.dart` 를 `<app_root>/app.dart`(또는 route scope)에 꽂는다. 그다음:
+7. **배선 후 게이트.** `<f>_module.dart` 를 `<app_root>/app.dart`(또는 route scope)에 꽂는다. 그다음 전체 게이트를 실행한다.
+   호환 원격 게이트면 오케스트레이터가 `python3 .claude/skills/develop-looping-process/scripts/gate_cycle.py run --dlp <t> <rev> --phase P2 --ac-spec <스펙> --brief` 를 실행해 병합·푸시·전체 게이트·증거 기록을 묶는다. 끝 줄의 `status`·`failed_checks`·`records` 를 확인한다. 이 호출을 쓰면 아래 개별 게이트 실행과 게이트·기계 대조 증거의 중복 기록을 생략한다. 로컬 또는 다른 원격 게이트는 기존 절차를 따른다. [스크립트 사용법](../develop-looping-process/references/workflow-scripts.md)
    ```bash
    <ci.remote>    # (없음)이면 python3 "$DLP" gates 의 명령을 이 기계에서 순서대로 전부 돌린다
    ```

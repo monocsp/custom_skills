@@ -102,7 +102,7 @@ task 프롬프트가 지시하면: `ref.app_rules`(Architecture invariants · Er
 - 라운드 수·검증자 수·3라운드 원인 분석은 위 1~4번과 1라운드 종료 규칙을 그대로 쓴다.
 
 
-시나리오 감사(P5)가 확정한 GAP 은 이 정리 대상이 아니다. 지금처럼 심각도와 상관없이 P6 가 닫는다. 다만 2026-11-20 사용자 결정(«a로 하자»)으로, 도달 조건상 드물고 결과를 되돌릴 수 있는 엣지는 GAP 이 아니라 RARE 로 판정해 P6 대상에서 뺀다. 기준은 [`edge-scope.md`](../skills/_shared/edge-scope.md) 다. 갭 수정(P6)의 재검증이 새로 찾은 결함은 표지와 상관없이 지금처럼 HIGH 만 고치고 MED·LOW 는 `add-deferred` 로 미룬다. 2026-11-02 결정이 정한 검증 단계는 P3·P4·P5 이고 P6 재검증은 그 범위가 아니기 때문이다. 사용자가 바꾸라고 하면 이 문장을 고친다.
+시나리오 감사(P5)가 확정한 HIGH GAP 은 P6 가 닫는다. MED·LOW GAP 은 마지막 라운드의 다른 MED·LOW 와 함께 마무리 정리로 보낸다. 옛 리비전에서는 `add-deferred` 로 기록한다. 다만 2026-11-20 사용자 결정(«a로 하자»)으로, 도달 조건상 드물고 결과를 되돌릴 수 있는 엣지는 GAP 이 아니라 RARE 로 판정해 P6 대상에서 뺀다. 기준은 [`edge-scope.md`](../skills/_shared/edge-scope.md) 다. 갭 수정(P6)의 재검증이 새로 찾은 결함은 표지와 상관없이 지금처럼 HIGH 만 고치고 MED·LOW 는 `add-deferred` 로 미룬다. 2026-11-02 결정이 정한 검증 단계는 P3·P4·P5 이고 P6 재검증은 그 범위가 아니기 때문이다. 사용자가 바꾸라고 하면 이 문장을 고친다.
 
 ### 고치는 범위 — 옛 규칙(검증 정책 표지가 없는 리비전)
 
@@ -110,7 +110,7 @@ task 프롬프트가 지시하면: `ref.app_rules`(Architecture invariants · Er
 
 - 개발 루프: `python3 "$DLP" add-deferred <track> <rev> --desc "medium: <무엇이 남았나>" --reason followup`(LOW 면 `low: …`). 심각도 표기는 원장 어휘 `medium`·`low` 다.
 
-이 범위는 검증 라운드가 낸 지적에 적용한다. 시각 대조(P3), 런타임 QA(P4), 갭 재검증(P6)이 새로 찾은 결함이 여기에 든다. 시나리오 감사(P5)가 확정한 GAP 은 심각도와 상관없이 P6 가 닫는다(드물고 되돌릴 수 있는 엣지는 GAP 이 아니라 RARE 다. 기준은 [`edge-scope.md`](../skills/_shared/edge-scope.md)). `dlp.py` 는 `open_gaps`·`needs_sim` 이 0 이어야 완료로 친다.
+이 범위는 검증 라운드가 낸 지적에 적용한다. 시각 대조(P3), 런타임 QA(P4), 갭 재검증(P6)이 새로 찾은 결함이 여기에 든다. 시나리오 감사(P5)가 확정한 GAP 가운데 HIGH 는 P6 가 닫고 MED·LOW 는 마무리 정리로 보낸다(드물고 되돌릴 수 있는 엣지는 GAP 이 아니라 RARE 다. 기준은 [`edge-scope.md`](../skills/_shared/edge-scope.md)). `dlp.py` 는 `open_gaps`·`needs_sim` 이 0 이어야 완료로 친다.
 
 P5 GAP 에는 예외가 하나 있다(2026-10-13 사용자 결정 «LOW 반복은 재설계 뒤 미룸»). 같은 근본 원인이 두 번째로 나오면 국소 패치를 하지 않고 재설계부터 한다. 원인을 문장으로 적고, 순서 섞기 같은 생성형 테스트를 먼저 쓴 뒤 원인 자리에서 고친다. 재설계를 마치면(진행판 `add-evidence … --phase P6 --theme <원인> --redesign`) 그 원인에서 새로 나온 **LOW** 는 `add-deferred` 로 미루고 `open_gaps` 에서 뺀다. HIGH·MED 는 그대로 고친다. 한 회차에서는 «더 받기(페이지 이어받기) 장부» 한 원인에서 LOW 변형이 다섯 라운드 이어졌고, 그 국소 수정이 HIGH 회귀(계정 전환 뒤 옛 계정 기록)를 만들었다.
 

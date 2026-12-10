@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "mcp__marionette__(tap|enter_text|scroll_to|swipe|long_press|press_back_button)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/skills/develop-looping-process/scripts/marionette_hint.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

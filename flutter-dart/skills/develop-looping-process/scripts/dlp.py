@@ -827,7 +827,7 @@ def triage_must_fix(impact, difficulty, time, rule=None):
 
 def triage_need(rev, phase):
     """마무리 정리가 맡을 마지막 라운드 — (사이클, MED 수, LOW 수, 적어야 할 항목 수). 검증을 마치지 않았으면 None.
-    P5 는 그 라운드에서 확정한 GAP(gaps)을 뺀다 — 확정 GAP 은 심각도와 상관없이 P6 가 닫는다(정본)."""
+    옛 P5 기록은 P6 로 보낸 MED·LOW GAP(gaps)을 뺀다. 새 기록의 MED·LOW GAP 은 정리 대상이다."""
     if not policy_converged(rev, phase):
         return None
     last = policy_rounds(rev, phase)[-1][1]
@@ -2607,7 +2607,7 @@ def main(argv=None):
     acy.add_argument("--verifier-count", type=int,
                      help="검증 정책 리비전의 P3·P4·P5 라운드: 이 라운드의 격리 검증자 수(정족수 이상, 필수)")
     acy.add_argument("--gaps", type=int,
-                     help="검증 정책 리비전의 P5 라운드: 이 라운드의 MED·LOW 가운데 확정 GAP 수(P6 가 닫는다 — 마무리 정리에서 뺀다)")
+                     help="검증 정책 리비전의 P5 라운드: 옛 P5 기록용. 당시 P6 로 넘긴 MED·LOW GAP 수(마무리 정리에서 뺀다)")
 
     akl = sub.add_parser("ack-loops"); akl.add_argument("track"); akl.add_argument("rev")   # 검증-수정 반복 STOP 확인
     akl.add_argument("--by", required=True); akl.add_argument("--reason", required=True)
