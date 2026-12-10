@@ -59,9 +59,11 @@ DS 컴포넌트는 «DS 토스트»·«DS 토글» 처럼 역할 이름으로 �
    - **RARE** — 처리가 안 됐지만 도달 조건상 드물고 결과를 되돌릴 수 있는 엣지(2026-11-20 사용자 결정). 어느 조건(① 무관한 조건 둘 이상 겹침 · ② 사람 손으로 낼 수 없는 타이밍 · ③ 서버·OS 의 계약 위반)에 해당하는지와 QA 원장(`<qa_cases>`. 없으면 «기록 없음») 검색 결과를 근거로 적는다. 결과를 되돌릴 수 없거나(데이터 손실·중복 저장, 계정 삭제·인증·결제, 개인정보 노출, 크래시) 원장에 같은 유형 신고가 있으면 RARE 가 아니라 GAP 이다. 정본 = [`_shared/edge-scope.md`](../_shared/edge-scope.md).
    근거는 **반드시 파일:라인**. 추측·"아마" 금지.
 
-3. **다수결·수렴(§1b).** 검증 정책 리비전(검증 정책 표지 `verify_rule` 이 붙은 리비전)의 라운드 수·종료·3라운드 원인 분석·4라운드 보고·마무리 정리는 [정본](../../agents/isolated-adversarial-verifier.md) «라운드·종료·마무리 정리» 절을 따르고, 진행판에 적는 방법은 develop-looping-process «검증 정책 리비전» 에 있다. 확정 GAP 은 그 리비전에서도 심각도와 상관없이 P6 가 닫고, 마지막 라운드의 MED·LOW 가운데 확정 GAP 이 아닌 것만 마무리 정리로 다룬다. 두 리비전에 공통인 것: **동수·불확실은 GAP 기본값**(놓치는 쪽보다 과검출이 안전)이고, 자기 작업의 검증자에 자신을 넣지 않고, Codex 는 부르지 않는다(개발 루프 — 정본 «정족수와 Codex»). 이 단계의 나머지 문장은 옛 리비전(표지 없음)의 규칙이다. 옛 리비전은 독립 검증자 ≥3 다수결이다. **새 발견(새 confirmed GAP) 없는 라운드가 연속 2회**(`STREAK_CONVERGE`)면 수렴 종료 — **단발 1회로 "깨끗" 판정 금지**(꼬리를 놓친다). **라운드 상한 종료**(2026-10-04 사용자 결정 · 상시 규칙 «검증은 2~3라운드, HIGH 0 이면 완료»): 2라운드 이상 돌았고 가장 최근 라운드의 HIGH 가 0 이면 연속이 아니어도 닫는다(`ROUND_CLOSE_MIN`). 그 라운드의 MED·LOW 는 정본대로 add-deferred 로 넘기고, 확정 GAP 은 P6 가 닫는다(`open_gaps`). 같은 루프를 3회 돌아도 안 닫히면 자동 반복을 멈추고 사람에게 에스컬레이션(스펙·하네스 문제일 수 있음).
+3. **다수결·수렴(§1b).** 검증 정책 리비전(검증 정책 표지 `verify_rule` 이 붙은 리비전)의 라운드 수·종료·3라운드 원인 분석·4라운드 보고·마무리 정리는 [정본](../../agents/isolated-adversarial-verifier.md) «라운드·종료·마무리 정리» 절을 따르고, 진행판에 적는 방법은 develop-looping-process «검증 정책 리비전» 에 있다. 확정 HIGH GAP 은 P6 가 닫고, MED·LOW GAP 은 마지막 라운드의 다른 MED·LOW 와 함께 마무리 정리로 다룬다. 두 리비전에 공통인 것: **동수·불확실은 GAP 기본값**(놓치는 쪽보다 과검출이 안전)이고, 자기 작업의 검증자에 자신을 넣지 않고, Codex 는 부르지 않는다(개발 루프 — 정본 «정족수와 Codex»). 이 단계의 나머지 문장은 옛 리비전(표지 없음)의 규칙이다. 옛 리비전은 독립 검증자 ≥3 다수결이다. **새 발견(새 confirmed GAP) 없는 라운드가 연속 2회**(`STREAK_CONVERGE`)면 수렴 종료 — **단발 1회로 "깨끗" 판정 금지**(꼬리를 놓친다). **라운드 상한 종료**(2026-10-04 사용자 결정 · 상시 규칙 «검증은 2~3라운드, HIGH 0 이면 완료»): 2라운드 이상 돌았고 가장 최근 라운드의 HIGH 가 0 이면 연속이 아니어도 닫는다(`ROUND_CLOSE_MIN`). 그 라운드의 MED·LOW 는 정본대로 add-deferred 로 넘기고, 확정 HIGH GAP 은 P6 가 닫는다(`open_gaps`). 같은 루프를 3회 돌아도 안 닫히면 자동 반복을 멈추고 사람에게 에스컬레이션(스펙·하네스 문제일 수 있음).
 
 4. **집계(scenario-gaps.md).** confirmed 판정을 `<docs>/scenario-gaps.md` 형식대로 적는다 — §1 기능별 GAP/HANDLED/INTENDED/NEEDS_SIM/RARE 카운트(RARE 는 시나리오·해당 조건·원장 검색 결과를 한 줄씩), 그리고 GAP 은 기능·시나리오·verdict·file:line·근거로. HIGH 는 상세(§3)로 승격. 여러 기능에 반복되는 GAP 은 §2 루트 원인(교차 패턴, A~H)으로 묶어 다음 Phase 6 의 공용 헬퍼 후보로 남긴다. 기기 레인을 돌렸으면 «기기 레인» 절을 더한다. 행마다 `| 시나리오 | 만든 조건과 도구 | 기기 결과(기기 확인 통과 · GAP · 막힘) | 정독 판정 | 최종 판정 | 증거 묶음 |` 한 줄이고, 막힘은 까닭을, 상한으로 자른 행은 표 끝에 한 줄로 적는다. 고른 행이 없었으면 «기기 레인: 해당 없음» 한 줄을 남긴다. §1 카운트는 최종 판정으로 센다.
+
+   검증자 JSON 을 받으면 `python3 .claude/skills/develop-looping-process/scripts/ledger_apply.py tally <A.json> <B.json> --dlp <t> <rev> --phase P5 --out <계획.json>` 으로 센다. `single_vote_defects` 는 근거를 열어 확인하고, 같은 지적의 별칭은 `--same <남길 ID>=<다른 ID>` 로 맞춘다. 기기 레인 결과를 반영해 카운트를 확정하고, `set-counts` 앞에 필요한 리뷰 증거를 넣은 뒤 `ledger_apply.py run <계획.json>` 으로 기록한다. 옛 리비전은 `tally --legacy` 를 쓴다. [스크립트 사용법](../develop-looping-process/references/workflow-scripts.md)
 
 5. **메타 루프(§12).** GAP 을 잡을 때마다 *이 결함을 하네스(lint·템플릿·게이트·스킬)가 막을 수 있었나?* 를 묻는다. 막을 수 있었으면 백로그로 적어 다음 기능엔 자동 차단되게 한다(예: in-flight 이탈 가드 부재 → `BusyPopGuard` 믹스인 + lint). 코드만 고치고 끝내지 않는다.
 
@@ -73,6 +75,8 @@ DS 컴포넌트는 «DS 토스트»·«DS 토글» 처럼 역할 이름으로 �
 
 코드 정독은 넓게 보지만 실제로 돌려 보지는 않는다. 기기 레인은 위험이 큰 엣지 몇 개를 P4 와 같은 빌드에서 직접 조작해 그 빈자리를 메운다. 사용자 원문과 행을 고르는 기준의 정본은 [`_shared/edge-scope.md`](../_shared/edge-scope.md) «기기 레인» 이다. 새 스크립트를 만들지 않고 P4 조작 레인의 장치를 그대로 쓴다.
 
+키와 조작 순서가 정해진 행은 `sim_steps.py` 로 한 번에 실행하고 결과 JSON 과 캡처를 기기 레인 증거로 남긴다. [스크립트 사용법](../develop-looping-process/references/workflow-scripts.md)
+
 1. **행을 고른다.** 세 조건을 모두 만족하는 엣지만 넣는다. 첫째, 드묾이 아니다(edge-scope.md 의 ①②③ 에 걸리지 않음). 둘째, 위험이 크다. 처리하지 못한 결과가 edge-scope.md «드묾이라도 표에 넣는 경우» 첫 목록이나 검증 규칙 정본 HIGH ② 에 든다. 셋째, 레포 도구로 매번 같게 재현된다(edge-scope.md 도구 표). 출발점은 P1 계획서 §QA 와 `scenario-matrix.md` 에서 검증 칸이 `기기 레인` 으로 시작하는 행이다. 정독 라운드가 새로 찾은 엣지나 NEEDS_SIM 으로 판정한 엣지도 세 조건을 만족하면 더한다. 기능마다 다섯 개까지이고(더한 행 포함) 넘치면 위험이 큰 순서로 자른다. 표시가 없는 옛 계획이면 여기서 같은 조건으로 고른다. 이때 P4 가 같은 head 에서 이미 기기로 확인한 행(§QA-P4 의 시나리오 판정)은 고르지 않는다. 고를 행이 없으면 기기 레인을 건너뛴다.
 2. **언제 도나.** 기기 레인은 head 마다 한 번 돈다.
    - 단독 실행(`develop-looping-process`): P4 를 마친 그 빌드·그 기기로 P4 바로 뒤에 돈다. 그다음 정독 1라운드를 띄운다. 정독 1라운드가 기기 레인 행을 더했으면 그 행만 같은 빌드로 한 번 더 돈다. P5 는 코드를 바꾸지 않으므로 빌드는 그대로다.
@@ -83,14 +87,14 @@ DS 컴포넌트는 «DS 토스트»·«DS 토글» 처럼 역할 이름으로 �
 5. **판정을 합친다.**
    - 행의 기기 결과가 PASS 이려면 검증자 모두가 PASS 여야 한다. 하나라도 FAIL 이면 FAIL 이다(동수·불확실은 결함). 나머지(PASS 와 BLOCKED 가 섞이거나 모두 BLOCKED)는 막힘이다.
    - 한 행은 정독 판정과 기기 결과를 합친 최종 판정 하나로 한 번만 센다. §1 카운트, `add-cycle`, `set-counts` 모두 같다.
-   - FAIL 은 확정 GAP 이다. 정독 판정이 HANDLED 나 INTENDED 였어도 GAP 으로 바꾼다. 기기에서 본 실패가 정독보다 앞선다. P6(`feature-gap-fix`)가 다른 GAP 과 같이 닫는다.
+   - FAIL 은 확정 GAP 이다. 정독 판정이 HANDLED 나 INTENDED 였어도 GAP 으로 바꾼다. 기기에서 본 실패가 정독보다 앞선다. HIGH 면 P6 가 닫고 MED·LOW 면 마무리 정리에서 다룬다.
    - PASS 는 «기기 레인» 표에 «기기 확인 통과» 로 적고, 정독 판정은 그대로 둔다. 정독이 GAP 으로 확정한 행은 기기에서 통과해도 GAP 이다. 기기 조작이 그 실패 경로를 지나지 않았을 수 있기 때문이다.
    - 막힘은 결함으로 세지 않지만 HANDLED 로 올리지도 않는다. 정독이 GAP 으로 확정한 행은 GAP 그대로이고, 그 밖의 행은 NEEDS_SIM 으로 남겨 P6 가 위젯·상태 주입 시험으로 닫는다. «불확실은 결함 기본값» 원칙을 따르기 위해서다. 막힌 까닭(조건을 못 만듦, 키 없음, 기기 오류)은 표에 적는다.
    - 고른 행의 절반 이상이 막히면 P5 결과(`scenario-gaps.md` 기기 레인 절과 완료 보고)에 «기기 레인 막힘 n/m» 을 적는다. 오케스트레이터는 그 줄을 사용자 보고에 올린다.
 6. **NEEDS_SIM 과의 관계.** NEEDS_SIM 은 «코드만으론 확정할 수 없어 위젯 시험이나 안전한 sim 경로가 필요하다» 는 판정이다. 세 조건을 만족하는 NEEDS_SIM 은 P6 로 넘기기 전에 기기 레인이 먼저 확정한다. 기기 결과가 PASS 면 HANDLED 로 바꾸고 근거에 «기기 확인» 과 증거 묶음 경로를 적는다(2026-11-26 정한 의도다). FAIL 이면 GAP 이고, 막힘이면 NEEDS_SIM 그대로다. 세 조건을 만족하지 않는 NEEDS_SIM(타이밍에 기대는 것, 파괴적 조작이 필요한 것)과 상한으로 잘린 NEEDS_SIM 은 지금처럼 P6 가 위젯·상태 주입 시험으로 확정한다. `set-counts --needs-sim` 에는 기기 레인을 거친 뒤 남은 수를 적는다.
 7. **진행판에 적는 법.** 새 dlp 명령은 없다. 기기 레인 판정은 그 head 의 P5 집계에 합친다.
-   - 아직 적지 않은 P5 라운드가 있으면(단독 실행의 정독 1라운드, 일괄 진행의 정독 2라운드) 그 라운드의 `add-cycle --phase P5` 에 함께 센다. 기기 레인의 FAIL 은 심각도대로 `--high`·`--medium`·`--low` 에 넣는다. 검증 정책 리비전이면 그 가운데 MED·LOW 는 확정 GAP 이므로 `--gaps` 에도 세고, `--verifier-count` 는 정독 검증자 수를 적는다. 옛 리비전은 `--gaps`·`--verifier-count` 를 받지 않는다. 그 뒤 `set-counts` 를 적는다.
-   - P5 검증이 이미 끝나 라운드를 더 열 수 없으면(일괄 진행에서 1라운드로 마친 경우. dlp 가 새 라운드를 거부한다) 사이클은 적지 않는다. 기기 레인의 FAIL 수만큼 `set-counts --open-gaps` 를 늘리고, 기기 레인으로 확정한 NEEDS_SIM 만큼 `--needs-sim` 을 줄인다. FAIL 이 없고 바뀐 NEEDS_SIM 도 없으면 진행판에는 적지 않고 `scenario-gaps.md` 에만 남긴다.
+   - 아직 적지 않은 P5 라운드가 있으면(단독 실행의 정독 1라운드, 일괄 진행의 정독 2라운드) 그 라운드의 `add-cycle --phase P5` 에 함께 센다. 기기 레인의 FAIL 은 심각도대로 `--high`·`--medium`·`--low` 에 넣는다. 검증 정책 리비전이면 `--verifier-count` 에 정독 검증자 수를 적는다. 옛 리비전은 `--gaps`·`--verifier-count` 를 받지 않는다. 그 뒤 `set-counts` 를 적는다.
+   - P5 검증이 이미 끝나 라운드를 더 열 수 없으면(일괄 진행에서 1라운드로 마친 경우. dlp 가 새 라운드를 거부한다) 사이클은 적지 않는다. 기기 레인의 HIGH FAIL 수만큼 `set-counts --open-gaps` 를 늘린다. 라운드가 닫혀 마무리 정리에 넣을 수 없는 MED·LOW FAIL 은 `add-deferred` 와 완료 보고·PR 에 남긴다. 그리고 기기 레인으로 확정한 NEEDS_SIM 만큼 `--needs-sim` 을 줄인다. FAIL 이 없고 바뀐 NEEDS_SIM 도 없으면 진행판에는 적지 않고 `scenario-gaps.md` 에만 남긴다.
 
 **기기 레인 검증자** 프롬프트(코드블록 그대로 채워서 스폰. 꺾쇠 자리는 `dlp paths` 값으로 채운다):
 
@@ -128,13 +132,13 @@ severity 의 high 는 isolated-adversarial-verifier 정의의 «심각도와 고
 - **집계** → `<docs>/scenario-gaps.md`(기능별 카운트 + GAP 상세 + 루트 원인 + NEEDS_SIM 목록 + 기기 레인 절). GAP 판정 근거는 파일:라인, 기기 레인 판정 근거는 증거 묶음 경로다.
 - **메타 루프(§12) 기록.** 잡은 GAP 마다 `harness_feedback: none|lint|template|gate|skill` 한 줄을 scenario-gaps.md 에 남긴다(하네스가 막을 수 있었나 — §12 표의 빈 칸이 백로그).
 - **진행판 기록** → `dlp` 뮤테이션(status.md 는 생성 뷰라 손으로 고치지 않는다):
-  - **검증 정책 리비전**은 라운드마다 `dlp add-cycle <t> <rev> --phase P5 --high <n> --medium <n> --low <n> --verifier-count <격리 검증자 수> --gaps <그 라운드의 MED·LOW 가운데 확정 GAP 수>` 를 적고(`--root-theme` 는 아래와 같다), 리뷰 증거는 아래와 같이 적는다. 최근 HIGH 0 으로 검증을 마치면(1라운드 종료 표지가 없으면 2라운드 이상) `set-phase P5 pass` 를 적는다. 마지막 라운드의 MED·LOW 가운데 확정 GAP 이 아닌 것은 P3~P5 를 모두 마친 뒤 마무리 정리(`dlp add-triage … --phase P5`)에서 다룬다. `--clean-streak`·`--round` 는 이 리비전의 수렴 판정에 쓰이지 않는다.
+  - **검증 정책 리비전**은 라운드마다 `dlp add-cycle <t> <rev> --phase P5 --high <n> --medium <n> --low <n> --verifier-count <격리 검증자 수>` 를 적고(`--root-theme` 는 아래와 같다), 리뷰 증거는 아래와 같이 적는다. 최근 HIGH 0 으로 검증을 마치면(1라운드 종료 표지가 없으면 2라운드 이상) `set-phase P5 pass` 를 적는다. 마지막 라운드의 MED·LOW 는 확정 GAP 도 포함해 P3~P5 를 모두 마친 뒤 마무리 정리(`dlp add-triage … --phase P5`)에서 다룬다. `--clean-streak`·`--round` 는 이 리비전의 수렴 판정에 쓰이지 않는다.
   - (옛 리비전) 라운드마다 `dlp add-evidence <t> <rev> review --phase P5 --verdict SOUND --verifier-count <격리 검증자 수> --head-commit <sha>` 를 적고 `dlp set-phase <t> <rev> P5 wip|pass --clean-streak <n> --round <n>` 로 상태를 적는다. **P5 pass** 는 새 confirmed GAP 이 없는 라운드가 `STREAK_CONVERGE`(2) 연속일 때, 또는 `--round` 가 `ROUND_CLOSE_MIN`(2) 이상이고 그 라운드를 `dlp add-cycle <t> <rev> --phase P5 --high 0 --medium <n> --low <n>` 으로 적었을 때다(route 가 강제 — 가장 최근 P5 사이클의 high 가 정수 0 이어야 한다).
-  - **근본 원인 이름(2026-10-13).** confirmed GAP 이 있으면 그 라운드의 `add-cycle` 에 `--root-theme <원인 이름>` 을 붙인다(원인이 여럿이면 반복). 검증자 출력의 `root_cause_theme` 을 모아 짧은 이름 하나로 정하고, 같은 원인이면 라운드가 바뀌어도 같은 이름을 쓴다. 같은 이름이 두 라운드에 나오면 route 가 국소 패치 대신 재설계를 안내한다. 재설계(`--redesign` 증거)를 마친 원인에서 새로 나온 **LOW** GAP 은 `dlp add-deferred <t> <rev> --desc "low: <무엇>" --reason followup` 으로 미루고 `open_gaps` 에 넣지 않는다. HIGH·MED 는 그대로 센다(검증 규칙 정본 «고치는 범위»).
-  - **`dlp set-counts <t> <rev> --open-gaps <confirmed GAP 개수> --needs-sim <NEEDS_SIM 개수>`.** `open_gaps` 에는 기기 레인의 FAIL 이 든다. INTENDED/HANDLED/RARE 와 위의 미룬 LOW 는 넣지 않는다. `needs_sim` 은 기기 레인을 거친 뒤 남은 수다. 이 카운트는 P5 전용이고, P5 리뷰 증거가 먼저 있어야 받아 준다.
+  - **근본 원인 이름(2026-10-13).** confirmed GAP 이 있으면 그 라운드의 `add-cycle` 에 `--root-theme <원인 이름>` 을 붙인다(원인이 여럿이면 반복). 검증자 출력의 `root_cause_theme` 을 모아 짧은 이름 하나로 정하고, 같은 원인이면 라운드가 바뀌어도 같은 이름을 쓴다. 같은 이름이 두 라운드에 나오면 route 가 국소 패치 대신 재설계를 안내한다. 재설계(`--redesign` 증거)를 마친 원인에서 새로 나온 **LOW** GAP 은 `dlp add-deferred <t> <rev> --desc "low: <무엇>" --reason followup` 으로 미루고 `open_gaps` 에 넣지 않는다. HIGH 는 `open_gaps` 에 세고 MED 는 마무리 정리로 보낸다(검증 규칙 정본 «고치는 범위»).
+  - **`dlp set-counts <t> <rev> --open-gaps <confirmed HIGH GAP 개수> --needs-sim <NEEDS_SIM 개수>`.** `open_gaps` 에는 HIGH GAP 을 센다. 기기 레인에서는 HIGH FAIL 을 더한다. INTENDED/HANDLED/RARE 와 위의 미룬 LOW 는 넣지 않는다. `needs_sim` 은 기기 레인을 거친 뒤 남은 수다. 이 카운트는 P5 전용이고, P5 리뷰 증거가 먼저 있어야 받아 준다.
   - **`needs_sim` 은 별도 병기가 아니라 완료를 막는 blocking count 다.** NEEDS_SIM 은 §1b "불확실은 결함 기본값"에 해당하니, 위젯/상태주입 테스트로 HANDLED/INTENDED/GAP 확정 전엔 이 기능을 완료로 넘기지 않는다. 기기 레인이 먼저 확정한 행은 여기서 빠진다(HANDLED · 기기 확인 · 증거 묶음, 위 «기기 레인» 6). 기기 레인에서 막힌 행은 NEEDS_SIM 으로 센다.
   - 다음 액션은 `dlp route` 가 정한다:
-    - `open_gaps > 0` **또는** `needs_sim > 0` → **feature-gap-fix**(Phase 6). gap-fix 가 GAP 은 고치고 NEEDS_SIM 은 위젯/상태주입 테스트로 확정한다.
+    - `open_gaps > 0` **또는** `needs_sim > 0` → **feature-gap-fix**(Phase 6). gap-fix 가 HIGH GAP 은 고치고 NEEDS_SIM 은 위젯/상태주입 테스트로 확정한다.
     - `open_gaps == 0` **그리고** `needs_sim == 0` → P6 는 필요 없다. `dlp set-phase <t> <rev> P6 skip --skip-reason derived` 로 기록한다(pass 로 적지 않는다. counts 가 0/0 이 아니면 validate 가 이 skip 을 거부한다 — `I-P6`). 그 뒤 완료는 route 가 판정한다.
 
 ## 강제 / 금지 (가드)

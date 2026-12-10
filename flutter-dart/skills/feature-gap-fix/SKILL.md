@@ -43,7 +43,7 @@ DS 컴포넌트는 «DS 토스트»·«DS 토글» 처럼 역할 이름으로 �
 ## 언제
 
 - Phase 5(`/feature-scenario-audit`)가 `scenario-gaps.md` 에 이 기능의 GAP(실결함) **또는 NEEDS_SIM**(코드만으론 확정 못 한 잠재 결함)을 남겼고, 그걸 닫으라고 지시받았을 때.
-- 입력 = 대상 기능 이름 + `scenario-gaps.md` 의 GAP 행(HIGH 우선) **+ NEEDS_SIM 목록**. INTENDED·HANDLED 는 대상 아님. **NEEDS_SIM 은 대상이다** — 위젯/상태주입 테스트로 실제 동작을 확정해 HANDLED(회귀 테스트로 잠금)/INTENDED/GAP 중 하나로 재분류한다(불확실을 그대로 두고 완료하지 않는다). P5 기기 레인(2026-11-26)이 먼저 확정한 행은 대상에서 빠진다(HANDLED · 기기 확인 · 증거 묶음). 기기 레인에서 막힌 행은 NEEDS_SIM 으로 넘어오므로 지금처럼 위젯·상태 주입 시험으로 닫는다. 기기 레인에서 실패해 GAP 이 된 행은 `scenario-gaps.md` «기기 레인» 절의 증거 묶음 경로를 함께 받고, 회귀 테스트는 그 조작을 위젯·cubit 시험으로 옮겨 잠근다. 고친 head 에서 P4 와 P5 기기 레인이 다시 돌며 기기로도 다시 본다.
+- 입력 = 대상 기능 이름 + `scenario-gaps.md` 의 HIGH GAP 행 **+ NEEDS_SIM 목록**. INTENDED·HANDLED 는 대상 아님. **NEEDS_SIM 은 대상이다** — 위젯/상태주입 테스트로 실제 동작을 확정해 HANDLED(회귀 테스트로 잠금)/INTENDED/GAP 중 하나로 재분류한다(불확실을 그대로 두고 완료하지 않는다). P5 기기 레인(2026-11-26)이 먼저 확정한 행은 대상에서 빠진다(HANDLED · 기기 확인 · 증거 묶음). 기기 레인에서 막힌 행은 NEEDS_SIM 으로 넘어오므로 지금처럼 위젯·상태 주입 시험으로 닫는다. 기기 레인에서 실패해 GAP 이 된 행은 `scenario-gaps.md` «기기 레인» 절의 증거 묶음 경로를 함께 받고, 회귀 테스트는 그 조작을 위젯·cubit 시험으로 옮겨 잠근다. 고친 head 에서 P4 와 P5 기기 레인이 다시 돌며 기기로도 다시 본다.
 - 마스터 프로세스 = `ref.process` §8(Phase 6). 실행 세부 = `<docs>/scenario-gaps-fix-plan.md`(없으면 이 파일의 절차만 따른다).
 
 ## 선행 조건 (들어오기 전)
@@ -83,7 +83,7 @@ DS 컴포넌트는 «DS 토스트»·«DS 토글» 처럼 역할 이름으로 �
 개발 루프라 Codex 는 부르지 않는다(정본 «정족수와 Codex»).
 
 1. **묶기(루트 원인).** `scenario-gaps.md` 의 GAP 을 증상이 아니라 루트 원인으로 군집한다. 같은 원인이 여러 기능에 반복되면(예: 로딩 중 pop, resume 미갱신) 화면마다 고치지 말고 공용 헬퍼·믹스인 한 번으로 — `BusyPopGuard`/`ResumeRefreshMixin` 류(fix-plan §3 루트원인표). 이게 §12 메타 루프의 산물이다.
-   **같은 원인이 두 번째 라운드에 다시 나오면(route 가 «같은 근본 원인» 을 안내한다 · 2026-10-13) 국소 패치를 하지 않는다.** 원인을 문장으로 적고, 그 원인의 사건 순서를 섞어 도는 생성형 테스트(순서 섞기·속성 테스트)를 먼저 써서 빨간 것을 본 뒤, 원인 자리에서 고친다. 고친 뒤 `dlp add-evidence <t> <rev> note --phase P6 --theme <원인 이름> --redesign --note "<무엇을 바꿨나>"` 를 적는다. 그 뒤 같은 원인에서 새로 나온 LOW 는 `dlp add-deferred` 로 미루고 open_gaps 에서 뺀다. 같은 원인이라도 HIGH·MED 는 그대로 고친다(검증 규칙 정본 «고치는 범위»). 한 회차에서는 «더 받기(페이지 이어받기) 장부» 원인을 다섯 라운드 동안 경우별로 막았고, 그 국소 수정이 계정 전환 경로에 HIGH 회귀를 만들었다.
+   **같은 원인이 두 번째 라운드에 다시 나오면(route 가 «같은 근본 원인» 을 안내한다 · 2026-10-13) 국소 패치를 하지 않는다.** 원인을 문장으로 적고, 그 원인의 사건 순서를 섞어 도는 생성형 테스트(순서 섞기·속성 테스트)를 먼저 써서 빨간 것을 본 뒤, 원인 자리에서 고친다. 고친 뒤 `dlp add-evidence <t> <rev> note --phase P6 --theme <원인 이름> --redesign --note "<무엇을 바꿨나>"` 를 적는다. 그 뒤 같은 원인에서 새로 나온 LOW 는 `dlp add-deferred` 로 미루고 open_gaps 에서 뺀다. 같은 원인에서 나온 HIGH 는 P6 에서 고치고 MED 는 마무리 정리로 보낸다(검증 규칙 정본 «고치는 범위»). 한 회차에서는 «더 받기(페이지 이어받기) 장부» 원인을 다섯 라운드 동안 경우별로 막았고, 그 국소 수정이 계정 전환 경로에 HIGH 회귀를 만들었다.
 2. **parity 먼저.** 각 묶음에 대해 구버전 원본 앱(`dlp paths` 의 `parity_repo`. `(없음)` 이면 이 단계를 건너뛰고 판정을 «원본 없음» 으로 적는다)을 대조해 fix-plan §1 의 3판정 중 하나를 낸다 — 원본에 있음(=회귀, 이식·우선순위↑) / 원본에도 없음(=신규 강화, 사용자 합의) / 원본 다른 구조(=수단 확인, seam 이면 백엔드 의존 표기). **원본은 읽기만.** 되돌릴 수 없는 서버 동작(계정 삭제·결제 등)은 지시가 없으면 parity 확인만 하고 수정은 보류한다.
 3. **우선순위 수정.** 데이터 손실·중복·오삭제·크래시가 위, 조용한 실패·정합이 아래. 레이어 경계·에러 계약(`ApiResult`/`AppError`)·DS-first 를 지키며 최소 변경으로. 큰 변경(전역 위젯·라우팅)은 승인 게이트(fix-plan §2 스테이지2) — 그 승인은 [결정 페이지](../_shared/decision-page.md) 로 올린다(영향받는 화면 캡처 위에 핀 + 선택지마다 결과 한 줄 + 추천안에 `기본`). 원본에도 없는 「신규 강화」(2단계 판정)처럼 사용자 합의가 필요한 것도 같은 페이지에 싣는다.
    (단독 실행의 P6 담당은 수정을 다시 나눠 맡기지 않는다.) 수정을 작업자 에이전트에게 나눠 맡길 때는 Agent 호출에 `model: "opus"`, `effort: "xhigh"` 를 넘긴다. 정의 없는
@@ -93,6 +93,7 @@ DS 컴포넌트는 «DS 토스트»·«DS 토글» 처럼 역할 이름으로 �
 5. **적대 재검증(§1b).** Phase 5 동형(`/feature-scenario-audit`)을 이 기능에 재실행 — 아래 "적대 서브에이전트" 프롬프트로 격리 검증자를 정족수만큼 스폰해 각 GAP·NEEDS_SIM 을 재판정. 검증자 모델은 P5 와 같이 섞는다(2026-11-25 사용자 결정 «sonnet xhigh, opus xhigh 로 하자») — 한 명은 Agent 호출에 `effort: "xhigh"` 만 넘겨 정의대로 Sonnet 으로, 다른 한 명은 `model: "opus"`, `effort: "xhigh"` 를 넘겨 Opus 로 띄운다(교차 검증 짝에는 Opus 와 Sonnet 을 한 명 이상씩 둔다 — 2026-11-27 사용자 결정, 3명 이상인 옛 리비전도 같다). **닫힘 = 재판정이 GAP→HANDLED 로 뒤집히고 그 경로를 회귀 테스트가 잠근** 순간. 예외는 재설계를 마친 원인에서 새로 나온 LOW 다. 그 LOW 는 닫지 않고 미룬다(1단계 끝 문장). 재검증이 새로 찾은 결함은 HIGH 만 이 Phase 에서 고치고 MED·LOW 는 `add-deferred` 로 적는다. 이것은 검증 정책 표지와 상관없고, 근거는 [정본](../../agents/isolated-adversarial-verifier.md) «라운드·종료·마무리 정리» 의 P6 재검증 문장이다. P6 는 그 절의 라운드 대상(P3·P4·P5)이 아니고, 확정 GAP 을 P6 가 닫는 규칙도 그대로다. P6 의 수정으로 head 가 바뀌면 마친 P3·P4·P5 검증은 새 검증으로 다시 열린다(develop-looping-process «검증 정책 리비전»). P6 에는 연속 조건이 없다(`dlp.py` 는 P6 를 pass 와 `open_gaps`·`needs_sim` 0 으로만 본다). 잔존이면 3~4 로 되돌린다. **같은 갭이 3회 안 닫히면 자동반복 멈추고 사람에게**(스펙·하네스 문제일 수 있다) — 그때 물을 것도 결정 페이지로.
 6. **메타 루프(§12).** 닫은 각 결함마다 묻는다 — *이걸 하네스(lint·템플릿·게이트·스킬)가 막을 수 있었나?* 가능하면 추가해 다음 기능엔 자동 차단(컨벤션→강제 승격; §12 표의 빈 칸이 백로그). 공용 믹스인/헬퍼도 여기 산물 — 만들었으면 재발까지 막을 lint 를 제안한다.
 7. **게이트.** `dlp gates` 의 명령 전부 초록. ⚠️ `ci.remote` 가 있으면 전체 게이트는 그것으로 원격 러너에서 돌고, 원격은 **푸시된 커밋만** 검사한다. 없으면 `gates` 를 로컬에서 순서대로 돈다. 경계 규칙(프로젝트의 custom lint)은 analyze(`dart analyze`) 안에서 함께 나온다. 모델 변경 시 `dart run build_runner build --delete-conflicting-outputs`.
+   호환 원격 게이트면 오케스트레이터가 `python3 .claude/skills/develop-looping-process/scripts/gate_cycle.py run --dlp <t> <rev> --phase P6 --brief` 로 병합·푸시·게이트·기록을 묶는다. P2 증거를 다시 적을 때는 `--phase P2 --carry-p3` 를 쓴다. 같은 head 의 나머지 증거는 앞서 실행한 게이트 결과로 기록한다. [스크립트 사용법](../develop-looping-process/references/workflow-scripts.md)
 8. **한국어 산출물 규칙.** `scenario-gaps-fix-plan.md`·`scenario-gaps.md` 갱신 문구는 `korean-writing` 규칙으로 쓴다(번역투·상투구·과한 불릿 없이).
 
 **기획서 대조**(사용자 결정 2026-11-19 · 표시 범위는 정본의 기본값). 갭을 고치며 화면·문구·동작을 Figma 와 다르게 정하거나 Figma 에
@@ -107,7 +108,7 @@ DS 컴포넌트는 «DS 토스트»·«DS 토글» 처럼 역할 이름으로 �
 - 메타 루프 산물(있으면) = 새 lint 규칙/템플릿 제안 또는 §12 표 갱신.
 
 **진행판 기록** — `dlp` 뮤테이션으로 적는다(status.md 는 생성 뷰라 손으로 고치지 않는다):
-- `dlp set-counts <t> <rev> --open-gaps <재검증 후 잔존 GAP 수> --needs-sim <재검증 후 잔존 NEEDS_SIM 수>`(테스트로 확정한 만큼 줄인다).
+- `dlp set-counts <t> <rev> --open-gaps <재검증 후 잔존 HIGH GAP 수> --needs-sim <재검증 후 잔존 NEEDS_SIM 수>`(테스트로 확정한 만큼 줄인다).
 - 재검증 리뷰는 `dlp add-evidence <t> <rev> review --phase P6 --verdict SOUND --verifier-count <격리 검증자 수> --head-commit <sha>`, 회귀 테스트는 `dlp add-evidence <t> <rev> regression --phase P6 --test-ref <테스트 파일> --red-proven`.
 - 게이트 결과는 `dlp add-evidence <t> <rev> gate --phase P6 --result GREEN --head-commit <sha>`(4단계 통과). ⚠️ **되먹임 통과**지 PR 게이트 통과가 아니다 — 권위는 P7(`/pr`)의
   전체 게이트(`ci.remote` 가 있으면 그 sha 의 원격 전체 게이트 성공, 없으면 로컬 `gates` 전부 초록)이다.

@@ -77,7 +77,7 @@ python3 "$DLP" gates                         # 게이트 명령, 한 줄에 하�
 | **P2 구현 파동** | `develop-batch-worker` × M — Orca worker | O(구현 워커 셋까지) | `dbr wave open --stage P2`(preflight) | 결과 파일 회수 → `dbr wave close [--bundles …]`(커밋 구간·영수증·등록부·원격) |
 | **P2 게이트** | 오케스트레이터 | `ci.batch` 큐(없으면 직렬) | complete 결과로 닫힌 묶음 | `dbr push` → 게이트(`ci.batch`, 없으면 `dbr gate-run`) 초록 → 진행판 P2 기록 |
 | **P3~P5 검증** | 오케스트레이터 · 검증자 | 정독 O · 기기 직렬(P3 → P4 → P5 기기 레인) | 묶음 head 동결 · 그 head 의 full 게이트 초록 | 단계 스킬을 묶음마다(아래 «P3~P5») |
-| **P6 갭 수정 파동** | `develop-batch-worker` × M — Orca worker | O | P5 확정 GAP 을 `dbr p6-gaps` 로 고정 · `dbr wave open --stage P6` | 결과 회수 → `dbr wave close`(구간 · GAP 마다 수정 커밋과 회귀 테스트) → push → 게이트 → 진행판(«P6 닫은 뒤») |
+| **P6 갭 수정 파동** | `develop-batch-worker` × M — Orca worker | O | P5 확정 HIGH GAP 을 `dbr p6-gaps` 로 고정 · `dbr wave open --stage P6` | 결과 회수 → `dbr wave close`(구간 · GAP 마다 수정 커밋과 회귀 테스트) → push → 게이트 → 진행판(«P6 닫은 뒤») |
 | **P7 PR·머지** | 오케스트레이터(`pr` 스킬) | 머지 순서대로 | 묶음 DONE | 묶음마다 dev 머지 · 머지마다 배포 여부 질문(`pr` 스킬이 정한 대로) · 회차 폴더의 `spec-diff-<묶음>.md`(«P1 승인» 의 «기획서 대조 모음»)를 PR 본문 «기획서와 다른 점» 으로 옮긴다([`_shared/spec-diff-marks.md`](../_shared/spec-diff-marks.md)) |
 | **8 진행판 PR·보고·정리** | 오케스트레이터 | — | 묶음 머지 | 진행판 PR(별도 게이트) · 보고서 Artifact · 워커 정산(`orca orchestration worker-list --run`) · 워크트리 정리 |
 
@@ -673,7 +673,7 @@ develop-looping-process 와 같은 규칙으로 돌린다. 배치에서 더 지�
   서브에이전트·R-FIX 포함)도 그 head 의 P3~P5 가 끝날 때까지 붙이지 않는다. 고칠 것은 모아 두었다가 한 번에 붙인다. 한
   회차는 P4 가 도는 중에 수정을 붙여서, P4 1라운드와 P3 3~6라운드가 곧 낡을 head 를 검증했다.
 - **P5 1라운드를 먼저 돈다(2026-10-13).** 코드 정독이라 기기를 안 쓰고 빨리 끝난다. 확정 GAP 이 나오면 진행판에 P5 리뷰
-  증거·사이클(`--root-theme`)·`set-counts` 만 적는다. 확정 GAP(open_gaps)이 0 보다 크고 그 head 에서 P3·P4 를 아직 마치지
+  증거·사이클(`--root-theme`)·`set-counts` 만 적는다. 확정 HIGH GAP(open_gaps)이 0 보다 크고 그 head 에서 P3·P4 를 아직 마치지
   않았으면 route 가 곧바로 `feature-gap-fix` 를 가리킨다(dlp). NEEDS_SIM 만 있으면 기기로 확정할 일이라 P3·P4 가 먼저다. P6 로 고친 head 에서 다시 P5 부터 돈다. 새 GAP 이 없으면 그 head
   에서 P3·P4 를 돌고, P4 바로 뒤에 P5 기기 레인을 돈다. 그다음 P3·P4 와 기기 레인의 검증자를 모두 거둔 뒤 P5 2라운드 정독
   검증자를 띄운다(검증자는 동시에 셋까지다. 교차 검증 짝에는 Opus 와 Sonnet 을 한 명 이상씩 둔다: 한 명 이상은 `model: "opus"`).
@@ -698,7 +698,7 @@ develop-looping-process 와 같은 규칙으로 돌린다. 배치에서 더 지�
 
 ### P6) 갭 수정 파동
 
-P5(시나리오 감사)가 확정한 GAP 은 심각도와 상관없이 P6 이 닫는다(검증 규칙 정본 «고치는 범위»). 이 판은 P6 을 워커
+P5 가 확정한 HIGH GAP 은 P6 에서 닫고 MED·LOW GAP 은 마무리 정리로 보낸다(검증 규칙 정본 «고치는 범위»). 이 판은 P6 을 워커
 파동으로 연다. 틀은 P2 와 같다. 커서, 커밋 구간 검사, push, 게이트를 그대로 쓴다. 다른 것은 결과다. 컴포넌트 영수증
 대신, 파동을 열기 전에 고정한 확정 GAP 마다 고친 커밋과 회귀 테스트를 받는다.
 
@@ -706,8 +706,8 @@ P5(시나리오 감사)가 확정한 GAP 은 심각도와 상관없이 P6 이 �
 # ① P5 를 진행판에 적는다(파동 밖) — 확정 GAP 이 있으면 route 가 그 묶음의 feature-gap-fix 를 가리킨다
 dlp add-evidence <t> v1 review --phase P5 --verdict SOUND --verifier-count <격리 검증자 수> --head-commit <HEAD>
 dlp add-cycle <t> v1 --phase P5 --high <n> --medium <n> --low <n> --root-theme <근본 원인> --note "<확정 GAP 요약>"   # 원인이 여럿이면 --root-theme 를 반복, GAP 이 없으면 빼고
-#   검증 정책 리비전이면 add-cycle 에 --verifier-count <격리 검증자 수> --gaps <그 라운드 MED·LOW 가운데 확정 GAP 수> 를 붙인다(옛 리비전은 받지 않는다)
-dlp set-counts <t> v1 --open-gaps <확정 GAP 수> --needs-sim 0
+#   검증 정책 리비전이면 add-cycle 에 --verifier-count <격리 검증자 수> 를 붙인다(옛 리비전은 받지 않는다)
+dlp set-counts <t> v1 --open-gaps <확정 HIGH GAP 수> --needs-sim 0
 dlp set-phase <t> v1 P5 pass --round <n>      # 그 head 에서 P3·P4 를 마쳤을 때만. P5 를 먼저 돌았으면 적지 않는다(I-M 이 거부한다)
 # ② 확정 GAP 을 고정한다 — 감사 집계 파일은 회차 폴더에 둔다
 dbr p6-gaps --bundle B0 --gap G1 --gap G2 --source "$(dirname "$DEV_BATCH_ROUND")/p5-B0-gaps.md"

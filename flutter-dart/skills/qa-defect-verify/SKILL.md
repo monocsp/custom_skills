@@ -49,6 +49,8 @@ xcrun simctl uninstall  <UDID> <bundle-id> 2>/dev/null || true   # ← 앱 데�
 직렬이라 라운드가 길어지는 건 감수한다 — 이 단계의 목적은 속도가 아니라 «자평이 아닌 판정» 이고,
 기계가 마비되면 그 판정 자체가 못 나온다.
 
+키와 조작 순서가 정해진 행은 `sim_steps.py` 로 묶고, 결과 JSON 과 실패 캡처를 아래 증거 묶음에 넣는다. [스크립트 사용법](../develop-looping-process/references/workflow-scripts.md)
+
 ### 1-b) 조작 레인 — 조작은 저렴한 모델이 **한 번**, 판정은 검증자가 (2026-10-19)
 
 검증자마다 같은 조작을 다시 하지 않는다. 조작은 라운드마다 한 번만 하고, 검증자는 그 증거를 판정한다.
@@ -154,6 +156,7 @@ python3 .claude/skills/qa-defect-loop/scripts/qa_case.py add-evidence <id> --kin
 ```
   같은 라운드에 같은 id 가 두 번 나오면 원장이 거부한다. 표지(`evidence_rev`) 케이스의 표에는 거는 순간의 수정 내용
   지문이 남는다. 수정을 커밋한 뒤, 그 케이스 브랜치에 선 트리의 스크립트로 건다(다른 브랜치의 트리면 거부한다).
+- 같은 항목 ID 의 검증표 JSON 이 있으면 `python3 .claude/skills/develop-looping-process/scripts/ledger_apply.py tally <A.json> <B.json> --qa <id> --round 1 --mode device --out <계획.json>` 으로 `set-verify` 초안을 만든다. 각 검증자의 `add-evidence` 를 계획 앞에 넣고, 핵심 판정이 no·unsure 면 HIGH 와 `--found-by` 에 반영됐는지 본다. 정책에 따라 기존 지적의 `--seen` 과 필요한 `add-cycle` 을 반영한 뒤 `ledger_apply.py run <계획.json>` 으로 기록한다. [스크립트 사용법](../develop-looping-process/references/workflow-scripts.md)
 - 라운드 결과:
 ```bash
 python3 .claude/skills/qa-defect-loop/scripts/qa_case.py set-verify <id> --round 1 --mode device --high 0 --medium 1 --low 2 \

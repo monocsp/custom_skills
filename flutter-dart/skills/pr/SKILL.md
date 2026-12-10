@@ -79,6 +79,8 @@ description: 기능 브랜치 PR 을 draft 로 열고 게이트가 초록인 sha
 - **blocker 로 멈추면 자동으로 못 고치는 것이다**(예: 새 폰트인데 라이선스 원문이 없음).
   스스로 지어내지 말고 사람에게 올린다.
 
+이번 변경의 경로가 정해졌으면 `commit_push.py --paths <파일…> -F <메시지 파일> --no-push` 로 커밋할 수 있다. 구조 지도 갱신이 필요한 경우 0.6 을 먼저 진행한다. 푸시는 기존 PR 순서를 따른다. [스크립트 사용법](../develop-looping-process/references/workflow-scripts.md)
+
 ### 0.6 앱 구조 지도 갱신 (커밋 **전** · `tools.app_map` 이 있을 때 필수)
 ```bash
 <tool.app_map>       # 원본 = tool/app_graph 로 구조 지도 스냅샷 JSON 을 다시 만든다
@@ -180,6 +182,8 @@ python3 <tool.gate_block_local> changed --base origin/<base>   # 1.5 에서 받�
 
 - 종료 0 은 «고른 재사용 블록이 모두 통과» 까지다. 종료코드의 나머지 뜻(고른 블록이 없음·로컬에서 돌리지 않는 블록이 있었음)과
   그때 할 일은 그 도구의 사용법을 따른다. 도구가 없으면 이 줄을 건너뛰고 아래 전체 게이트로 간다.
+
+호환 원격 게이트이면 base 를 합치고 draft PR 을 연 뒤 `python3 .claude/skills/develop-looping-process/scripts/gate_cycle.py run --base <PR base> --no-merge --no-app-map --brief` 로 푸시·전체 게이트를 묶어서 기다린다. 0.6 에서 처리한 구조 지도는 이 호출에서 생략한다. 종료 0 과 현재 PR head 에 해당하는 초록을 확인한 뒤 3.5 단계로 간다. 다른 게이트는 아래 절차를 쓴다. [스크립트 사용법](../develop-looping-process/references/workflow-scripts.md)
 
 **전체 게이트 — `ci.remote` 가 있으면 원격, 없으면 로컬:**
 
