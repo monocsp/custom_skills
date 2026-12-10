@@ -30,7 +30,8 @@ bash scripts/install.sh --project ~/work/my-app                    # 개발 루�
 bash scripts/install.sh --project ~/work/my-app --bundle qa-loop   # QA 결함 루프(개발 루프 위에 얹는다)
 ```
 
-스킬과 에이전트 목록, 테스트를 쌓는 순서는 [`flutter-dart/README.md`](flutter-dart/README.md) 에 있다.
+개발·QA 흐름과 자동화 위치는 [Flutter·Dart 개발 구조 도식](flutter-dart/README.md#개발-구조-도식)에서 볼 수 있다.
+스크립트 실행 예시는 [반복 작업 스크립트](flutter-dart/skills/develop-looping-process/references/workflow-scripts.md)에 있다.
 
 ### 에이전트
 
