@@ -1,0 +1,23 @@
+[
+  {
+    "case_id": "260101-chain-a",
+    "files": ["lib/feature/listing/ui/listing_page.dart", "lib/feature/listing/ui/widget/listing_card.dart"],
+    "oracle": "test",
+    "oracle_why": "",
+    "confidence": "high"
+  },
+  {
+    "case_id": "260101-chain-b",
+    "files": ["lib/feature/listing/ui/widget/listing_card.dart", "lib/feature/listing/cubit/listing_cubit.dart"],
+    "oracle": "test",
+    "oracle_why": "",
+    "confidence": "high"
+  },
+  {
+    "case_id": "260101-chain-c",
+    "files": ["lib/feature/listing/cubit/listing_cubit.dart"],
+    "oracle": "test",
+    "oracle_why": "",
+    "confidence": "high"
+  }
+]

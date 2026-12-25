@@ -1,0 +1,27 @@
+{
+  "slug": "example",
+  "description": "형식 예시 — 노드 ID 는 가짜다(1:2 …). 프로젝트의 role map 은 figma_config_dir 에 둔다",
+  "screens": {
+    "buttons": {
+      "rootNodeId": "1:2",
+      "elements": {
+        "primaryButton": "1:3",
+        "primaryButtonLabel": "1:4"
+      }
+    },
+    "neutral": {
+      "rootNodeId": "1:10",
+      "elements": {
+        "neutral0": "1:11",
+        "neutral900": "1:12",
+        "stroke2Dark": "1:13"
+      }
+    }
+  },
+  "labelFills": {
+    "neutral.stroke2Dark": {
+      "labelNodeId": "1:14",
+      "reason": "형식 예시 — 왜 견본이 아니라 표 글자를 따르나 한 줄, 누가 언제 정했나까지"
+    }
+  }
+}

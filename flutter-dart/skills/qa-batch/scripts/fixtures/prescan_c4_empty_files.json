@@ -1,0 +1,23 @@
+[
+  {
+    "case_id": "260101-unknown-surface",
+    "files": [],
+    "oracle": "device",
+    "oracle_why": "어느 화면인지 못 좁혔다 — 기기에서 본다",
+    "confidence": "low"
+  },
+  {
+    "case_id": "260101-listing-card",
+    "files": ["lib/feature/listing/ui/widget/listing_card.dart"],
+    "oracle": "test",
+    "oracle_why": "",
+    "confidence": "high"
+  },
+  {
+    "case_id": "260101-listing-grid",
+    "files": ["lib/feature/listing/ui/widget/listing_card.dart", "lib/feature/listing/ui/listing_page.dart"],
+    "oracle": "test",
+    "oracle_why": "",
+    "confidence": "high"
+  }
+]

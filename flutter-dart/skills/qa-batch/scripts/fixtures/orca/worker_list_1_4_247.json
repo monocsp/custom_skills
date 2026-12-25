@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "result": {
+    "workers": [
+      {
+        "dispatchId": "ctx_000000000001",
+        "taskId": "task_000000000002",
+        "state": "succeeded",
+        "liveness": "live",
+        "agent": "claude",
+        "terminal": "term_00000000-0000-4000-8000-000000000003",
+        "terminalState": "reclaimable",
+        "workspace": "00000000-0000-4000-8000-000000000004::/repo/example-app",
+        "host": "local",
+        "autoReleaseAt": "2000-01-01T00:10:00Z"
+      }
+    ],
+    "page": {
+      "hasMore": false,
+      "nextCursor": null
+    }
+  }
+}

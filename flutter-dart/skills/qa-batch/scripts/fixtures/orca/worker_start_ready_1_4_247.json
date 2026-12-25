@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "result": {
+    "dispatchId": "ctx_000000000005",
+    "taskId": "task_000000000006",
+    "runId": "run_000000000007",
+    "state": "ready",
+    "agent": "claude",
+    "model": "claude-sonnet-5-5",
+    "effort": "low",
+    "mode": "terminal",
+    "terminal": "term_00000000-0000-4000-8000-000000000008",
+    "workspace": "00000000-0000-4000-8000-000000000004::/repo/example-app",
+    "next": "Orca wakes you when workers report; end your turn when you're done."
+  }
+}

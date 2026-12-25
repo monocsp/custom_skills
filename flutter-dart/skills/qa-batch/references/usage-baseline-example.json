@@ -1,0 +1,156 @@
+{
+ "note": "사용량 비교 형식을 보여 주는 자체 검사용 예시 데이터",
+ "round": "run_example",
+ "kind": "qa",
+ "window": {
+  "since": "2026-10-17T10:00:00+00:00",
+  "until": "2026-10-17T19:00:00+00:00",
+  "open": false,
+  "wall_seconds": 32400
+ },
+ "warnings": [
+  "fix/qa-one: 워커 표지(묶음 : <브랜치> · 단계 : N) 없는 세션 1개를 뺐다 — 손 작업이 아니면 표지 형식을 본다"
+ ],
+ "roles": {
+  "오케스트레이터: 그 밖": {
+   "responses": 4,
+   "output": 151,
+   "input": 4,
+   "cache_read": 400,
+   "cache_write_5m": 20,
+   "cache_write_1h": 0,
+   "usd": 0.0,
+   "agents": 0,
+   "lost": 0,
+   "models": {
+    "claude-opus-5-5·max": 4
+   },
+   "share": 0.5167,
+   "ctx_median": 106
+  },
+  "회귀 테스트 작성": {
+   "responses": 2,
+   "output": 81,
+   "input": 2,
+   "cache_read": 200,
+   "cache_write_5m": 10,
+   "cache_write_1h": 0,
+   "usd": 0.0,
+   "agents": 1,
+   "lost": 0,
+   "models": {
+    "claude-opus-5-5·max": 2
+   },
+   "share": 0.276,
+   "ctx_median": 106
+  },
+  "3단계 워커": {
+   "responses": 1,
+   "output": 30,
+   "input": 1,
+   "cache_read": 100,
+   "cache_write_5m": 5,
+   "cache_write_1h": 0,
+   "usd": 0.0,
+   "agents": 0,
+   "lost": 0,
+   "models": {
+    "claude-opus-5-5·max": 1
+   },
+   "share": 0.1043,
+   "ctx_median": 106
+  },
+  "일반 에이전트": {
+   "responses": 2,
+   "output": 20,
+   "input": 2,
+   "cache_read": 200,
+   "cache_write_5m": 10,
+   "cache_write_1h": 0,
+   "usd": 0.0,
+   "agents": 2,
+   "lost": 0,
+   "models": {
+    "claude-sonnet-5-5·medium": 1,
+    "claude-opus-5-5·max": 1
+   },
+   "share": 0.0616,
+   "ctx_median": 106
+  },
+  "B5 기기 검증": {
+   "responses": 1,
+   "output": 5,
+   "input": 1,
+   "cache_read": 100,
+   "cache_write_5m": 5,
+   "cache_write_1h": 0,
+   "usd": 0.0,
+   "agents": 1,
+   "lost": 1,
+   "models": {
+    "claude-opus-5-5·max": 1
+   },
+   "share": 0.0239,
+   "ctx_median": 106
+  },
+  "오케스트레이터: 생존 신호 대기": {
+   "responses": 1,
+   "output": 3,
+   "input": 1,
+   "cache_read": 100,
+   "cache_write_5m": 5,
+   "cache_write_1h": 0,
+   "usd": 0.0,
+   "agents": 0,
+   "lost": 0,
+   "models": {
+    "claude-opus-5-5·max": 1
+   },
+   "share": 0.0175,
+   "ctx_median": 106
+  }
+ },
+ "totals": {
+  "responses": 11,
+  "output": 290,
+  "input": 11,
+  "cache_read": 1100,
+  "cache_write_5m": 55,
+  "cache_write_1h": 0,
+  "agents": 4,
+  "lost": 1,
+  "usd": 0.0
+ },
+ "units": {
+  "heartbeat_wakes": 1,
+  "heartbeat_responses": 1,
+  "heartbeat_cache_read": 100,
+  "component_reviews": 0,
+  "re_reviews": 0,
+  "lost_agents": 1,
+  "general_agents": 2,
+  "general_agents_opus": 1,
+  "general_agents_off_rule": 1,
+  "usd_per_component_review": 0.0,
+  "cases": 2,
+  "usd_per_case": 0.0,
+  "orchestrator_share": 0.5342,
+  "orchestrator_responses": 4,
+  "orchestrator_ctx_median": 106,
+  "verifiers": 1,
+  "usd_per_verifier": 0.0,
+  "regression_runs": 1,
+  "usd_per_regression_run": 0.0,
+  "general_agents_share": 0.0616
+ },
+ "agents_by_role": {
+  "B5 기기 검증": 1,
+  "일반 에이전트": 2,
+  "회귀 테스트 작성": 1
+ },
+ "cost_share_by_kind": {
+  "cache_read": 0.0353,
+  "output": 0.9157,
+  "cache_write": 0.0422
+ }
+}

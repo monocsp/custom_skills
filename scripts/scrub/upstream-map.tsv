@@ -1,0 +1,10 @@
+# sync_upstream.py 대응표: 이 저장소 경로<TAB>원본 경로<TAB>기준 리비전(비우면 --base)
+# 원본에서는 저장소 루트의 scripts/ 에 있고 여기서는 스킬 폴더로 옮긴 도구만 적는다.
+flutter-dart/skills/develop-looping-process/scripts/dlp.py	scripts/dlp.py
+flutter-dart/skills/develop-looping-process/scripts/ac_trace.py	scripts/ac_trace.py
+flutter-dart/skills/develop-looping-process/scripts/marionette_driver.py	scripts/qa/marionette_driver.py
+flutter-dart/skills/develop-looping-process/scripts/commit_push.py	scripts/commit_push.py
+flutter-dart/skills/develop-looping-process/scripts/gate_cycle.py	scripts/gate_cycle.py
+flutter-dart/skills/develop-looping-process/scripts/ledger_apply.py	scripts/ledger_apply.py
+flutter-dart/skills/develop-looping-process/scripts/sim_steps.py	scripts/qa/sim_steps.py
+flutter-dart/skills/develop-looping-process/scripts/marionette_hint.py	scripts/qa/marionette_hint.py

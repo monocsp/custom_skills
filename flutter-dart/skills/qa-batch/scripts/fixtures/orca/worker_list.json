@@ -1,0 +1,64 @@
+{
+  "id": "00000000-0000-4000-8000-000000000117",
+  "ok": true,
+  "result": {
+    "workers": [
+      {
+        "dispatchId": "ctx_000000000101",
+        "taskId": "task_000000000101",
+        "runId": "run_000000000101",
+        "workerState": "ready",
+        "dispatchStatus": "dispatched",
+        "agentTerminalHandle": "term_00000000-0000-4000-8000-000000000104",
+        "terminalState": "active",
+        "resource": {
+          "id": "wtr_764f9d7e17e8",
+          "ownershipState": "owned",
+          "releaseState": "not_requested",
+          "terminalHandle": "term_00000000-0000-4000-8000-000000000104",
+          "worktreeId": "repo-id::/repo/example-app"
+        },
+        "projection": {
+          "id": "ctx_000000000101",
+          "dispatchId": "ctx_000000000101",
+          "taskId": "task_000000000101",
+          "runId": "run_000000000101",
+          "role": "worker",
+          "parent": null,
+          "provider": {"id": "claude", "model": null},
+          "host": {"kind": "local", "id": "local"},
+          "workspace": {"id": "repo-id::/repo/example-app", "kind": "folder_or_worktree"},
+          "stage": {"worker": "ready"}
+        }
+      },
+      {
+        "dispatchId": "ctx_000000000104",
+        "taskId": "task_000000000102",
+        "runId": "run_000000000101",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_00000000-0000-4000-8000-000000000109",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_1a2b3c4d5e6f",
+          "ownershipState": "owned",
+          "releaseState": "released",
+          "terminalHandle": "term_00000000-0000-4000-8000-000000000109",
+          "worktreeId": "repo-id::/repo/my-app-qa-other"
+        },
+        "projection": {
+          "id": "ctx_000000000104",
+          "dispatchId": "ctx_000000000104",
+          "runId": "run_000000000101",
+          "role": "worker",
+          "stage": {"worker": "succeeded"}
+        }
+      }
+    ],
+    "page": {"hasMore": false, "nextCursor": null},
+    "scope": {"source": "flag", "runId": "run_000000000101"}
+  },
+  "_meta": {
+    "runtimeId": "00000000-0000-4000-8000-000000000102"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "00000000-0000-4000-8000-000000000108",
+  "ok": true,
+  "result": {
+    "runId": "run_000000000101",
+    "deliveryId": "delivery_000000000103",
+    "messages": [
+      {
+        "id": "msg_000000000104",
+        "run_id": "run_000000000101",
+        "from_handle": "term_00000000-0000-4000-8000-000000000109",
+        "to_handle": "run:run_000000000101",
+        "subject": "260101-listing-icon-replace 1단계 진단 완료 — ⛔1개(대체 그림)",
+        "body": "코드는 고치지 않고 진단만 했다. 직접 원인은 sort_button.dart 가 어두운 테마에서도 밝은 테마 그림을 돌려주는 것이다.",
+        "type": "worker_done",
+        "priority": "normal",
+        "thread_id": null,
+        "payload": "{\"taskId\":\"task_000000000102\",\"dispatchId\":\"ctx_000000000101\",\"outcome\":\"succeeded\",\"filesModified\":[\"docs/project-guide/qa-cases/260101-listing-icon-replace/case.md\"],\"reportPath\":\"docs/project-guide/qa-cases/260101-listing-icon-replace/case.md\"}",
+        "created_at": "2026-10-01T01:40:12Z",
+        "delivered_at": null,
+        "delivery_contract": "current_delivery"
+      }
+    ],
+    "count": 1,
+    "replayed": false,
+    "acknowledged": null,
+    "timedOut": false,
+    "cancelled": false,
+    "connectionLost": false,
+    "mutation": {
+      "requestId": "00000000-0000-4000-8000-000000000110",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "00000000-0000-4000-8000-000000000102"
+  }
+}

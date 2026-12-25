@@ -1,0 +1,45 @@
+{
+  "id": "00000000-0000-4000-8000-000000000125",
+  "ok": true,
+  "result": {
+    "runId": "run_000000000101",
+    "taskId": "task_000000000101",
+    "dispatchId": "ctx_000000000101",
+    "state": "ready",
+    "stage": "input_accepted",
+    "turnStart": "observed",
+    "setup": {
+      "requested": "not_applicable",
+      "effective": "not_applicable",
+      "source": "existing_worktree",
+      "hookFound": false,
+      "startupPolicy": "start-immediately",
+      "state": "not_applicable"
+    },
+    "launch": {
+      "requested": {"agent": "claude", "model": "claude-opus-5-5", "effort": "xhigh"},
+      "effective": {"agent": "claude", "model": "claude-opus-5-5", "effort": "xhigh"}
+    },
+    "mode": {
+      "mode": "terminal",
+      "preferred": "terminal",
+      "reason": "user_default",
+      "detail": "Started a terminal agent worker, the default for new agent tabs in your settings."
+    },
+    "timeoutMs": 60000,
+    "effects": [
+      {"kind": "worktree", "action": "reused", "id": "repo-id::/repo/example-app"},
+      {"kind": "setup", "action": "not_applicable", "state": "not_applicable"},
+      {"kind": "terminal", "role": "agent", "action": "created", "id": "term_00000000-0000-4000-8000-000000000104", "surface": "visible"},
+      {"kind": "dispatch_input", "role": "agent", "id": "term_00000000-0000-4000-8000-000000000104", "state": "accepted"}
+    ],
+    "residualResources": [],
+    "mutation": {
+      "requestId": "00000000-0000-4000-8000-000000000126",
+      "replayed": false
+    }
+  },
+  "_meta": {
+    "runtimeId": "00000000-0000-4000-8000-000000000124"
+  }
+}

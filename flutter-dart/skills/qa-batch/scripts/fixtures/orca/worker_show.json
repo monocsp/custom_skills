@@ -1,0 +1,17 @@
+{
+  "_fixture": "합성 — orca 1.4.224 worker-show 도움말(«Inspect one supervised worker Dispatch» · observation.agentWait)만 보고 만든 모양. collect 는 이 응답을 가려서 그대로 남길 뿐 칸을 읽지 않는다. 실제 응답을 받으면 이 파일을 그것으로 갈아 끼운다.",
+  "id": "00000000-0000-4000-8000-000000000122",
+  "ok": true,
+  "result": {
+    "dispatch": {
+      "dispatchId": "ctx_000000000101",
+      "runId": "run_000000000101",
+      "workerState": "succeeded",
+      "dispatchStatus": "completed"
+    },
+    "observation": {"agentWait": null}
+  },
+  "_meta": {
+    "runtimeId": "00000000-0000-4000-8000-000000000102"
+  }
+}

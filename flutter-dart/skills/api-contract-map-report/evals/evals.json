@@ -1,0 +1,17 @@
+{
+ "skill_name": "api-contract-map-report",
+ "evals": [
+  {
+   "id": 1,
+   "prompt": "BE 에서 <기능> API 문서 받았어(<api-doc.md 경로>). 선택 화면 둘과 결과 화면 하나만 먼저 캡처 위에 json 이랑 선으로 이어서 보여줘",
+   "expected_output": "세 화면의 spec.json 과 렌더한 HTML·PNG. check --source 가 오류 0·경고 0. 프롬프트의 < > 자리는 이 프로젝트의 실제 기능과 문서 경로로 바꿔 돌린다.",
+   "files": []
+  },
+  {
+   "id": 2,
+   "prompt": "홈의 열림·닫힘 두 화면에서 어떤 상태 응답 칸이 쓰이는지 캡처에 네모 쳐서 날것 json 이랑 이어줘. 문서는 <api-doc.md 경로>",
+   "expected_output": "두 화면 그림. 닫힘 화면은 열림 여부 칸(false)과 운영 시간 칸의 줄과 이어진다.",
+   "files": []
+  }
+ ]
+}

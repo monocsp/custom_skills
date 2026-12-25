@@ -1,0 +1,9 @@
+# be-api — 서버 API 요청 이슈와 계약 대조 (Flutter 프로젝트용)
+# 앱이 목 데이터로 먼저 만든 기능을 근거로 서버에 API 요청 이슈를 올리고,
+# 서버가 준 API 문서를 화면과 대조하는 두 스킬. 다른 묶음 없이 단독으로 설치할 수 있다.
+# dev-loop 묶음의 공용 문서(_shared)·격리 검증자·결정 페이지 도구가 함께 있으면 그것을 쓰고,
+# 없으면 두 SKILL.md 의 «없으면» 절차를 따른다.
+flutter-dart/skills/be-api-issue
+flutter-dart/skills/api-contract-map-report
+flutter-dart/agents/be-issue-author.md
+flutter-dart/agents/be-dev-reviewer.md

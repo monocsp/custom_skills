@@ -1,0 +1,175 @@
+<!-- 예시: 설정 화면 v1.0 GA4 수집 목록(2026-01-01). 캡처는 용량 때문에 DATAURI 자리표시로 바꿨다. 실제 보고서는 WebP data URI 를 넣는다. -->
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>설정 화면 GA4 수집 목록</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;600;700&display=swap">
+<style>body{margin:0;padding:0}img{max-width:100%}
+/* 레이아웃: 한 열 문서. 위에서 아래로 흐름도 → 요구별 표 → 바뀐 이벤트 → 그대로인 이벤트 → 로그 → GA4 등록 → 알아 둘 점 */
+:root{--bg:#f5f7fa;--card:#ffffff;--fg:#1a1f26;--muted:#5a6472;--line:#dbe1e8;--add:#17803a;--add-bg:#e4f4e9;--mod:#1d5fc4;--mod-bg:#e5eefb;--del:#c42b2b;--del-bg:#fbe8e8;--code-bg:#eef1f5;
+--f-body:"Noto Sans KR",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161b;--card:#1a2027;--fg:#e6ebf0;--muted:#9aa5b1;--line:#2c343e;--add:#5cc97f;--add-bg:#173324;--mod:#7aa9f0;--mod-bg:#18283f;--del:#f07b7b;--del-bg:#3a1d1d;--code-bg:#222a33;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161b;--card:#1a2027;--fg:#e6ebf0;--muted:#9aa5b1;--line:#2c343e;--add:#5cc97f;--add-bg:#173324;--mod:#7aa9f0;--mod-bg:#18283f;--del:#f07b7b;--del-bg:#3a1d1d;--code-bg:#222a33;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.65}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px;display:flex;flex-direction:column;gap:40px}
+h1{font-size:1.9rem;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:1.3rem;margin:0 0 10px;text-wrap:balance}
+h3{font-size:1.05rem;margin:0}
+h4{font-size:.95rem;margin:0 0 6px}
+p{margin:0;max-width:68ch}
+.lead{color:var(--muted)}
+section{display:flex;flex-direction:column;gap:14px;min-width:0}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--code-bg);padding:1px 5px;border-radius:4px;word-break:break-all}
+code.add,.ev.add{color:var(--add);background:var(--add-bg)}
+code.mod,.ev.mod{color:var(--mod);background:var(--mod-bg)}
+code.del,.ev.del{color:var(--del);background:var(--del-bg);text-decoration:line-through}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem}
+.legend b.add{color:var(--add)}.legend b.mod{color:var(--mod)}.legend b.del{color:var(--del)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.sum .big{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sum .add .big{color:var(--add)}.sum .mod .big{color:var(--mod)}.sum .del .big{color:var(--del)}
+ol.flow{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;position:relative}
+.stage + .stage{margin-top:26px}
+.stage + .stage::before{content:"↓";position:absolute;top:-25px;left:22px;color:var(--muted);font-size:1.1rem}
+.stage-h{display:flex;align-items:center;gap:10px}
+.stage-h .n{width:24px;height:24px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.stage p{color:var(--muted);font-size:.92rem}
+.evs{display:flex;flex-wrap:wrap;gap:6px}
+.ev{font-family:var(--f-mono);font-size:.8rem;padding:2px 8px;border-radius:5px;background:var(--code-bg);border:1px solid var(--line)}
+.ev.add{border-color:var(--add)}.ev.mod{border-color:var(--mod)}
+.tw{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--card)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--code-bg);font-weight:600}
+td.num{font-variant-numeric:tabular-nums;color:var(--muted);width:2em}
+.nowrap{white-space:nowrap}
+tr.add td{background:var(--add-bg)} tr.add .stt{color:var(--add);font-weight:700}
+tr.mod td{background:var(--mod-bg)} tr.mod .stt{color:var(--mod);font-weight:700}
+tr.same .stt{color:var(--muted)}
+.evcard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.evcard header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.evcard h3 code{font-size:.95rem;background:none;padding:0}
+.evcard .tag{font-size:.8rem;font-weight:700;padding:1px 8px;border-radius:4px}
+.evcard.add .tag{color:var(--add);background:var(--add-bg)} .evcard.add h3 code{color:var(--add)}
+.evcard.mod .tag{color:var(--mod);background:var(--mod-bg)} .evcard.mod h3 code{color:var(--mod)}
+.evcards{display:flex;flex-direction:column;gap:16px}
+.logpair{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.lg{display:grid;grid-template-columns:2.2em 1fr;gap:8px;align-items:start}
+.lg .lab{font-size:.8rem;color:var(--muted);padding-top:6px}
+.lg pre{margin:0;font-family:var(--f-mono);font-size:.8rem;white-space:pre-wrap;word-break:break-all;background:var(--code-bg);padding:6px 8px;border-radius:5px;min-width:0}
+mark.add{background:var(--add-bg);color:var(--add);font-weight:600;padding:0 2px}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:720px){.shots{grid-template-columns:1fr}}
+figure{margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px}
+figure img{display:block;width:100%;height:auto;border-radius:4px}
+figcaption{font-size:.82rem;color:var(--muted);padding-top:4px}
+ul.notes{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px;max-width:76ch}
+.meta{font-size:.85rem;color:var(--muted)}
+
+.scrs{display:flex;flex-direction:column;gap:20px}
+.scr{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.scr header{display:flex;align-items:center;gap:10px}
+.scr-n{width:24px;height:24px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-size:.8rem;font-weight:700;flex:none}
+.scr-body{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+@media (max-width:760px){.scr-body{grid-template-columns:1fr}}
+.scr-imgs{display:flex;gap:10px;flex-wrap:wrap}
+.shot{margin:0;display:flex;flex-direction:column;gap:4px}
+.shot figcaption{font-size:.78rem;color:var(--muted)}
+.pin{position:relative;width:220px;max-width:100%}
+.pin img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#e8431f;color:#fff;font-weight:700;font-size:.82rem;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.mk-s{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e8431f;color:#fff;font-weight:700;font-size:.78rem}
+.add-t{color:var(--add)}.mod-t{color:var(--mod)}
+
+.scrs{display:flex;flex-direction:column;gap:20px}
+.scr{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.scr header{display:flex;align-items:center;gap:10px}
+.scr-n{width:24px;height:24px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-size:.8rem;font-weight:700;flex:none}
+.scr-body{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+@media (max-width:760px){.scr-body{grid-template-columns:1fr}}
+.scr-imgs{display:flex;gap:10px;flex-wrap:wrap}
+.shot{margin:0;display:flex;flex-direction:column;gap:4px}
+.shot figcaption{font-size:.78rem;color:var(--muted)}
+.pin{position:relative;width:220px;max-width:100%}
+.pin img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#e8431f;color:#fff;font-weight:700;font-size:.82rem;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.mk-s{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e8431f;color:#fff;font-weight:700;font-size:.78rem}
+.add-t{color:var(--add)}.mod-t{color:var(--mod)}
+.rq{display:inline-block;font-size:.75rem;font-weight:700;padding:0 6px;border-radius:4px;background:var(--fg);color:var(--bg);white-space:nowrap;margin-right:2px}
+.scr td.q{min-width:11em;font-weight:600}
+.scr .scr-imgs{justify-content:flex-start}
+.scr .tw table td:nth-child(3){min-width:8em}.scr .tw table td:nth-child(4){min-width:18em}.scr .pv{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:.88rem;color:var(--muted)}.scr .pv code{color:var(--fg)}.scr .pv code.add{color:var(--add)}
+.scr td code{word-break:normal;overflow-wrap:anywhere}
+
+.sum .del .big{color:var(--del)}.ev.del{border-color:var(--del)}tr.del td{background:var(--del-bg)} tr.del .stt{color:var(--del);font-weight:700}.tw{overflow-x:visible}.scr .tw table td,.scr td.q{min-width:0!important}.nowrap{white-space:normal}td,th{overflow-wrap:anywhere}
+.scr td code{word-break:normal;overflow-wrap:anywhere}@media (max-width:520px){.scr .tw table{font-size:.82rem}th,td{padding:6px 6px}}.sum .big{background:none!important;border:0!important;padding:0!important;border-radius:0!important}</style></head><body>
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:10px">
+<h1>설정 화면 GA4 수집 목록</h1>
+<p class="lead">설정 화면 v1.0(dev 1.0.0, PR #123)에서 GA4 로 무엇을 보내는지 한 장에 모았습니다. 0.9.0 의 알림 설정 화면과 비교해 바뀐 것을 표시합니다.</p>
+<div class="legend"><span><b class="add">초록</b> 이번에 추가한 것</span><span><b class="mod">파랑</b> 이번에 수정한 것</span><span><b class="del">빨강</b> 1.0.0 부터 보내지 않는 것</span><span>검은 글자는 원래 있던 그대로입니다.</span></div>
+<p class="meta">비교 기준: 변경 전 dev 0.9.0 배포(dev/0.9.0-00000000)와 변경 후 dev 1.0.0 배포(dev/1.0.0-00000000, PR #123).</p>
+</header>
+<section><div class="sum">
+<div class="add"><div class="big">3</div>새로 추가한 이벤트<br><code class="add">example_setting_toggle</code> <code class="add">example_setting_device_enable</code> <code class="add">example_setting_enable_all</code></div>
+<div class="mod"><div class="big">1</div>값을 더한 이벤트<br><code class="mod">example_marketing_toggle</code></div>
+<div class="del"><div class="big">4</div>1.0.0 부터 보내지 않는 이벤트</div>
+<div><div class="big">2</div>그대로 둔 이벤트(+ <code>ui_tap</code> 에 새 값 하나)</div>
+<div class="add"><div class="big">2</div>GA4 관리 화면에 새로 등록한 정의(dev·prod 각각)</div>
+</div></section>
+<section><h2>흐름에서 어디서 보내나</h2><p>사용자가 지나가는 순서대로 단계마다 보내는 이벤트를 적었습니다.</p><ol class="flow">
+<li class="stage"><div class="stage-h"><span class="n">1</span><h3>알림 설정 열기</h3></div><p>마이 › 설정 › 알림 설정으로 들어옵니다. 서버가 준 목록으로 행을 그립니다.</p><div class="evs"><span class="ev same">screen_view</span></div></li>
+<li class="stage"><div class="stage-h"><span class="n">2</span><h3>기능 알림 켜기·끄기</h3></div><p>기능 A·기능 B·기능 C·서비스 행을 누르면 서버에 저장하고, 응답이 오면 보냅니다.</p><div class="evs"><span class="ev add">example_setting_toggle</span><span class="ev same">error_surface_show</span></div></li>
+<li class="stage"><div class="stage-h"><span class="n">3</span><h3>혜택 동의 켜기·끄기</h3></div><p>광고성·야간 혜택 동의 행을 누릅니다. 광고성을 끌 때는 확인창이 먼저 뜹니다.</p><div class="evs"><span class="ev mod">example_marketing_toggle</span><span class="ev same">ui_tap</span><span class="ev same">error_surface_show</span></div></li>
+<li class="stage"><div class="stage-h"><span class="n">4</span><h3>기기 알림 켜기</h3></div><p>기기 알림이 꺼져 있으면 배너 [켜기]로 팝업이나 OS 설정 화면을 엽니다.</p><div class="evs"><span class="ev add">example_setting_device_enable</span></div></li>
+<li class="stage"><div class="stage-h"><span class="n">5</span><h3>기기 알림 허용 뒤</h3></div><p>새로 허용하고 앱으로 돌아오면 앱이 기능 알림을 모두 켭니다. 알림 설정 화면 밖에서도 일어납니다.</p><div class="evs"><span class="ev add">example_setting_enable_all</span></div></li>
+</ol></section>
+<section><h2>알고 싶은 것별로 보는 법</h2><p>이 화면에는 따로 받은 기획 요청 목록이 없습니다. 그래서 이번 이벤트 값으로 답할 수 있는 질문을 적었습니다.</p><div class="tw"><table><thead><tr><th></th><th>알고 싶은 것</th><th>보는 이벤트와 값</th><th>원래 / 이번</th></tr></thead><tbody>
+<tr><td class="num">1</td><td>알림 설정 화면 방문 수</td><td><span class="ev same">screen_view</span> 의 <code class="">screen_name</code>=example_settings_page</td><td class="nowrap">원래 있음</td></tr>
+<tr><td class="num">2</td><td>항목별로 켜고 끄는 비율</td><td><span class="ev add">example_setting_toggle</span>·<span class="ev mod">example_marketing_toggle</span> 의 <code class="add">setting_item_id</code> × <code class="add">setting_item_state</code></td><td class="nowrap">추가</td></tr>
+<tr><td class="num">3</td><td>광고성 동의 해제율, 해제하려다 취소한 비율</td><td><span class="ev mod">example_marketing_toggle</span>(marketing, off) 대비 <span class="ev same">ui_tap</span> 의 <code class="add">element</code>=off_confirm_cancel</td><td class="nowrap">원래 있음 + 추가</td></tr>
+<tr><td class="num">4</td><td>저장 실패율과 원인</td><td>저장 이벤트의 <code class="">result</code>=failure 와 <code class="">error_kind</code>, 오류 안내 <span class="ev same">error_surface_show</span></td><td class="nowrap">원래 있음</td></tr>
+<tr><td class="num">5</td><td>기기 알림이 꺼진 사람이 켜려고 하나, 허용하나</td><td><span class="ev add">example_setting_device_enable</span> 의 <code class="add">method</code>·<code class="add">outcome</code></td><td class="nowrap">추가</td></tr>
+<tr><td class="num">6</td><td>기기 알림 허용 뒤 기능 알림이 실제로 켜졌나</td><td><span class="ev add">example_setting_enable_all</span> 의 <code class="add">outcome</code></td><td class="nowrap">추가</td></tr>
+</tbody></table></div></section>
+<section><h2>화면별로 보면</h2><p>캡처는 iOS 시뮬레이터의 dev 빌드를 dev 서버에 붙여 찍었습니다(2026-01-01). 빨간 번호가 표의 번호입니다.</p><div class="scrs"><article class="scr"><header><span class="scr-n">1</span><h3>알림 설정 기본 화면</h3></header><p class="lead">마이 › 설정 › 알림 설정으로 들어온 화면입니다. 행 목록은 서버가 준 순서대로 그립니다.</p><div class="scr-body"><div class="scr-imgs"><figure class="shot"><div class="pin"><img src="DATAURI" alt="알림 설정 기본 화면" loading="lazy"><span class="mk" style="left:66%;top:10.3%">1</span><span class="mk" style="left:84%;top:23.4%">2</span><span class="mk" style="left:84%;top:59.3%">3</span><span class="mk" style="left:84%;top:67.9%">4</span></div></figure></div><div class="tw"><table><thead><tr><th>번호</th><th>알고 싶은 것</th><th>사용자가 하는 일</th><th>보내는 이벤트와 싣는 값</th></tr></thead><tbody><tr><td class="num"><span class="mk-s">1</span></td><td class="q">알림 설정 화면을 몇 번 열었나</td><td>화면에 들어옴</td><td><div><code class="">screen_view</code></div><div class="pv"><code class="">screen_name=example_settings_page</code></div></td></tr><tr><td class="num"><span class="mk-s">2</span></td><td class="q">기능 알림을 항목별로 얼마나 켜고 끄나</td><td>기능 A·기능 B·기능 C·서비스 행의 토글을 누름(네 행 모두 같음)</td><td><div><code class="add">example_setting_toggle</code></div><div class="pv"><code class="add">setting_item_id</code>=feature_a·feature_b·feature_c·service <code class="add">setting_item_state</code>=on·off<br><code class="">feature=example_setting</code> <code class="">result</code> <code class="">outcome</code> <code class="">error_kind</code>(실패 때만)</div></td></tr><tr><td class="num"><span class="mk-s">3</span></td><td class="q">광고성 정보 수신 동의를 얼마나 켜나</td><td>광고성 행을 켬(끌 때는 확인창이 먼저 뜹니다)</td><td><div><code class="mod">example_marketing_toggle</code></div><div class="pv"><code class="add">setting_item_id=marketing</code> <code class="add">setting_item_state</code><br><code class="">feature=example_setting</code> <code class="">result</code> <code class="">outcome</code> <code class="">error_kind</code>(실패 때만)</div></td></tr><tr><td class="num"><span class="mk-s">4</span></td><td class="q">야간 혜택 알림 동의를 얼마나 켜고 끄나</td><td>야간 행의 토글을 누름</td><td><div><code class="mod">example_marketing_toggle</code></div><div class="pv"><code class="add">setting_item_id=night_marketing</code> <code class="add">setting_item_state</code><br><code class="">feature=example_setting</code> <code class="">result</code> <code class="">outcome</code> <code class="">error_kind</code>(실패 때만)</div></td></tr></tbody></table></div></div></article><article class="scr"><header><span class="scr-n">2</span><h3>광고성 동의 해제 확인창</h3></header><p class="lead">광고성 정보 수신 동의를 끄려고 하면 뜨는 확인창입니다. 제목·본문·버튼 글은 서버가 줍니다.</p><div class="scr-body"><div class="scr-imgs"><figure class="shot"><div class="pin"><img src="DATAURI" alt="광고성 동의 해제 확인창" loading="lazy"><span class="mk" style="left:69%;top:58.3%">1</span><span class="mk" style="left:31%;top:58.3%">2</span><span class="mk" style="left:50%;top:83.5%">3</span></div></figure></div><div class="tw"><table><thead><tr><th>번호</th><th>알고 싶은 것</th><th>사용자가 하는 일</th><th>보내는 이벤트와 싣는 값</th></tr></thead><tbody><tr><td class="num"><span class="mk-s">1</span></td><td class="q">광고성 동의를 실제로 해제했나</td><td>[확인]을 누름</td><td><div><code class="mod">example_marketing_toggle</code></div><div class="pv"><code class="add">setting_item_id=marketing</code> <code class="add">setting_item_state=off</code> <code class="">result</code> <code class="">outcome</code><br>야간 동의가 함께 꺼져도 야간 건은 따로 보내지 않습니다</div></td></tr><tr><td class="num"><span class="mk-s">2</span></td><td class="q">해제하려다 마음을 바꿨나</td><td>[취소]를 누름</td><td><div><code class="">ui_tap</code></div><div class="pv"><code class="">feature=example_setting</code> <code class="add">element=off_confirm_cancel</code></div></td></tr><tr><td class="num"><span class="mk-s">3</span></td><td class="q">(보내지 않음)</td><td>바깥 어두운 곳을 눌러 닫음</td><td><div>없음</div><div class="pv">저장도 이벤트도 일어나지 않습니다</div></td></tr></tbody></table></div></div></article><article class="scr"><header><span class="scr-n">3</span><h3>기기 알림이 꺼진 화면</h3></header><p class="lead">휴대폰 설정에서 이 앱의 알림이 꺼져 있으면 위에 배너가 뜨고 기능 알림 행이 흐려집니다.</p><div class="scr-body"><div class="scr-imgs"><figure class="shot"><div class="pin"><img src="DATAURI" alt="기기 알림이 꺼진 알림 설정 화면" loading="lazy"><span class="mk" style="left:83.4%;top:14.5%">1</span></div><figcaption>위젯 시험으로 그린 실제 화면 코드(시뮬레이터 캡처 아님, 시험용 목록이라 서비스 행 없음)</figcaption></figure></div><div class="tw"><table><thead><tr><th>번호</th><th>알고 싶은 것</th><th>사용자가 하는 일</th><th>보내는 이벤트와 싣는 값</th></tr></thead><tbody><tr><td class="num"><span class="mk-s">1</span></td><td class="q">기기 알림이 꺼진 사람이 켜려고 하나, 허용하나</td><td>배너 [켜기]를 누름</td><td><div><code class="add">example_setting_device_enable</code></div><div class="pv"><code class="add">method</code>=prompt(시스템 팝업)·settings(OS 설정 화면) <code class="add">outcome</code>=granted·declined·opened<br>연타하거나 화면을 떠난 뒤의 누름은 보내지 않습니다</div></td></tr><tr><td class="num"><span class="mk-s">2</span></td><td class="q">기기 알림을 새로 허용한 뒤 기능 알림이 켜졌나</td><td>허용하고 앱으로 돌아옴(화면 밖에서 처리)</td><td><div><code class="add">example_setting_enable_all</code></div><div class="pv"><code class="add">outcome</code>=applied·unchanged·acknowledged·rejected <code class="">result</code> <code class="">error_kind</code>(실패 때만)</div></td></tr></tbody></table></div></div></article><article class="scr"><header><span class="scr-n">4</span><h3>저장이 실패했을 때</h3></header><p class="lead">야간 혜택 알림 동의를 켜다가 서버가 거절한 화면입니다. 토글은 원래 값으로 돌아가고 위에 오류 안내가 뜹니다.</p><div class="scr-body"><div class="scr-imgs"><figure class="shot"><div class="pin"><img src="DATAURI" alt="저장 실패 화면" loading="lazy"><span class="mk" style="left:84%;top:67.9%">1</span><span class="mk" style="left:20%;top:10.5%">2</span></div></figure></div><div class="tw"><table><thead><tr><th>번호</th><th>알고 싶은 것</th><th>사용자가 하는 일</th><th>보내는 이벤트와 싣는 값</th></tr></thead><tbody><tr><td class="num"><span class="mk-s">1</span></td><td class="q">저장이 얼마나 실패하나, 왜 실패하나</td><td>토글을 눌렀는데 서버가 거절함</td><td><div><code class="mod">example_marketing_toggle</code> 또는 <code class="add">example_setting_toggle</code></div><div class="pv"><code class="">result=failure</code> <code class="">outcome=rejected</code> <code class="">error_kind</code>(예: validation)<br><code class="">setting_item_state</code> 는 누른 방향 그대로입니다</div></td></tr><tr><td class="num"><span class="mk-s">2</span></td><td class="q">오류 안내가 몇 번 떴나</td><td>오류 안내가 뜸</td><td><div><code class="">error_surface_show</code></div><div class="pv"><code class="">surface</code> <code class="">error_kind</code> <code class="">feature=example_setting</code></div></td></tr></tbody></table></div></div></article><article class="scr"><header><span class="scr-n">5</span><h3>흐린 행을 눌렀을 때</h3></header><p class="lead">광고성 동의가 꺼져 있으면 야간 행이 흐려집니다. 흐린 행을 누르면 안내만 뜨고 저장하지 않습니다.</p><div class="scr-body"><div class="scr-imgs"><figure class="shot"><div class="pin"><img src="DATAURI" alt="흐린 행을 누른 화면" loading="lazy"><span class="mk" style="left:84%;top:67.9%">1</span></div></figure></div><div class="tw"><table><thead><tr><th>번호</th><th>알고 싶은 것</th><th>사용자가 하는 일</th><th>보내는 이벤트와 싣는 값</th></tr></thead><tbody><tr><td class="num"><span class="mk-s">1</span></td><td class="q">(보내지 않음)</td><td>흐린 행, 저장 중이라 잠긴 행, 이미 같은 값인 행을 누름</td><td><div>없음</div><div class="pv">저장도 이벤트도 일어나지 않습니다</div></td></tr></tbody></table></div></div></article></div></section>
+<section><h2>이번에 추가·수정한 이벤트</h2><div class="evcards"><article class="evcard add"><header><h3><code>example_setting_toggle</code></h3><span class="tag">추가</span></header><p>기능 알림(기능 A·기능 B·기능 C·서비스) 행을 눌러 서버 저장 응답이 오면, 직접 누른 행마다 한 건 보냅니다. 함께 꺼진 항목은 보내지 않습니다. 화면을 떠난 뒤에 응답이 와도 보냅니다.</p><div class="tw"><table class="params"><thead><tr><th>값 이름</th><th>값</th><th>이번 변경</th></tr></thead><tbody><tr class="add"><td><code>feature</code></td><td>'example_setting' 고정</td><td class="nowrap stt">추가</td></tr><tr class="add"><td><code>setting_item_id</code></td><td>서버 항목 id(feature_a·feature_b·feature_c·service). ^[a-z][a-z0-9_]{0,39}$ 모양이 아니면 other</td><td class="nowrap stt">추가</td></tr><tr class="add"><td><code>setting_item_state</code></td><td>on | off(누른 방향, 실패해도 시도한 방향)</td><td class="nowrap stt">추가</td></tr><tr class="add"><td><code>result</code></td><td>success | failure</td><td class="nowrap stt">추가</td></tr><tr class="add"><td><code>outcome</code></td><td>applied | acknowledged(저장은 됐고 다시 읽기만 실패) | rejected</td><td class="nowrap stt">추가</td></tr><tr class="add"><td><code>error_kind</code></td><td>실패 때만 오류 종류(validation·conflict·unexpected 등)</td><td class="nowrap stt">추가</td></tr></tbody></table></div></article><article class="evcard mod"><header><h3><code>example_marketing_toggle</code></h3><span class="tag">수정</span></header><p>0.9.0 에서는 광고성 동의 하나만 보냈습니다. 1.0.0 에서는 동의 항목(광고성·야간 혜택)마다 보내고, 어느 항목을 어느 방향으로 눌렀는지를 함께 싣습니다. 이름은 그대로라 지난 데이터와 이어서 볼 수 있습니다.</p><div class="tw"><table class="params"><thead><tr><th>값 이름</th><th>값</th><th>이번 변경</th></tr></thead><tbody><tr class="same"><td><code>feature</code></td><td>'example_setting' 고정</td><td class="nowrap stt">그대로</td></tr><tr class="add"><td><code>setting_item_id</code></td><td>marketing | night_marketing(형식 밖이면 other)</td><td class="nowrap stt">추가</td></tr><tr class="add"><td><code>setting_item_state</code></td><td>on | off(누른 방향)</td><td class="nowrap stt">추가</td></tr><tr class="same"><td><code>result</code></td><td>success | failure</td><td class="nowrap stt">그대로</td></tr><tr class="same"><td><code>outcome</code></td><td>applied | acknowledged | rejected</td><td class="nowrap stt">그대로</td></tr><tr class="same"><td><code>error_kind</code></td><td>실패 때만</td><td class="nowrap stt">그대로</td></tr></tbody></table></div></article><article class="evcard add"><header><h3><code>example_setting_device_enable</code></h3><span class="tag">추가</span></header><p>기기 알림 배너 [켜기]를 누를 때 한 번 보냅니다. 아직 한 번도 묻지 않은 기기는 시스템 팝업을 띄우고, 그렇지 않으면 OS 설정 화면을 엽니다.</p><div class="tw"><table class="params"><thead><tr><th>값 이름</th><th>값</th><th>이번 변경</th></tr></thead><tbody><tr class="add"><td><code>feature</code></td><td>'example_setting' 고정</td><td class="nowrap stt">추가</td></tr><tr class="add"><td><code>method</code></td><td>prompt | settings</td><td class="nowrap stt">추가</td></tr><tr class="add"><td><code>outcome</code></td><td>granted | declined(팝업에서) | opened(설정 화면을 엶)</td><td class="nowrap stt">추가</td></tr></tbody></table></div></article><article class="evcard add"><header><h3><code>example_setting_enable_all</code></h3><span class="tag">추가</span></header><p>기기 알림을 새로 허용하면 앱이 기능 알림을 모두 켜는데, 그 결과로 한 번 보냅니다. 알림 설정 화면 밖에서도 일어납니다. 계정을 아직 모르면 미뤘다가 계정이 정해진 뒤 보냅니다.</p><div class="tw"><table class="params"><thead><tr><th>값 이름</th><th>값</th><th>이번 변경</th></tr></thead><tbody><tr class="add"><td><code>feature</code></td><td>'example_setting' 고정</td><td class="nowrap stt">추가</td></tr><tr class="add"><td><code>result</code></td><td>success | failure</td><td class="nowrap stt">추가</td></tr><tr class="add"><td><code>outcome</code></td><td>applied | unchanged(이미 모두 켜짐) | acknowledged | rejected</td><td class="nowrap stt">추가</td></tr><tr class="add"><td><code>error_kind</code></td><td>실패 때만</td><td class="nowrap stt">추가</td></tr></tbody></table></div></article><article class="evcard add"><header><h3><code>ui_tap</code></h3><span class="tag">새 값 추가</span></header><p>원래 있던 공용 이벤트입니다. 광고성 동의 해제 확인창에서 [취소]를 누르면 새 값으로 보냅니다.</p><div class="tw"><table class="params"><thead><tr><th>값 이름</th><th>값</th><th>이번 변경</th></tr></thead><tbody><tr class="add"><td><code>feature</code></td><td>'example_setting'</td><td class="nowrap stt">추가</td></tr><tr class="add"><td><code>element</code></td><td>'off_confirm_cancel'</td><td class="nowrap stt">추가</td></tr></tbody></table></div></article></div></section>
+<section><h2>1.0.0 부터 보내지 않는 이벤트</h2><p>0.9.0 알림 설정 화면에서 보내던 이벤트입니다. 1.0.0 은 그 화면을 열지 않아 이 네 이벤트가 나가지 않습니다. 코드는 남아 있고 다음 PR 에서 지웁니다.</p><div class="tw"><table><thead><tr><th>이벤트</th><th>0.9.0 에서 보내던 때</th><th>보내지 않는 이유</th></tr></thead><tbody>
+<tr class="del"><td><code class="del">example_push_toggle</code></td><td>«모든 알림» 전체 토글 저장</td><td>새 화면에는 전체 토글이 없습니다</td></tr>
+<tr class="del"><td><code class="del">example_marketing_with_push</code></td><td>모든 알림과 광고성을 한 번에 켬</td><td>전체 토글이 없어 이 경우가 생기지 않습니다</td></tr>
+<tr class="del"><td><code class="del">example_time_save</code></td><td>알림 시간 저장</td><td>새 화면에는 시간 설정이 없습니다</td></tr>
+<tr class="del"><td><code class="del">example_push_all_missing</code></td><td>서버 응답에 전체 알림 칸이 없을 때(과도기 관측)</td><td>새 화면은 그 칸을 읽지 않습니다</td></tr>
+</tbody></table></div></section>
+<section><h2>그대로 둔 이벤트</h2><div class="tw"><table><thead><tr><th>이벤트</th><th>보내는 때</th><th>싣는 값</th></tr></thead><tbody>
+<tr class="same"><td><code>screen_view</code></td><td>알림 설정 화면에 들어올 때. 열리는 화면만 새 화면으로 바뀌었고 화면 이름은 같습니다</td><td><code>screen_name=example_settings_page</code></td></tr>
+<tr class="same"><td><code>error_surface_show</code></td><td>저장이 실패해 오류 안내가 뜰 때(앱 공통 이벤트)</td><td><code>surface</code> <code>error_kind</code> <code>feature=example_setting</code></td></tr>
+</tbody></table></div></section>
+<section><h2>실제 로그로 본 전후</h2><p>dev 디버그 빌드(iPhone 17 시뮬레이터, dev 서버)의 콘솔 줄입니다. 초록으로 칠한 부분이 이번에 생겼습니다. 0.9.0 화면은 다시 돌리지 않아서, «전» 줄은 실행 로그가 아니라 0.9.0 코드가 싣던 값입니다.</p>
+<div class="logpair"><h4><code>example_marketing_toggle</code></h4><div class="lg"><span class="lab">전</span><pre>example_marketing_toggle {feature: example_setting, result: success, outcome: applied}</pre></div><div class="lg"><span class="lab">후</span><pre>example_marketing_toggle {feature: example_setting, <mark class="add">setting_item_id: marketing, setting_item_state: off</mark>, result: success, outcome: applied}</pre></div></div>
+<div class="logpair"><h4><code>example_setting_toggle</code></h4><div class="lg"><span class="lab">전</span><pre>(없던 이벤트)</pre></div><div class="lg"><span class="lab">후</span><pre><mark class="add">example_setting_toggle {feature: example_setting, setting_item_id: feature_b, setting_item_state: off, result: success, outcome: applied}</mark></pre></div></div>
+<div class="logpair"><h4><code>example_marketing_toggle</code> 실패</h4><div class="lg"><span class="lab">전</span><pre>example_marketing_toggle {feature: example_setting, result: failure, outcome: rejected, error_kind: …}</pre></div><div class="lg"><span class="lab">후</span><pre>example_marketing_toggle {feature: example_setting, <mark class="add">setting_item_id: night_marketing, setting_item_state: on</mark>, result: failure, outcome: rejected, error_kind: validation}</pre></div></div>
+<div class="logpair"><h4><code>ui_tap</code></h4><div class="lg"><span class="lab">전</span><pre>(없던 값)</pre></div><div class="lg"><span class="lab">후</span><pre>ui_tap {feature: example_setting, <mark class="add">element: off_confirm_cancel</mark>}</pre></div></div>
+<div class="tw"><table><thead><tr><th>이벤트</th><th>이번 기기 로그 건수</th><th>확인 방법</th></tr></thead><tbody>
+<tr><td><code>screen_view</code>(알림 설정)</td><td>5</td><td>기기 로그</td></tr>
+<tr><td><code class="add">example_setting_toggle</code></td><td>13(실패 6)</td><td>기기 로그</td></tr>
+<tr><td><code class="mod">example_marketing_toggle</code></td><td>12(실패 2)</td><td>기기 로그</td></tr>
+<tr><td><code>ui_tap</code>(off_confirm_cancel)</td><td>1</td><td>기기 로그</td></tr>
+<tr><td><code>error_surface_show</code>(알림 설정)</td><td>8</td><td>기기 로그</td></tr>
+<tr><td><code class="add">example_setting_device_enable</code></td><td>0</td><td>기기에서는 못 봤습니다. 시험 <code>example_preferences_analytics_test.dart</code> 로 확인했습니다</td></tr>
+<tr><td><code class="add">example_setting_enable_all</code></td><td>0</td><td>기기에서는 못 봤습니다. 시험 <code>example_preferences_features_enabler_test.dart</code> 로 확인했습니다</td></tr>
+</tbody></table></div></section>
+<section><h2>GA4 관리 화면에 등록한 것</h2><p>dev 속성과 prod 속성 두 곳에 같은 두 개를 등록했습니다. 등록 전에 같은 매개변수로 등록된 것이 없었고, 원래 있던 정의는 그대로 남았습니다. dev 는 측정기준 10→12개, prod 는 10→12개가 됐습니다. 두 속성 모두 격리 검증자 두 명이 따로 확인했습니다.</p>
+<div class="tw"><table><thead><tr><th>종류</th><th>이름</th><th>이벤트 매개변수</th><th>설명</th><th>이번 변경</th></tr></thead><tbody>
+<tr class="add"><td>측정기준</td><td>setting_item_id</td><td><code>setting_item_id</code></td><td>알림 설정 항목 id(feature_a·feature_b·feature_c·service·marketing·night_marketing, 형식 밖이면 other)</td><td class="stt">추가</td></tr>
+<tr class="add"><td>측정기준</td><td>setting_item_state</td><td><code>setting_item_state</code></td><td>알림 설정 토글 상태(on·off, 켜거나 끄려 한 방향)</td><td class="stt">추가</td></tr>
+</tbody></table></div>
+<figure><img src="DATAURI" alt="GA4 prod 속성 맞춤 측정기준 목록" loading="lazy"><figcaption>prod 속성 맞춤 측정기준 목록(검색어 setting_item, 계정 표시는 가렸습니다)</figcaption></figure></section>
+<section><h2>알아 둘 점</h2><ul class="notes">
+<li>저장 이벤트는 토글을 누른 순간이 아니라 서버 응답이 온 뒤에, 직접 누른 행마다 한 건 나갑니다. 광고성을 끌 때 함께 꺼진 야간 동의는 따로 보내지 않습니다.</li>
+<li><code>outcome=acknowledged</code> 는 저장은 됐는데 다시 읽기만 실패한 경우라 <code>result=success</code> 로 셉니다.</li>
+<li>1.0.0 이전의 <code>example_marketing_toggle</code> 행에는 <code>setting_item_id</code> 가 없습니다. 분석할 때 «항목 칸 없음 = marketing» 으로 읽습니다.</li>
+<li>야간 혜택 동의를 켜면 지금 dev 서버가 거절합니다(validation). 서버 쪽 문제로 BE 에 전달했습니다. 고쳐지기 전까지 night_marketing 의 실패율이 높게 나옵니다.</li>
+<li><code>setting_item_id</code> 는 서버 id 를 그대로 싣되, 모양이 어긋나면 <code>other</code> 로 바꿉니다. dev 의 목 서버로 돌린 빌드는 목 id 를 보낼 수 있어 dev 속성에는 목록에 없는 값이 섞일 수 있습니다.</li>
+<li>기기 알림 배너 화면은 시뮬레이터에서 만들 수 없어 위젯 시험으로 그렸습니다. 이 두 이벤트(<code>example_setting_device_enable</code>, <code>example_setting_enable_all</code>)는 기기 로그로 확인하지 못했습니다.</li>
+<li>1.0.0 부터 보내지 않는 네 이벤트는 1.0.0 이 깔린 기기에서 0 이 정상입니다.</li>
+</ul></section>
+</div></body></html>

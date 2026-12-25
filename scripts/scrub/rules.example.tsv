@@ -1,0 +1,10 @@
+# scrub.py 규칙 예시. 이 파일을 rules.local.tsv 로 복사해 원본 제품의 실제 이름을 채운다.
+# rules.local.tsv 와 deny.local.txt 는 .gitignore 에 있어 저장소에 올라가지 않는다.
+# 칸은 탭으로 나눈다: 종류(lit|re)	찾을 것	바꿀 것. 긴 이름을 먼저 적는다.
+lit	acme-app-renew	my-app
+lit	com.acme.dev	com.example.app.dev
+lit	https://dev.acme-api.example	https://dev.api.example
+re	\bAcme([A-Z][A-Za-z]+)	App\1
+re	\bACME_([A-Z_]+)	APP_\1
+re	/Users/[a-z][a-z0-9._-]+/	<home>/
+lit	acme	my-app

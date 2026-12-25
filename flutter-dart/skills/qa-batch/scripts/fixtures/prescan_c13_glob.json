@@ -1,0 +1,6 @@
+[
+  {"case_id": "260101-glob-a", "files": ["lib/feature/listing/**"],
+   "oracle": "test", "oracle_why": "글롭 거부 픽스처", "confidence": "high"},
+  {"case_id": "260101-glob-b", "files": ["lib/feature/listing/ui/listing_page.dart"],
+   "oracle": "test", "oracle_why": "같은 파일을 만진다", "confidence": "high"}
+]
